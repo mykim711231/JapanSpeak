@@ -14,13 +14,6 @@ import { isBasicMode } from '../lib/compatibility';
 import { dueCards, useReviewStore } from '../stores/useReviewStore';
 
 const card = 'rounded-2xl border border-slate-200 bg-white shadow-sm flex items-center gap-3 p-4';
-const SECTIONS = [
-  ['phrases', '핵심 문장'],
-  ['vocab', '주요 단어'],
-  ['topic', '묶음 단어'],
-  ['notes', '회화 노트'],
-] as const;
-
 /** 학습 메뉴: 레슨 콘텐츠 탭 · 10분 데일리 · 편하게 듣기 · 심화 학습 · 복습 */
 export default function StudyPage() {
   const basic = isBasicMode();
@@ -42,19 +35,11 @@ export default function StudyPage() {
     <main className="space-y-3 p-4 pb-28">
       <div>
         <h1 className="text-xl font-bold">학습</h1>
-        <p className="mt-1 text-sm text-slate-600">과를 고르고 레슨 콘텐츠·단어 플래시카드로 학습하세요.</p>
+        <p className="mt-1 text-sm text-slate-600">과를 고르고 학습을 시작하세요.</p>
       </div>
 
       <>
           <LessonSelect label="학습할 과" metas={meta} value={sel} onChange={setPick} recId={rec?.id} isDone={basic ? undefined : (id) => isUnlocked(prog, id)} />
-
-          <div className="grid grid-cols-2 gap-2" aria-label="레슨 콘텐츠 바로가기">
-            {SECTIONS.map(([key, label]) => (
-              <Link key={key} to={sel ? `/lesson/${sel}?tab=${key}` : '/path'} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center text-xs font-semibold text-slate-700">
-                {label}
-              </Link>
-            ))}
-          </div>
 
           <Link to="/flashcards" className={card}>
             <Icon name="book" size={26} className="flex-none text-brand" />

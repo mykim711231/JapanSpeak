@@ -10,7 +10,7 @@ const TABS: { value: Tab; label: string }[] = [
   { value: 'hiragana', label: '히라가나' },
   { value: 'katakana', label: '가타카나' },
   { value: 'practice', label: '연습' },
-  { value: 'exceptions', label: '예외' },
+  { value: 'exceptions', label: '발음 규칙' },
 ];
 
 const shuffle = <T,>(items: T[]) => [...items].sort(() => Math.random() - 0.5);
@@ -144,7 +144,7 @@ export default function KanaPage() {
     <main className="space-y-4 p-4 pb-28">
       <div>
         <h1 className="text-xl font-bold">가나 발음표</h1>
-        <p className="mt-1 text-sm text-slate-600">히라가나·가타카나를 소리와 함께 익히고, 예외 발음을 확인하세요.</p>
+        <p className="mt-1 text-sm text-slate-600">히라가나·가타카나를 소리와 함께 익히고, 발음 규칙과 예외를 확인하세요.</p>
       </div>
 
       <div role="tablist" aria-label="가나 보기" className="grid grid-cols-4 gap-1.5">
@@ -176,7 +176,7 @@ export default function KanaPage() {
       {tab === 'practice' && <Practice />}
       {tab === 'exceptions' && (
         <section className="space-y-3" aria-label="가나 예외 규칙">
-          <h2 className="text-sm font-bold text-brand">예외와 주의할 발음</h2>
+          <h2 className="text-sm font-bold text-brand">발음 규칙과 예외</h2>
           {EXCEPTIONS.map((item) => (
             <article key={item.title} className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
               <h3 className="font-semibold">{item.title}</h3>

@@ -7,9 +7,7 @@ export default function StudySourceSelector({ value, onChange, lesson }: {
   const hasBasic = !lesson || lesson.dialogs.some((d) => d.title.includes('기본 대화') && d.turns.length > 0) || (lesson.dialogs[0]?.turns.length ?? 0) > 0;
   const hasApplied = !lesson || lesson.dialogs.some((d) => d.title.includes('응용 대화') && d.turns.length > 0);
   const hasPhrases = !lesson || lesson.patterns.some((p) => p.examples.length > 0);
-  const hasVocab = !lesson || lesson.vocab.length > 0;
-  const hasTopic = !lesson || (lesson.topicWords?.length ?? 0) > 0;
-  const available: Record<StudySource, boolean> = { basic: hasBasic, applied: hasApplied, phrases: hasPhrases, vocab: hasVocab, topic: hasTopic, all: hasBasic || hasApplied || hasPhrases || hasVocab || hasTopic };
+  const available: Record<StudySource, boolean> = { basic: hasBasic, applied: hasApplied, phrases: hasPhrases, all: hasBasic || hasApplied || hasPhrases };
   return (
     <div role="group" aria-label="학습 대상" className="flex flex-wrap gap-2">
       <span className="w-full text-sm font-semibold">학습 대상</span>

@@ -5,15 +5,14 @@ export const STUDY_SOURCES: { value: StudySource; label: string }[] = [
   { value: 'basic', label: '기본 대화' },
   { value: 'applied', label: '응용 대화' },
   { value: 'phrases', label: '핵심 문장' },
-  { value: 'vocab', label: '주요 단어' },
-  { value: 'topic', label: '묶음 단어' },
-  { value: 'all', label: '전체' },
+  { value: 'all', label: '전체 회화' },
 ];
 export const studySourceLabel = (source: StudySource) => STUDY_SOURCES.find((s) => s.value === source)!.label;
 export const parseStudySource = (value: string | null, fallback: StudySource = 'all'): StudySource => {
-  if (value === 'basic' || value === 'applied' || value === 'phrases' || value === 'vocab' || value === 'topic' || value === 'all') return value;
+  if (value === 'basic' || value === 'applied' || value === 'phrases' || value === 'all') return value;
   if (value === 'dialog' || value === 'text') return 'basic';
   if (value === 'pattern') return 'phrases';
+  if (value === 'vocab' || value === 'topic') return 'all';
   return fallback;
 };
 
@@ -34,11 +33,5 @@ export function studyLines(lesson: Lesson, source: StudySource): StudyLine[] {
   const phrases = source === 'phrases' || source === 'all'
     ? lesson.patterns.flatMap((pattern) => pattern.examples.map((verse, index) => ({ verse, source: 'pattern' as const, section: index === 0 ? `핵심 문장 · ${pattern.title}` : undefined })))
     : [];
-  const vocab = source === 'vocab' || source === 'all'
-    ? lesson.vocab.map((word) => ({ verse: { zh: word.zh, pinyin: word.pinyin, ko: word.ko, chunks: [] }, source: 'vocab' as const, section: `주요 단어 · ${word.ko}` }))
-    : [];
-  const topic = source === 'topic' || source === 'all'
-    ? lesson.topicWords.map((verse) => ({ verse, source: 'vocab' as const, section: '묶음 단어' }))
-    : [];
-  return [...basic, ...applied, ...phrases, ...vocab, ...topic];
+  return [...basic, ...applied, ...phrases];
 }

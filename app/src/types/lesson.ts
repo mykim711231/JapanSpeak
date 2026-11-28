@@ -1,5 +1,5 @@
 export type Chunk = { id: string; zh: string; pinyin: string; ko: string };
-export type StudySource = 'basic' | 'applied' | 'phrases' | 'vocab' | 'topic' | 'all';
+export type StudySource = 'basic' | 'applied' | 'phrases' | 'all';
 export type MasterySource = StudySource;
 export type Verse = { zh: string; pinyin: string; ko: string; chunks: Chunk[]; words?: number[]; phrases?: number[] };
 export type Vocab = {

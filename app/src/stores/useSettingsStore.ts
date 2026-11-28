@@ -80,7 +80,7 @@ export const useSettingsStore = create<S>()(
         const o = (old ?? {}) as Record<string, unknown>;
         const { large, showBreaks, breakLevel, ...rest } = o;
         const legacy = rest.studySource;
-        const source = legacy === 'pattern' ? 'phrases' : legacy === 'dialog' || legacy === 'text' ? 'basic' : legacy === 'vocab' ? 'vocab' : legacy === 'all' ? 'all' : 'all';
+        const source = legacy === 'pattern' ? 'phrases' : legacy === 'dialog' || legacy === 'text' ? 'basic' : legacy === 'vocab' || legacy === 'topic' ? 'all' : legacy === 'all' ? 'all' : 'all';
         return {
           ...rest,
           studySource: source,

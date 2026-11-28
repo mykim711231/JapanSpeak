@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import BottomNav from './components/BottomNav';
 import StudyPage from './pages/StudyPage';
 import KanaPage from './pages/KanaPage';
+import PronunciationPage from './pages/PronunciationPage';
 import DictionaryPage from './pages/DictionaryPage';
 import PracticePage from './pages/PracticePage';
 import SearchPage from './pages/SearchPage';
@@ -60,6 +61,7 @@ export default function App() {
         <Route path="/search" element={<SearchPage />} />
         <Route path="/flashcards" element={<FlashcardsPage />} />
         <Route path="/kana" element={<KanaPage />} />
+        <Route path="/pronunciation" element={<PronunciationPage />} />
         <Route path="/dictionary" element={<DictionaryPage />} />
         <Route path="/daily" element={basic ? <BasicModeUnavailable feature="10분 데일리" /> : <DailyPage />} />
         <Route path="/passive" element={<PassivePage />} />

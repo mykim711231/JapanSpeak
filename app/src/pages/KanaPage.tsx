@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../components/Icon';
 import { speakAsync, stopSpeak } from '../lib/tts';
-import { DAKUTEN, EXCEPTIONS, HIRAGANA, KATAKANA, KATAKANA_DAKUTEN, QUIZ_KANA, YOON, type KanaCell, type KanaRow } from '../lib/kana';
+import { Link } from 'react-router-dom';
+import { DAKUTEN, HIRAGANA, KATAKANA, KATAKANA_DAKUTEN, QUIZ_KANA, YOON, type KanaCell, type KanaRow } from '../lib/kana';
 
-type Tab = 'hiragana' | 'katakana' | 'practice' | 'exceptions';
+type Tab = 'hiragana' | 'katakana' | 'practice';
 type Question = { answer: KanaCell; options: string[]; answerIndex: number };
 
 const TABS: { value: Tab; label: string }[] = [
   { value: 'hiragana', label: '히라가나' },
   { value: 'katakana', label: '가타카나' },
   { value: 'practice', label: '연습' },
-  { value: 'exceptions', label: '발음 규칙' },
 ];
 
 const shuffle = <T,>(items: T[]) => [...items].sort(() => Math.random() - 0.5);
@@ -162,6 +162,12 @@ export default function KanaPage() {
         ))}
       </div>
 
+      <Link to="/pronunciation" className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <Icon name="book" size={22} className="flex-none text-brand" />
+        <span className="min-w-0 flex-1"><b className="block text-sm">발음 규칙과 예외</b><span className="block truncate text-xs text-slate-500">연탁·무성화·조수사·날짜·동사 음변·피치 액센트</span></span>
+        <Icon name="chevronRight" size={16} className="text-slate-400" />
+      </Link>
+
       {(tab === 'hiragana' || tab === 'katakana') && (
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => playing ? stop() : void playItems(allItems)} className="inline-flex items-center gap-1.5 rounded-full border border-brand px-3 py-1.5 text-sm font-semibold text-brand">
@@ -174,29 +180,7 @@ export default function KanaPage() {
       {tab === 'hiragana' && <KanaTable rows={rows} title="히라가나 기본표" active={active} onPlayRow={(items) => void playItems(items)} onPlayItem={(item) => void playItems([item])} />}
       {tab === 'katakana' && <KanaTable rows={rows} title="가타카나 기본표" active={active} onPlayRow={(items) => void playItems(items)} onPlayItem={(item) => void playItems([item])} />}
       {tab === 'practice' && <Practice />}
-      {tab === 'exceptions' && (
-        <section className="space-y-3" aria-label="가나 예외 규칙">
-          <h2 className="text-sm font-bold text-brand">발음 규칙과 예외</h2>
-          {EXCEPTIONS.map((item) => (
-            <article key={item.title} className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
-              <h3 className="font-semibold">{item.title}</h3>
-              <p className="text-sm text-slate-600">{item.body}</p>
-              <ul className="space-y-1 text-sm">
-                {item.examples.map((example) => (
-                  <li key={example.ja} className="flex items-center justify-between gap-3">
-                    <button type="button" onClick={() => void speakAsync(example.ja)} className="inline-flex items-center gap-1 text-left" aria-label={`${example.ja} 듣기`}>
-                      <Icon name="speaker" size={13} className="text-brand" /><span lang="ja">{example.ja}</span>
-                    </button>
-                    <span className="text-xs text-slate-500">{example.ko}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </section>
-      )}
-
-      {tab !== 'practice' && tab !== 'exceptions' && (
+      {tab !== 'practice' && (
         <>
           <KanaTable rows={(tab === 'katakana' ? KATAKANA_DAKUTEN : DAKUTEN).map((row) => ({ label: row.label, cells: row.cells }))} title="탁음·반탁음" active={active} onPlayRow={(items) => void playItems(items)} onPlayItem={(item) => void playItems([item])} />
           <section className="space-y-2">

@@ -14,16 +14,17 @@ body { @apply bg-paper text-slate-900 antialiased; padding-bottom: calc(64px + e
   .playback-controls { @apply sticky z-20 rounded-xl bg-paper/95 py-2 shadow-sm backdrop-blur; }
 }
 
-/* 각 음절이 차지하는 폭을 확보해 큰 후리가나과 성조가 옆 글자에 겹치지 않게 한다. */
+/* 각 음절 폭을 확보해 큰 요미가나가 옆 글자에 겹치지 않게 한다. */
 .han-text { font-family: var(--font-hanzi); line-break: strict; }
 .han-text--ruby { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.25rem 0.125rem; line-height: 1.25; }
 .han-text > span { display: inline-flex; align-items: flex-end; }
+.han-text .han-ruby + .han-ruby { margin-left: 0.06rem; }
 .han-ruby { display: inline-flex; flex-direction: column-reverse; align-items: center; vertical-align: bottom; }
 .han-ruby rt {
   display: block;
-  font-family: var(--font-pinyin);
+  font-family: var(--font-hanzi);
   font-size: 1rem;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.25;
   color: #475569;
   white-space: nowrap;
@@ -35,7 +36,7 @@ body { @apply bg-paper text-slate-900 antialiased; padding-bottom: calc(64px + e
 .related-vocab tr > td { background-color: transparent; background-image: none; }
 .related-vocab tr[aria-current="true"] > td { background-color: #eef2ff; }
 .related-vocab tr[aria-current="true"] > td:first-child { background-image: linear-gradient(to right, #4f46e5 3px, transparent 3px); }
-/* 설명 속 일본어도 줄 안에서 후리가나을 표시하고 글자 사이에서 자연스럽게 줄바꿈한다. */
+/* 설명 속 일본어도 줄 안에서 요미가나를 표시하고 글자 사이에서 자연스럽게 줄바꿈한다. */
 .grammar-annotated { line-height: 2.25; }
 .grammar-annotated [lang="ja"] { font-family: var(--font-hanzi); }
 .grammar-annotated ruby { display: inline-flex; flex-direction: column-reverse; align-items: center; vertical-align: bottom; }

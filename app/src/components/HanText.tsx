@@ -41,7 +41,7 @@ export default function HanText({ zh, ruby, interactive = true, className }: {
             aria-label={interactive ? `${token.s}${token.r ? ` ${token.r}` : ''} 단어 보기` : undefined}
             onClick={() => openToken(token)}
             onKeyDown={(event) => keyDown(event, token)}
-            className={interactive ? 'token-word' : undefined}
+            className={interactive ? 'han-ruby token-word' : 'han-ruby'}
           >
             {token.s}
             {token.r && <rt>{token.r}</rt>}

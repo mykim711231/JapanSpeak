@@ -225,8 +225,8 @@ function MasteryContent({ id, source, onSourceChange }: { id: string; source: Ma
         const intro = pend
           ? `지난번에 멈춘 곳에서 이어 해요. 남은 카드 ${pend.remaining.length}장`
           : face === 'ko'
-            ? '한글 뜻을 보고 일본어를 떠올려 말한 뒤, 뒤집어서 일본어·후리가나·한글로 확인하세요. 못한 카드는 따라 말하기 후 추가 학습에서 다시 나와요.'
-            : '일본어를 보고 뜻을 떠올린 뒤, 뒤집어서 후리가나·한글로 확인하세요. 못한 카드는 따라 말하기 후 추가 학습에서 다시 나와요.';
+            ? '한글 뜻을 보고 일본어를 떠올려 말한 뒤, 뒤집어서 일본어·요미가나·한글로 확인하세요. 못한 카드는 따라 말하기 후 추가 학습에서 다시 나와요.'
+            : '일본어를 보고 뜻을 떠올린 뒤, 뒤집어서 요미가나·한글로 확인하세요. 못한 카드는 따라 말하기 후 추가 학습에서 다시 나와요.';
         return (
           <RecallStage
             key={`${face}:${deckKey[face]}:${pend ? 'resume' : 'new'}`}
@@ -383,9 +383,10 @@ export function QuizRun({ face, lines, previous, onDone, max = 10, extra, redNot
 function MasteryText({ verse }: { verse: Verse }) {
   const { showPinyin, showMeaningUnits, showKo } = useSettingsStore();
   const aligned = !!alignChars(verse.zh, verse.pinyin);
+  const hasKanji = /[\u3400-\u9fff]/.test(verse.zh);
   return (
     <div>
-      {showPinyin && !aligned && <div lang="zh-Latn-pinyin" className="reading-pinyin mb-1">{verse.pinyin}</div>}
+      {showPinyin && !aligned && !hasKanji && <div lang="zh-Latn-pinyin" className="reading-pinyin mb-1">{verse.pinyin}</div>}
       <div className="reading-zh">
         <HanText zh={verse.zh} pinyin={verse.pinyin} ruby={showPinyin} phrases={verse.phrases} showMeaningUnits={showMeaningUnits} interactive={false} />
       </div>

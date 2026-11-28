@@ -64,7 +64,7 @@ export default function WordSheet() {
                 )}
               </>
             ) : (
-              <p className="mt-1 text-sm text-slate-500">뜻 준비 중이에요 — 후리가나으로 발음을 확인해 보세요.</p>
+              <p className="mt-1 text-sm text-slate-500">뜻 준비 중이에요 — 요미가나로 발음을 확인해 보세요.</p>
             )}
             {entry.h && <p className="mt-1 text-xs text-slate-500">{entry.h}</p>}
             {entry.ex && (

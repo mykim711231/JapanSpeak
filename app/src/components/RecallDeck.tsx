@@ -11,7 +11,7 @@ const hanziCount = (zh: string) => zh.match(/[一-鿿]/g)?.length ?? 0;
 export type DeckLater = { remaining: string[]; correct: number; total: number };
 
 /**
- * 떠올리기 플래시카드: 한글 → (말하기) → 일본어·후리가나·한글 확인 → 맞음/못함.
+ * 떠올리기 플래시카드: 한글 → (말하기) → 일본어·요미가나·한글 확인 → 맞음/못함.
  * 못함은 따라 말하기 후 추가 학습 더미로 가고, 더미가 빌 때까지 반복한다.
  */
 export default function RecallDeck({ lines, face, carry = { correct: 0, total: 0 }, onGrade, onFinish, onLater }: {

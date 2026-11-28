@@ -14,7 +14,7 @@ export const LISTENING_PASSES: ListeningPass[] = [
   { label: '모두 표시', display: D(true, true, true) },
   { label: '모두 표시', display: D(true, true, true) },
   { label: '소리만 (화면 가림)', display: D(false, false, false) },
-  { label: '일본어·후리가나 (뜻 숨김)', display: D(true, true, false) },
+  { label: '일본어·요미가나 (뜻 숨김)', display: D(true, true, false) },
   { label: '일본어만 (따라 말하기)', display: D(true, false, false), shadow: true },
   { label: '소리만 (따라 말하기)', display: D(false, false, false), shadow: true },
   { label: '일본어만 (먼저 읽고 확인)', display: D(true, false, false), leadMs: 2000, leadPerChar: 300 },
@@ -29,11 +29,11 @@ export const DIALOG_PASSES: ListeningPass[] = LISTENING_PASSES.map((p) => p.shuf
 /** 단어는 짧아서 청해·순서 섞기 없이 5회: 4회에 따라 말하기 간격, 5회는 한글을 보고 떠올림. */
 export const VOCAB_PASSES: ListeningPass[] = [
   { label: '모두 표시', display: D(true, true, true) },
-  { label: '일본어·후리가나 (뜻 숨김)', display: D(true, true, false) },
-  { label: '후리가나만', display: D(false, true, false) },
+  { label: '일본어·요미가나 (뜻 숨김)', display: D(true, true, false) },
+  { label: '요미가나만', display: D(false, true, false) },
   { label: '일본어만 (따라 말하기)', display: D(true, false, false), shadow: true },
   { label: '한글만 (떠올린 뒤 확인)', display: D(false, false, true), leadMs: 1500, leadPerChar: 200 },
 ];
 
-export const LISTENING_GUIDE = `${LISTENING_PASSES.length}회 학습 듣기: 모두 표시 ×2 → 소리만 → 일본어·후리가나 → 일본어만(따라 말하기) → 소리만(따라 말하기) → 일본어만(먼저 읽고 확인) → 한글만(떠올린 뒤 확인) → 모두 표시 → 한글만(순서 섞음, 회화는 대화 순서대로).`;
-export const VOCAB_GUIDE = `${VOCAB_PASSES.length}회 학습 듣기: 모두 표시 → 일본어·후리가나 → 후리가나만 → 일본어만(따라 말하기) → 한글만(뜻을 보고 일본어를 떠올린 뒤 음성 확인).`;
+export const LISTENING_GUIDE = `${LISTENING_PASSES.length}회 학습 듣기: 모두 표시 ×2 → 소리만 → 일본어·요미가나 → 일본어만(따라 말하기) → 소리만(따라 말하기) → 일본어만(먼저 읽고 확인) → 한글만(떠올린 뒤 확인) → 모두 표시 → 한글만(순서 섞음, 회화는 대화 순서대로).`;
+export const VOCAB_GUIDE = `${VOCAB_PASSES.length}회 학습 듣기: 모두 표시 → 일본어·요미가나 → 요미가나만 → 일본어만(따라 말하기) → 한글만(뜻을 보고 일본어를 떠올린 뒤 음성 확인).`;

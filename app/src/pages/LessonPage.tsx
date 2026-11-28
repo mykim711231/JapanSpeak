@@ -5,6 +5,7 @@ import { speak } from '../lib/tts';
 import ChunkCard from '../components/ChunkCard';
 import GrammarText from '../components/GrammarText';
 import Icon from '../components/Icon';
+import HanText from '../components/HanText';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { useProgressStore } from '../stores/useProgressStore';
 import { useLessonPlayback } from '../hooks/useLessonPlayback';
@@ -173,7 +174,7 @@ export default function LessonPage() {
 
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={learning} aria-pressed={caption.showZh} className={chip(caption.showZh)} onClick={() => toggle('showZh')}>일본어</button>
-        <button type="button" disabled={learning} aria-pressed={caption.showPinyin} className={chip(caption.showPinyin)} onClick={() => toggle('showPinyin')}>후리가나</button>
+        <button type="button" disabled={learning} aria-pressed={caption.showPinyin} className={chip(caption.showPinyin)} onClick={() => toggle('showPinyin')}>요미가나</button>
         <button type="button" disabled={learning} aria-pressed={caption.showKo} className={chip(caption.showKo)} onClick={() => toggle('showKo')}>한글</button>
         <button type="button" aria-pressed={showMeaningUnits} className={chip(showMeaningUnits)} onClick={() => toggle('showMeaningUnits')}>의미단위</button>
       </div>
@@ -235,8 +236,8 @@ export default function LessonPage() {
                   </button>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-baseline gap-2">
-                      {caption.showZh && <span lang="ja" className="font-hanzi text-xl">{v.zh}</span>}
-                      {caption.showPinyin && <span lang="zh-Latn-pinyin" className="reading-pinyin text-sm">{v.pinyin}</span>}
+                      {caption.showZh && <HanText zh={v.zh} ruby={caption.showPinyin} />}
+                      {caption.showPinyin && !/[\u3400-\u9fff]/.test(v.zh) && <span lang="zh-Latn-pinyin" className="reading-pinyin text-sm">{v.pinyin}</span>}
                       <span className="text-xs text-slate-500">{v.pos}</span>
                     </div>
                     {caption.showKo && <p className="text-sm text-slate-800 mt-0.5">{v.ko}</p>}
@@ -251,7 +252,7 @@ export default function LessonPage() {
                         >
                           <Icon name="speaker" size={14} />
                         </button>
-                        {caption.showZh && <span lang="ja" className="font-hanzi">{v.exZh}</span>}
+                        {caption.showZh && <HanText zh={v.exZh} ruby={caption.showPinyin} />}
                         <div className="text-xs text-slate-500">
                           {caption.showPinyin && <span lang="zh-Latn-pinyin" className="reading-pinyin">{v.exPinyin}</span>}
                           {caption.showKo && v.exKo && <> · {v.exKo}</>}

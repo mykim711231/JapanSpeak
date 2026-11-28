@@ -241,13 +241,14 @@ export default function DailyPage() {
   );
 }
 
-/** 표현 확인 버튼 안에서도 중첩 버튼 없이 글자별 후리가나을 위에 표시한다. */
+/** 표현 확인 버튼 안에서도 중첩 버튼 없이 글자별 요미가나를 위에 표시한다. */
 function DailyText({ verse, translation = false }: { verse: Pick<Verse, 'zh' | 'pinyin' | 'ko' | 'phrases'>; translation?: boolean }) {
   const { showPinyin, showKo, showMeaningUnits } = useSettingsStore();
   const aligned = !!alignChars(verse.zh, verse.pinyin);
+  const hasKanji = /[\u3400-\u9fff]/.test(verse.zh);
   return (
     <>
-      {showPinyin && !aligned && <span lang="zh-Latn-pinyin" className="block reading-pinyin mb-1">{verse.pinyin}</span>}
+      {showPinyin && !aligned && !hasKanji && <span lang="zh-Latn-pinyin" className="block reading-pinyin mb-1">{verse.pinyin}</span>}
       <span className="block reading-zh">
         <HanText zh={verse.zh} pinyin={verse.pinyin} ruby={showPinyin} phrases={verse.phrases} showMeaningUnits={showMeaningUnits} interactive={false} />
       </span>

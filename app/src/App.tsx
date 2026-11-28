@@ -5,6 +5,7 @@ import StudyPage from './pages/StudyPage';
 import KanaPage from './pages/KanaPage';
 import DictionaryPage from './pages/DictionaryPage';
 import WordSheet from './components/WordSheet';
+import JapaneseTokenSheet from './components/JapaneseTokenSheet';
 import TopBar from './components/TopBar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
@@ -64,6 +65,7 @@ export default function App() {
       {!bare && <Footer />}
       {!bare && <BottomNav />}
       <WordSheet />
+      <JapaneseTokenSheet />
       <InstallModal />
     </div>
   );

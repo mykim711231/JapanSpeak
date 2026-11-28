@@ -148,8 +148,8 @@ export default function SettingsPage() {
           <Row label="일본어 표시" description="일본어 문장(日本語)을 보여줍니다.">
             <Toggle label="일본어 표시" on={s.showZh} onClick={() => { s.toggle('showZh'); showToast(s.showZh ? '일본어를 숨겼어요.' : '일본어를 다시 표시해요.'); }} />
           </Row>
-          <Row label="후리가나 표시" description="일본어 읽기(후리가나)를 보여줍니다.">
-            <Toggle label="후리가나 표시" on={s.showPinyin} onClick={() => { s.toggle('showPinyin'); showToast(s.showPinyin ? '후리가나를 숨겼어요.' : '후리가나를 다시 표시해요.'); }} />
+          <Row label="요미가나 표시" description="일본어 읽기(요미가나)를 보여줍니다.">
+            <Toggle label="요미가나 표시" on={s.showPinyin} onClick={() => { s.toggle('showPinyin'); showToast(s.showPinyin ? '요미가나를 숨겼어요.' : '요미가나를 다시 표시해요.'); }} />
           </Row>
         <Row label="의미단위 표시" description="문장을 이해하기 좋은 의미 덩어리로 나누어 / 로 표시해요. 예: 我是 / 韩国人。 전체 듣기는 문장 전체를 재생해요.">
           <Toggle label="의미단위 표시" on={s.showMeaningUnits} onClick={() => { s.toggle('showMeaningUnits'); showToast(s.showMeaningUnits ? '의미단위 표시를 껐어요.' : '의미단위를 표시해요.'); }} />

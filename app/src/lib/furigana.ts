@@ -6,3 +6,6 @@ export const loadFurigana = (): Promise<Record<string, JapaneseToken[]>> =>
   (pending ??= fetch(`${B}data/furigana.json`)
     .then((response) => (response.ok ? response.json() as Promise<Record<string, JapaneseToken[]>> : {}))
     .catch(() => ({})));
+
+export const RUBY_SOURCE = /[\u3400-\u9fff\u30a0-\u30ff]/;
+export const hasRubySource = (value: string) => RUBY_SOURCE.test(value);

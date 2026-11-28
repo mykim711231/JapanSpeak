@@ -5,6 +5,7 @@ import type { Verse } from '../types/lesson';
 import Icon from './Icon';
 import HanText from './HanText';
 import { alignChars } from '../lib/pinyin';
+import { hasRubySource } from '../lib/furigana';
 import type { CaptionDisplay } from '../lib/learningListening';
 
 const BG: Record<Color, string> = { green: 'bg-green-50', yellow: 'bg-yellow-50', red: 'bg-red-50' };
@@ -18,7 +19,7 @@ export default function ChunkCard({ verse, speaker, onBeforeSpeak, display }: { 
   const { marks, cycle } = useHighlightStore();
   const key = verse.chunks[0]?.id ?? verse.zh;
   const aligned = !!alignChars(verse.zh, verse.pinyin);
-  const hasKanji = /[\u3400-\u9fff]/.test(verse.zh);
+  const hasRuby = hasRubySource(verse.zh);
   const color = marks[key];
   return (
     <div className={`rounded-xl border border-slate-200 p-3 mb-2 ${color ? BG[color] : 'bg-white'}`}>
@@ -32,7 +33,7 @@ export default function ChunkCard({ verse, speaker, onBeforeSpeak, display }: { 
         </button>
         <div className="col-start-2 row-start-1 row-span-2 min-w-0">
           {speaker && <span className="text-xs text-slate-500 mr-1">{speaker}</span>}
-          {showPinyin && (!showZh || (!aligned && !hasKanji)) && <div lang="zh-Latn-pinyin" className="reading-pinyin mb-1">{verse.pinyin}</div>}
+          {showPinyin && (!showZh || (!aligned && !hasRuby)) && <div lang="zh-Latn-pinyin" className="reading-pinyin mb-1">{verse.pinyin}</div>}
           {showZh && (
             <div className="reading-zh">
               <HanText zh={verse.zh} pinyin={verse.pinyin} ruby={showPinyin} phrases={verse.phrases} showMeaningUnits={showMeaningUnits} />

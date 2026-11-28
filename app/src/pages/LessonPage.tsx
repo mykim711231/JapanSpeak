@@ -6,6 +6,7 @@ import ChunkCard from '../components/ChunkCard';
 import GrammarText from '../components/GrammarText';
 import Icon from '../components/Icon';
 import HanText from '../components/HanText';
+import { hasRubySource } from '../lib/furigana';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { useProgressStore } from '../stores/useProgressStore';
 import { useLessonPlayback } from '../hooks/useLessonPlayback';
@@ -237,7 +238,7 @@ export default function LessonPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-baseline gap-2">
                       {caption.showZh && <HanText zh={v.zh} ruby={caption.showPinyin} />}
-                      {caption.showPinyin && !/[\u3400-\u9fff]/.test(v.zh) && <span lang="zh-Latn-pinyin" className="reading-pinyin text-sm">{v.pinyin}</span>}
+                      {caption.showPinyin && !hasRubySource(v.zh) && <span lang="zh-Latn-pinyin" className="reading-pinyin text-sm">{v.pinyin}</span>}
                       <span className="text-xs text-slate-500">{v.pos}</span>
                     </div>
                     {caption.showKo && <p className="text-sm text-slate-800 mt-0.5">{v.ko}</p>}

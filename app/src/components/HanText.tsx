@@ -1,9 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
-import { loadFurigana, type JapaneseToken } from '../lib/furigana';
+import { hasRubySource, loadFurigana, type JapaneseToken } from '../lib/furigana';
 import { useJapaneseTokenSheet } from '../stores/useJapaneseTokenSheet';
-
-const KANJI = /[\u3400-\u9fff]/;
-const hasKanji = (value: string) => KANJI.test(value);
 
 /** 일본어 본문. 빌드 시 만든 형태소·읽기 데이터로 요미가나와 단어 조회를 붙인다. */
 export default function HanText({ zh, ruby, interactive = true, className }: {
@@ -35,7 +32,7 @@ export default function HanText({ zh, ruby, interactive = true, className }: {
   return (
     <span lang="ja" className={`han-text ${className ?? ''}`}>
       {tokens.map((token, index) => {
-        if (!hasKanji(token.s)) return <span key={index}>{token.s}</span>;
+        if (!hasRubySource(token.s) || !token.r || token.r === token.s) return <span key={index}>{token.s}</span>;
         return (
           <ruby
             key={index}

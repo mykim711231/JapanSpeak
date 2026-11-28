@@ -12,6 +12,7 @@ import type { Lesson, LessonMeta, MasterySource, Verse } from '../types/lesson';
 import { studyLines, studySourceLabel, studyTargetText, type StudyLine } from '../lib/studyContent';
 import HanText from '../components/HanText';
 import { alignChars } from '../lib/pinyin';
+import { hasRubySource } from '../lib/furigana';
 import { Toggle } from '../components/ui';
 import RecallDeck from '../components/RecallDeck';
 import { buildQuiz, type QuizFace, type QuizItem } from '../lib/quiz';
@@ -383,10 +384,10 @@ export function QuizRun({ face, lines, previous, onDone, max = 10, extra, redNot
 function MasteryText({ verse }: { verse: Verse }) {
   const { showPinyin, showMeaningUnits, showKo } = useSettingsStore();
   const aligned = !!alignChars(verse.zh, verse.pinyin);
-  const hasKanji = /[\u3400-\u9fff]/.test(verse.zh);
+  const hasRuby = hasRubySource(verse.zh);
   return (
     <div>
-      {showPinyin && !aligned && !hasKanji && <div lang="zh-Latn-pinyin" className="reading-pinyin mb-1">{verse.pinyin}</div>}
+      {showPinyin && !aligned && !hasRuby && <div lang="zh-Latn-pinyin" className="reading-pinyin mb-1">{verse.pinyin}</div>}
       <div className="reading-zh">
         <HanText zh={verse.zh} pinyin={verse.pinyin} ruby={showPinyin} phrases={verse.phrases} showMeaningUnits={showMeaningUnits} interactive={false} />
       </div>

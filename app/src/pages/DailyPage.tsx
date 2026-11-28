@@ -14,6 +14,7 @@ import { useStudySource } from '../hooks/useStudySource';
 import StudySourceSelector from '../components/StudySourceSelector';
 import HanText from '../components/HanText';
 import { alignChars } from '../lib/pinyin';
+import { hasRubySource } from '../lib/furigana';
 
 // §6.7 6단계 (초). ?speed=N 으로 N배속(테스트·체험용)
 const STEPS = [
@@ -245,10 +246,10 @@ export default function DailyPage() {
 function DailyText({ verse, translation = false }: { verse: Pick<Verse, 'zh' | 'pinyin' | 'ko' | 'phrases'>; translation?: boolean }) {
   const { showPinyin, showKo, showMeaningUnits } = useSettingsStore();
   const aligned = !!alignChars(verse.zh, verse.pinyin);
-  const hasKanji = /[\u3400-\u9fff]/.test(verse.zh);
+  const hasRuby = hasRubySource(verse.zh);
   return (
     <>
-      {showPinyin && !aligned && !hasKanji && <span lang="zh-Latn-pinyin" className="block reading-pinyin mb-1">{verse.pinyin}</span>}
+      {showPinyin && !aligned && !hasRuby && <span lang="zh-Latn-pinyin" className="block reading-pinyin mb-1">{verse.pinyin}</span>}
       <span className="block reading-zh">
         <HanText zh={verse.zh} pinyin={verse.pinyin} ruby={showPinyin} phrases={verse.phrases} showMeaningUnits={showMeaningUnits} interactive={false} />
       </span>

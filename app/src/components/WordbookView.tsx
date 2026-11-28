@@ -38,6 +38,56 @@ function WordRow({ word }: { word: WordbookWord }) {
   );
 }
 
+function TopicWordGroup({ title, words }: { title: string; words: WordbookWord[] }) {
+  if (!words.length) return null;
+  return (
+    <section className="space-y-1.5">
+      <h3 className="text-xs font-bold text-brand">{title} <span className="font-normal text-slate-400">({words.length})</span></h3>
+      <ul className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        {words.map((word) => (
+          <li key={word.term} className="flex items-center gap-2 border-b border-slate-100 px-3 py-2.5 last:border-0">
+            <button type="button" aria-label={`${word.term} 듣기`} onClick={() => void speakAsync(word.term)} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50 text-brand">
+              <Icon name="speaker" size={14} />
+            </button>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <b lang="ja" className="font-hanzi text-base">{word.term}</b>
+                {word.reading && word.reading !== word.term && <span lang="ja" className="text-xs text-slate-500">{word.reading}</span>}
+                {word.pos && <span className="text-[10px] text-slate-400">{word.pos}</span>}
+              </div>
+              <p className="truncate text-xs text-slate-600">{word.ko}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function TopicDetail({ topic, onClose }: { topic: WordbookTopic; onClose: () => void }) {
+  const [flash, setFlash] = useState(false);
+  if (flash) return <TopicFlashcards topic={topic} onClose={() => setFlash(false)} />;
+  const main = topic.words.filter((word) => word.source !== 'related');
+  const related = topic.words.filter((word) => word.source === 'related');
+  return (
+    <section className="space-y-3" aria-label="주제별 단어 묶음">
+      <div className="flex items-center justify-between gap-2">
+        <button type="button" className="text-sm text-slate-500" onClick={onClose}>← 주제별 단어</button>
+        <span className="text-xs text-slate-500">{topic.words.length}단어</span>
+      </div>
+      <div>
+        <h2 className="text-base font-bold">{topic.titleKo}</h2>
+        <p lang="ja" className="text-xs text-slate-500">{topic.titleJa}</p>
+      </div>
+      <TopicWordGroup title="본문 단어" words={main} />
+      <TopicWordGroup title="함께 외울 확장 단어" words={related} />
+      <button type="button" className="w-full rounded-xl bg-brand px-4 py-3 font-semibold text-white" onClick={() => setFlash(true)}>
+        플래시카드로 묶음 암기 ({topic.words.length}단어)
+      </button>
+    </section>
+  );
+}
+
 function TopicFlashcards({ topic, onClose }: { topic: WordbookTopic; onClose: () => void }) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -157,7 +207,7 @@ export default function WordbookView() {
         </section>
       )}
 
-      {tab === 'topics' && topic && <TopicFlashcards topic={topic} onClose={() => setTopic(null)} />}
+      {tab === 'topics' && topic && <TopicDetail topic={topic} onClose={() => setTopic(null)} />}
     </div>
   );
 }

@@ -51,7 +51,7 @@ export default function JapaneseTokenSheet() {
           <div key={word.term} className="rounded-xl border border-slate-200 p-3">
             <div className="flex items-center gap-2">
               <b lang="ja" className="font-hanzi text-lg">{word.term}</b>
-              <span lang="ja" className="text-xs text-slate-500">{word.reading}</span>
+              {word.reading && word.reading !== word.term && <span lang="ja" className="text-xs text-slate-500">{word.reading}</span>}
               {word.pos && <span className="text-xs text-slate-500">· {word.pos}</span>}
             </div>
             <p className="mt-1 text-sm font-medium text-slate-800">{word.ko}</p>

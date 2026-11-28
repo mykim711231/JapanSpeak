@@ -270,6 +270,9 @@ for (const topic of topics) {
     title: group.title ?? '함께 외울 확장 단어',
     words: (group.terms ?? []).map((term) => byTerm.get(term)).filter((word) => word?.source === 'related'),
   })).filter((group) => group.words.length > 0);
+  const grouped = new Set(groups.flatMap((group) => group.words.map((word) => word.term)));
+  const missing = topic.words.filter((word) => word.source === 'related' && !grouped.has(word.term));
+  if (missing.length) groups.push({ title: '추가 표현', words: missing });
   topic.groups = groups.length ? groups : [{ title: '함께 외울 확장 단어', words: topic.words.filter((word) => word.source === 'related') }];
 }
 const wordMap = new Map();

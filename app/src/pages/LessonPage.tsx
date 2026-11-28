@@ -22,7 +22,7 @@ const TABS: [Tab, string][] = [
   ['applied', '응용 대화'],
   ['phrases', '핵심 문장'],
   ['vocab', '주요 단어'],
-  ['topic', '주제별 단어'],
+  ['topic', '묶음 단어'],
   ['notes', '회화 노트'],
 ];
 const TAB_LABELS: Record<Tab, string> = Object.fromEntries(TABS) as Record<Tab, string>;
@@ -361,7 +361,7 @@ export default function LessonPage() {
       {tab === 'topic' && (
         <section>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="font-bold text-sm text-brand">주제별 단어</h2>
+            <h2 className="font-bold text-sm text-brand">묶음 단어</h2>
             <Link to="/dictionary" className="text-xs text-brand underline">단어장에서 묶음 암기</Link>
           </div>
           <p className="mb-2 text-xs text-slate-500">{topic ? `${topic.themeKo || topic.titleKo} · ${topic.titleKo} · ${topic.titleJa}` : '주제 단어를 불러오는 중…'}</p>

@@ -47,9 +47,9 @@ function TopicFlashcards({ topic, onClose }: { topic: WordbookTopic; onClose: ()
   };
 
   return (
-    <section className="space-y-3" aria-label="주제별 단어 묶음 암기">
+    <section className="space-y-3" aria-label="묶음 단어 암기">
       <div className="flex items-center justify-between gap-2">
-        <button type="button" className="text-sm text-slate-500" onClick={onClose}>← 주제별 단어</button>
+        <button type="button" className="text-sm text-slate-500" onClick={onClose}>← 묶음 단어</button>
         <span className="text-xs text-slate-500">{index + 1}/{topic.words.length}</span>
       </div>
       <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
@@ -87,9 +87,9 @@ function TopicDetail({ topic, onClose }: { topic: WordbookTopic; onClose: () => 
   if (flash) return <TopicFlashcards topic={topic} onClose={() => setFlash(false)} />;
   const groups = topic.groups?.length ? topic.groups : [{ title: '함께 외울 확장 단어', words: topic.words }];
   return (
-    <section className="space-y-3" aria-label="주제별 단어 묶음">
+    <section className="space-y-3" aria-label="묶음 단어">
       <div className="flex items-center justify-between gap-2">
-        <button type="button" className="text-sm text-slate-500" onClick={onClose}>← 주제별 단어</button>
+        <button type="button" className="text-sm text-slate-500" onClick={onClose}>← 묶음 단어</button>
         <span className="text-xs text-slate-500">{topic.words.length}단어</span>
       </div>
       <div>

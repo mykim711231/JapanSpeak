@@ -20,7 +20,7 @@ const SECTIONS = [
   ['applied', '응용 대화', '상황이 바뀐 응용 대화'],
   ['phrases', '핵심 문장', '필수·확장 표현을 문장 단위로'],
   ['vocab', '주요 단어', '본문의 핵심 단어와 예문'],
-  ['topic', '주제별 단어', '본문과 함께 묶어 외울 주제 단어'],
+  ['topic', '묶음 단어', '본문과 함께 묶어 외울 확장 단어'],
   ['notes', '회화 노트', '실제 회화의 주의점과 뉘앙스'],
 ] as const;
 type Section = typeof SECTIONS[number][0];

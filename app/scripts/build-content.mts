@@ -333,7 +333,7 @@ const doc = [
   `- 주제 확장 표제어: ${relatedCount}개`,
   `- 보강 사전: ${supplement.length}개`,
   `- 보강 포함 고유 표제어: ${wordbook.unique}개`,
-  '- 주제별 단어: 본문 단어를 제외한 확장 단어의 의미 묶음',
+  '- 묶음 단어: 본문 단어를 제외한 확장 단어의 의미 묶음',
   '',
 ];
 for (let vol = 1; vol <= 8; vol++) {

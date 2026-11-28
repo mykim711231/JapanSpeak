@@ -103,6 +103,73 @@ for (let vol = 1; vol <= 8; vol++) {
 for (let vol = 1; vol <= 8; vol++) if (!existsSync(join(out, `lessons-vol${vol}.json`))) writeFileSync(join(out, `lessons-vol${vol}.json`), '[]');
 const meta = lessons.map(({ id, vol, no, level, titleZh, titlePinyin, titleKo }) => ({ id, vol, no, level, titleZh, titlePinyin, titleKo }));
 writeFileSync(join(out, 'lessons-meta.json'), JSON.stringify(meta));
+const topics = lessons.map((lesson) => ({
+  id: lesson.id,
+  vol: lesson.vol,
+  no: lesson.no,
+  titleJa: lesson.titleZh,
+  titleKo: lesson.titleKo,
+  words: lesson.vocab.map((word) => ({
+    term: word.zh,
+    reading: word.pinyin,
+    pos: word.pos,
+    ko: word.ko,
+    example: word.exZh ?? '',
+    exampleKo: word.exKo ?? '',
+    lessonId: lesson.id,
+    vol: lesson.vol,
+    no: lesson.no,
+    theme: lesson.titleKo,
+  })),
+}));
+const wordMap = new Map();
+for (const topic of topics) for (const word of topic.words) {
+  const key = word.term;
+  const current = wordMap.get(key);
+  if (current) {
+    current.count += 1;
+    if (!current.lessonIds.includes(word.lessonId)) current.lessonIds.push(word.lessonId);
+  } else {
+    wordMap.set(key, { ...word, count: 1, lessonIds: [word.lessonId] });
+  }
+}
+const wordbook = {
+  total: topics.reduce((sum, topic) => sum + topic.words.length, 0),
+  unique: wordMap.size,
+  major: [...wordMap.values()].sort((a, b) => b.count - a.count || a.vol - b.vol || a.no - b.no),
+  topics,
+};
+writeFileSync(join(out, 'wordbook.json'), JSON.stringify(wordbook));
+console.log(`wordbook: ${wordbook.total} entries, ${wordbook.unique} unique`);
+const esc = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+const doc = [
+  '# JapanSpeak 단어장',
+  '',
+  '이 문서는 과별 원고의 `주요 단어와 표현`에서 자동 생성한다. 앱의 `단어장` 화면과 같은 데이터다.',
+  '',
+  `- 전체 표제어: ${wordbook.total}개`,
+  `- 고유 표제어: ${wordbook.unique}개`,
+  '- 주요 단어: 빈도순 상위 200개',
+  '- 주제별 암기: 8권 · 160과별 6단어',
+  '',
+  '## 주요 단어 (빈도순 상위 200)',
+  '',
+  '| 표제어 | 읽기 | 품사 | 뜻 |',
+  '| --- | --- | --- | --- |',
+  ...wordbook.major.slice(0, 200).map((word) => `| ${esc(word.term)} | ${esc(word.reading)} | ${esc(word.pos)} | ${esc(word.ko)} |`),
+  '',
+];
+for (let vol = 1; vol <= 8; vol++) {
+  doc.push(`## Vol.${vol}`, '');
+  for (const topic of wordbook.topics.filter((item) => item.vol === vol)) {
+    doc.push(`### ${topic.no}. ${topic.titleKo} (${topic.titleJa})`, '');
+    doc.push('| 표제어 | 읽기 | 품사 | 뜻 | 예문 |');
+    doc.push('| --- | --- | --- | --- | --- |');
+    for (const word of topic.words) doc.push(`| ${esc(word.term)} | ${esc(word.reading)} | ${esc(word.pos)} | ${esc(word.ko)} | ${esc(word.example)} |`);
+    doc.push('');
+  }
+}
+writeFileSync(join(repo, 'Doc', 'Dictionary', 'wordbook.md'), doc.join('\n'));
 for (const file of ['ja-tts-manifest.json', 'ko-tts-manifest.json']) if (!existsSync(join(out, file))) writeFileSync(join(out, file), '{}');
 if (!existsSync(join(out, 'word-dict.json'))) writeFileSync(join(out, 'word-dict.json'), '{}');
 console.log(`JapanSpeak: ${lessons.length} lesson(s), ${meta.length} meta`);

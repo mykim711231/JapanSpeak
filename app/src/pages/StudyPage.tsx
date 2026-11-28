@@ -47,6 +47,15 @@ export default function StudyPage() {
         <Icon name="arrowRight" size={18} className="text-slate-400" />
       </Link>
 
+      <Link to="/dictionary" className={card}>
+        <Icon name="book" size={26} className="text-brand flex-none" />
+        <span className="min-w-0 flex-1">
+          <b className="block">단어장</b>
+          <span className="block text-xs text-slate-500">주요 단어 빈도순 · 주제별 암기</span>
+        </span>
+        <Icon name="arrowRight" size={18} className="text-slate-400" />
+      </Link>
+
       {basic ? (
         <Link to={sel ? `/lesson/${sel}` : '/path'} className={card}>
           <Icon name="map" size={26} className="text-brand flex-none" />

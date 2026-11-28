@@ -115,6 +115,15 @@ export default function HomePage() {
         <Icon name="chevronRight" size={16} className="text-slate-400" />
       </Link>
 
+      <Link to="/dictionary" className={`${card} flex items-center gap-3 p-4`}>
+        <Icon name="book" size={24} className="text-brand flex-none" />
+        <span className="flex-1 min-w-0">
+          <b className="block">단어장</b>
+          <span className="block text-sm text-slate-500 truncate">주요 단어 빈도순 · 주제별 암기</span>
+        </span>
+        <Icon name="chevronRight" size={16} className="text-slate-400" />
+      </Link>
+
       {lastLesson && (
         <Link to={`/lesson/${lastLesson.id}${basic ? '' : '/mastery'}`} className={`${card} flex items-center gap-3 p-4`}>
           <Icon name="target" size={24} className="text-brand flex-none" />

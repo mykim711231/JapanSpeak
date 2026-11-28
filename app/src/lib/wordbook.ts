@@ -1,0 +1,30 @@
+const B = import.meta.env.BASE_URL;
+export type WordbookWord = {
+  term: string;
+  reading: string;
+  pos: string;
+  ko: string;
+  example: string;
+  exampleKo: string;
+  lessonId: string;
+  vol: number;
+  no: number;
+  theme: string;
+  count?: number;
+  lessonIds?: string[];
+};
+export type WordbookTopic = {
+  id: string;
+  vol: number;
+  no: number;
+  titleJa: string;
+  titleKo: string;
+  words: WordbookWord[];
+};
+export type Wordbook = { total: number; unique: number; major: WordbookWord[]; topics: WordbookTopic[] };
+
+let pending: Promise<Wordbook> | null = null;
+export const loadWordbook = (): Promise<Wordbook> =>
+  (pending ??= fetch(`${B}data/wordbook.json`)
+    .then((response) => response.json() as Promise<Wordbook>)
+    .catch(() => ({ total: 0, unique: 0, major: [], topics: [] })));

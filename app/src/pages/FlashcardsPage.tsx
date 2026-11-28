@@ -10,7 +10,7 @@ import { flashcardIsDue, useFlashcardStore } from '../stores/useFlashcardStore';
 
 type Direction = 'ja-ko' | 'ko-ja' | 'mixed';
 type Deck = 'due' | 'all';
-type Kind = 'word' | 'phrase' | 'dialog';
+type Kind = 'word' | 'example' | 'phrase' | 'dialog';
 type Flashcard = {
   id: string;
   kind: Kind;
@@ -26,7 +26,7 @@ type Flashcard = {
   exampleKo?: string;
 };
 
-const KIND_LABELS: Record<Kind, string> = { word: '단어', phrase: '핵심 문장', dialog: '대화' };
+const KIND_LABELS: Record<Kind, string> = { word: '단어', example: '예문', phrase: '핵심 문장', dialog: '대화' };
 
 function buildCards(lessons: Lesson[]): Flashcard[] {
   const out: Flashcard[] = [];
@@ -39,6 +39,10 @@ function buildCards(lessons: Lesson[]): Flashcard[] {
     };
     lesson.vocab.forEach((entry, index) => word(entry.zh, entry.pinyin, entry.pos, entry.ko, `v${index}`, entry.exZh ?? '', entry.exKo ?? ''));
     (lesson.topicWords ?? []).forEach((entry, index) => word(entry.zh, entry.pinyin, '묶음 단어', entry.ko, `t${index}`));
+    lesson.vocab.forEach((entry, index) => {
+      if (!entry.exZh || !entry.exKo) return;
+      out.push({ id: `e:${lesson.id}:${index}`, kind: 'example', ja: entry.exZh, reading: '', ko: entry.exKo, lessonId: lesson.id, lessonTitle: lesson.titleKo, theme: entry.zh });
+    });
     lesson.patterns.forEach((pattern, groupIndex) => pattern.examples.forEach((verse, index) => {
       out.push({ id: `p:${lesson.id}:${groupIndex}:${index}`, kind: 'phrase', ja: verse.zh, reading: verse.pinyin, ko: verse.ko, lessonId: lesson.id, lessonTitle: lesson.titleKo, theme: pattern.title });
     }));

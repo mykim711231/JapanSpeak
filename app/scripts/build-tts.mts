@@ -18,6 +18,7 @@ const readArg = (name) => {
 const vol = readArg('--vol');
 const from = readArg('--from');
 const to = readArg('--to');
+const concurrency = Math.max(1, readArg('--concurrency') || 4);
 const dryRun = args.includes('--dry-run');
 
 const allLessons = [];
@@ -59,43 +60,80 @@ const manifests = {
 let synthesized = 0;
 let failed = 0;
 if (dryRun) {
-  console.log(`dry-run: ja=${ja.size} ko=${ko.size} texts`);
+  console.log(`dry-run: ja=${ja.size} ko=${ko.size} texts, concurrency=${concurrency}`);
   process.exit(0);
 }
 
-for (const [lang, info] of Object.entries(manifests)) {
+async function runLanguage(lang, info) {
   const manifestPath = join(dataDir, info.file);
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
-  const todo = info.texts.filter((text) => !existsSync(join(ttsDir, `${hash(lang, text)}.mp3`)));
-  console.log(`${lang}: texts=${info.texts.length} todo=${todo.length}`);
-  if (!todo.length) continue;
-  const tts = new MsEdgeTTS();
-  await tts.setMetadata(info.voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-  try {
-    for (const text of todo) {
-      try {
-        const { audioStream } = tts.toStream(text);
-        const chunks = [];
-        await new Promise((resolve, reject) => {
-          audioStream.on('data', (chunk) => chunks.push(chunk));
-          audioStream.on('error', reject);
-          audioStream.on('close', resolve);
-        });
-        if (!chunks.length) throw new Error('empty audio');
-        const file = `${hash(lang, text)}.mp3`;
-        writeFileSync(join(ttsDir, file), Buffer.concat(chunks));
-        manifest[text] = file;
-        synthesized++;
-      } catch (error) {
-        console.warn(`failed: ${text} (${error.message})`);
-        failed++;
-      }
+  const todo = [];
+  for (const text of info.texts) {
+    const file = `${hash(lang, text)}.mp3`;
+    if (manifest[text] && existsSync(join(ttsDir, file))) continue;
+    if (existsSync(join(ttsDir, file))) {
+      manifest[text] = file;
+      continue;
     }
-  } finally {
-    tts.close();
+    todo.push(text);
   }
-  writeFileSync(manifestPath, JSON.stringify(manifest));
+  console.log(`${lang}: texts=${info.texts.length} todo=${todo.length} workers=${Math.min(concurrency, todo.length)}`);
+  if (!todo.length) {
+    writeFileSync(manifestPath, JSON.stringify(manifest));
+    return;
+  }
+
+  let cursor = 0;
+  let dirty = 0;
+  const save = (force = false) => {
+    if (!force && dirty < 10) return;
+    writeFileSync(manifestPath, JSON.stringify(manifest));
+    dirty = 0;
+  };
+
+  async function worker() {
+    const tts = new MsEdgeTTS();
+    await tts.setMetadata(info.voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    try {
+      while (true) {
+        const index = cursor++;
+        if (index >= todo.length) break;
+        const text = todo[index];
+        try {
+          let chunks = [];
+          for (let attempt = 0; attempt < 2 && !chunks.length; attempt += 1) {
+            const { audioStream } = tts.toStream(text);
+            chunks = await new Promise((resolve, reject) => {
+              const parts = [];
+              audioStream.on('data', (chunk) => parts.push(chunk));
+              audioStream.on('error', reject);
+              audioStream.on('close', () => resolve(parts));
+            });
+          }
+          if (!chunks.length) throw new Error('empty audio');
+          const file = `${hash(lang, text)}.mp3`;
+          writeFileSync(join(ttsDir, file), Buffer.concat(chunks));
+          manifest[text] = file;
+          synthesized += 1;
+          dirty += 1;
+          save();
+          if (synthesized % 50 === 0) console.log(`progress: synthesized=${synthesized} failed=${failed}`);
+        } catch (error) {
+          console.warn(`failed: ${text} (${error.message})`);
+          failed += 1;
+        }
+      }
+    } finally {
+      tts.close();
+    }
+  }
+
+  const workerCount = Math.min(concurrency, todo.length);
+  await Promise.all(Array.from({ length: workerCount }, () =>
+    worker().catch((error) => { console.error(`worker failed: ${error.message}`); failed += 1; })));
+  save(true);
 }
 
+await Promise.all(Object.entries(manifests).map(([lang, info]) => runLanguage(lang, info)));
 console.log(`synthesized=${synthesized} failed=${failed}`);
 if (failed) process.exit(1);

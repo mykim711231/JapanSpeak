@@ -110,7 +110,16 @@ export default function HomePage() {
         <Icon name="book" size={24} className="text-brand flex-none" />
         <span className="flex-1 min-w-0">
           <b className="block">가나 발음표</b>
-          <span className="block text-sm text-slate-500 truncate">히라가나·가타카나·발음 연습과 예외</span>
+          <span className="block text-sm text-slate-500 truncate">히라가나·가타카나·발음 연습</span>
+        </span>
+        <Icon name="chevronRight" size={16} className="text-slate-400" />
+      </Link>
+
+      <Link to="/pronunciation" className={`${card} flex items-center gap-3 p-4`}>
+        <Icon name="book" size={24} className="text-brand flex-none" />
+        <span className="flex-1 min-w-0">
+          <b className="block">발음 규칙과 예외</b>
+          <span className="block text-sm text-slate-500 truncate">장음·촉음·연탁·액센트·최소대립쌍</span>
         </span>
         <Icon name="chevronRight" size={16} className="text-slate-400" />
       </Link>

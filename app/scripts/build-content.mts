@@ -56,6 +56,71 @@ function parseVocab(block, id) {
   return rows;
 }
 
+function parseKeyPhrases(block, id) {
+  const groups = [];
+  const parts = block.split(/^### /m).slice(1);
+  for (const part of parts) {
+    const lines = part.split(/\r?\n/);
+    const title = (lines.shift() ?? '').trim();
+    if (!title) continue;
+    const examples = [];
+    for (let i = 0; i < lines.length; i++) {
+      const match = lines[i].match(/^-\s+(.+)$/);
+      if (!match) continue;
+      const raw = match[1].trim();
+      const chunks = raw.split(/\s+\/\s+/);
+      const ja = chunks[0]?.trim() ?? '';
+      const kana = chunks.length > 1 ? chunks.slice(1).join(' / ').trim() : '';
+      let ko = '';
+      for (let j = i + 1; j < lines.length; j++) {
+        if (/^-\s+/.test(lines[j])) break;
+        const translation = lines[j].match(/^\s+-\s*한국어\s*[·:]\s*(.+)$/);
+        if (translation) { ko = translation[1].trim(); break; }
+      }
+      if (ja) examples.push(verse(ja, kana, ko, `${id}_p${groups.length}_${examples.length}`));
+    }
+    if (examples.length) groups.push({ title, meaning: '', examples });
+  }
+  return groups;
+}
+
+function parseReview(block) {
+  const questions = [];
+  let answers = '';
+  let current = null;
+  for (const line of block.split(/\r?\n/)) {
+    const question = line.match(/^\d+\.\s*(.+)$/);
+    if (question) {
+      current = { text: question[1].trim(), options: [] };
+      questions.push(current);
+      continue;
+    }
+    const option = line.match(/^\s+-\s*([A-D])\.\s*(.+)$/);
+    if (option && current) current.options.push(`${option[1]}. ${option[2].trim()}`);
+    const answer = line.match(/^정답\s*:\s*(.+)$/);
+    if (answer) answers = answer[1].trim();
+  }
+  return { questions, answers };
+}
+
+function parseListeningPractice(block) {
+  const groups = [];
+  for (const part of block.split(/^### /m).slice(1)) {
+    const lines = part.split(/\r?\n/);
+    const title = (lines.shift() ?? '').trim();
+    if (!title) continue;
+    const field = (label) => lines.map((line) => line.match(new RegExp(`^-\\s*${label}\\s*·\\s*(.+)$`))).find(Boolean)?.[1]?.trim() ?? '';
+    groups.push({
+      title,
+      prompt: field('상대 음성'),
+      hint: field('힌트'),
+      example: field('예시 답변'),
+      check: field('확인'),
+    });
+  }
+  return groups;
+}
+
 function parseLesson(file, vol, no) {
   const text = readFileSync(join(source, `vol${vol}`, file), 'utf8');
   const title = text.match(/^#\s*\d+\.\s*(.+?)\s*\((.+?)\)/m);
@@ -71,6 +136,9 @@ function parseLesson(file, vol, no) {
   const goals = section(text, '학습 목표').split(/\r?\n/).filter((line) => /^-/.test(line) && !line.includes('과 ID') && !line.includes('제목 읽기'));
   const situation = goals.map((line) => line.replace(/^-\s*/, '').trim()).filter(Boolean);
   const vocab = parseVocab(section(text, '주요 단어와 표현'), id);
+  const patterns = parseKeyPhrases(section(text, '핵심 문장'), id);
+  const review = parseReview(section(text, '복습'));
+  const listeningPractice = parseListeningPractice(section(text, '듣고 답하기'));
   const notes = section(text, '실제 회화 노트').split(/\r?\n/).filter((line) => /^-/.test(line)).map((line) => ({ text: line.replace(/^-\s*/, '').trim(), readings: [] }));
   const tasks = [];
   return {
@@ -80,7 +148,8 @@ function parseLesson(file, vol, no) {
     text: basic,
     vocab,
     related: [],
-    patterns: [],
+    patterns,
+    practice: { ...review, listening: listeningPractice },
     tasks,
     notes,
     traps: [],

@@ -35,7 +35,7 @@ export default function StudyPage() {
   return (
     <main className="p-4 pb-28 space-y-3">
       <h1 className="text-xl font-bold">학습</h1>
-      <p className="text-sm text-slate-600">{basic ? '교재에서 대화·패턴·단어·롤플레이를 읽고, 편하게 듣기에서 학습 대상을 골라 들을 수 있어요.' : '학습할 과를 고르고 원하는 학습을 시작하세요. 학습 대상(대화/패턴)은 각 학습 화면에서 고를 수 있어요.'}</p>
+      <p className="text-sm text-slate-600">{basic ? '교재에서 기본·응용 대화, 핵심 문장, 주요·주제별 단어, 회화 노트를 읽어요.' : '학습할 과를 고르고 교재 학습·복습·듣고 답하기·심화 학습을 시작하세요.'}</p>
       <LessonSelect label="학습할 과" metas={meta} value={sel} onChange={setPick} recId={rec?.id} isDone={basic ? undefined : (id) => isUnlocked(prog, id)} />
 
       <Link to="/kana" className={card}>
@@ -77,6 +77,15 @@ export default function StudyPage() {
         <span className="min-w-0 flex-1">
           <b className="block">심화 학습</b>
           <span className="block text-xs text-slate-500">{studySourceLabel(source)} · 듣고 이해 → 보고 떠올리기(한글/일본어) → 따라 말하기로 깊이 익혀요.</span>
+        </span>
+        <Icon name="arrowRight" size={18} className="text-slate-400" />
+      </Link>
+
+      <Link to={sel ? `/lesson/${sel}/practice` : '/path'} className={card}>
+        <Icon name="repeat" size={26} className="text-brand flex-none" />
+        <span className="min-w-0 flex-1">
+          <b className="block">복습 · 듣고 답하기</b>
+          <span className="block text-xs text-slate-500">과별 복습 문제와 듣고 답하기를 학습 화면에서 확인해요.</span>
         </span>
         <Icon name="arrowRight" size={18} className="text-slate-400" />
       </Link>

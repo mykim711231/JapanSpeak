@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { loadLesson, loadMeta } from '../lib/contentLoader';
+import { loadWordbook, type WordbookTopic } from '../lib/wordbook';
 import { speak } from '../lib/tts';
 import ChunkCard from '../components/ChunkCard';
 import GrammarText from '../components/GrammarText';
@@ -13,10 +14,18 @@ import { useLessonPlayback } from '../hooks/useLessonPlayback';
 import { usePlaybackFollow } from '../hooks/usePlaybackFollow';
 import { LISTENING_GUIDE, LISTENING_PASSES, VOCAB_GUIDE, VOCAB_PASSES } from '../lib/learningListening';
 import { isBasicMode } from '../lib/compatibility';
-import type { Lesson, LessonMeta } from '../types/lesson';
+import type { DialogSection, Lesson, LessonMeta } from '../types/lesson';
 
-type Tab = 'dialog' | 'vocab' | 'pattern' | 'task';
-const TABS: [Tab, string][] = [['dialog', '대화'], ['pattern', '패턴'], ['vocab', '단어'], ['task', '롤플레이']];
+type Tab = 'basic' | 'applied' | 'phrases' | 'vocab' | 'topic' | 'notes';
+const TABS: [Tab, string][] = [
+  ['basic', '기본 대화'],
+  ['applied', '응용 대화'],
+  ['phrases', '핵심 문장'],
+  ['vocab', '주요 단어'],
+  ['topic', '주제별 단어'],
+  ['notes', '회화 노트'],
+];
+const TAB_LABELS: Record<Tab, string> = Object.fromEntries(TABS) as Record<Tab, string>;
 
 const chip = (on: boolean) =>
   `px-3 py-1 rounded-full text-sm border ${
@@ -29,23 +38,33 @@ export default function LessonPage() {
   const { id = '' } = useParams();
   const [lesson, setLesson] = useState<Lesson | null | undefined>(undefined);
   const [meta, setMeta] = useState<LessonMeta[]>([]);
-  const [tab, setTab] = useState<Tab>('dialog');
+  const [tab, setTab] = useState<Tab>('basic');
+  const [topic, setTopic] = useState<WordbookTopic | null>(null);
   const settings = useSettingsStore();
   const { showZh, showPinyin, showKo, showMeaningUnits, toggle } = settings;
   const { markDone, setLast } = useProgressStore();
   const basic = isBasicMode();
-  const dialogVerses = lesson?.text ?? [];
+  const basicDialog = lesson?.dialogs.find((d) => d.title.includes('기본 대화')) ?? lesson?.dialogs[0];
+  const appliedDialog = lesson?.dialogs.find((d) => d.title.includes('응용 대화'));
+  const basicVerses = basicDialog?.turns.map((turn) => turn.verse) ?? lesson?.text ?? [];
+  const appliedVerses = appliedDialog?.turns.map((turn) => turn.verse) ?? [];
+  const phraseVerses = (lesson?.patterns ?? []).flatMap((group) => group.examples);
   const vocabVerses = (lesson?.vocab ?? []).map((v) => ({ zh: v.zh, pinyin: v.pinyin, ko: v.ko, chunks: [] }));
-  const patternVerses = (lesson?.patterns ?? []).flatMap((p) => p.examples);
-  const playableVerses = tab === 'dialog' ? dialogVerses : tab === 'vocab' ? vocabVerses : tab === 'pattern' ? patternVerses : [];
-  const passList = tab === 'vocab' ? VOCAB_PASSES : LISTENING_PASSES;
+  const topicVerses = (topic?.words ?? []).map((word) => ({ zh: word.term, pinyin: word.reading, ko: word.ko, chunks: [] }));
+  const versesByTab: Record<Tab, typeof basicVerses> = {
+    basic: basicVerses, applied: appliedVerses, phrases: phraseVerses,
+    vocab: vocabVerses, topic: topicVerses, notes: [],
+  };
+  const playableVerses = versesByTab[tab];
+  const passList = tab === 'vocab' || tab === 'topic' ? VOCAB_PASSES : LISTENING_PASSES;
   const playback = useLessonPlayback(playableVerses, `${id}:${tab}`, passList);
   const { playing, step, pass, display, passLabel, completed, play, stop: stopAll } = playback;
   const learning = pass !== null;
   const follow = usePlaybackFollow(playing, `${id}:${tab}`);
   const caption = display ?? { showZh, showPinyin, showKo };
   const passCount = passList.length;
-  const tabLabel = tab === 'vocab' ? '단어' : tab === 'pattern' ? '패턴' : '대화';
+  const tabLabel = TAB_LABELS[tab];
+  const canPlay = playableVerses.length > 0;
   const selectTab = (next: Tab): void => {
     if (next === tab) return;
     stopAll();
@@ -68,6 +87,15 @@ export default function LessonPage() {
       active = false;
     };
   }, [id, setLast]);
+
+  useEffect(() => {
+    if (!lesson) { setTopic(null); return; }
+    let active = true;
+    void loadWordbook().then((book) => {
+      if (active) setTopic(book.topics.find((item) => item.id === lesson.id) ?? null);
+    });
+    return () => { active = false; };
+  }, [lesson]);
 
   useEffect(() => {
     if (!lesson) return;
@@ -96,6 +124,35 @@ export default function LessonPage() {
   const prev = idx > 0 ? meta[idx - 1] : undefined;
   const next = idx >= 0 ? meta[idx + 1] : undefined;
 
+  const renderDialog = (dialog: DialogSection | undefined, showSituation: boolean) => {
+    if (!dialog) return <p className="text-sm text-slate-500">대화가 아직 없어요.</p>;
+    let line = 0;
+    return (
+      <>
+        {showSituation && lesson.situation.length > 0 && (
+          <section className={card}>
+            <h2 className="font-bold text-sm text-brand mb-2">状況 · 상황</h2>
+            <ul className="space-y-1 text-sm text-slate-700">
+              {lesson.situation.map((text, index) => <li key={index}>{text}</li>)}
+            </ul>
+          </section>
+        )}
+        <section>
+          <h2 className="font-bold text-sm text-brand mb-2">{dialog.title}</h2>
+          {dialog.turns.map((turn, index) => {
+            const indexInTab = line++;
+            return (
+              <div key={index} data-playback-line={indexInTab} aria-current={indexInTab === playing ? 'true' : undefined}
+                className={indexInTab === playing ? 'ring-2 ring-brand rounded-xl' : ''}>
+                <ChunkCard verse={turn.verse} speaker={`${turn.speaker}:`} display={display} onBeforeSpeak={stopAll} />
+              </div>
+            );
+          })}
+        </section>
+      </>
+    );
+  };
+
   return (
     <main ref={follow.readingRef} className="p-4 pb-24 space-y-4">
       <Link to="/path" className="text-sm text-slate-500">
@@ -118,7 +175,7 @@ export default function LessonPage() {
             <Icon name="timer" size={14} /> 10분 데일리
           </Link>
         )}
-        {tab !== 'task' && (
+        {canPlay && (
           <button
             type="button"
             disabled={!playableVerses.length}
@@ -128,7 +185,7 @@ export default function LessonPage() {
             <Icon name={playing >= 0 && !learning ? 'stop' : 'play'} size={14} /> {playing >= 0 && !learning ? '멈추기' : `${tabLabel} 전체 듣기`}
           </button>
         )}
-        {tab !== 'task' && (
+        {canPlay && (
           <button
             type="button"
             disabled={!playableVerses.length}
@@ -153,9 +210,9 @@ export default function LessonPage() {
       </div>
       {completed && <p role="status" className="text-sm text-brand">{passCount}회 학습 듣기를 마쳤어요. 기존 표시 설정으로 돌아왔어요.</p>}
       <p className="text-xs text-slate-500">
-        {tab === 'task'
-          ? '롤플레이는 과업을 실제로 말해 보세요. 문장 듣기는 대화·패턴·단어 탭에서 사용할 수 있어요.'
-          : `${tab === 'vocab' ? VOCAB_GUIDE : LISTENING_GUIDE} 매회 선택한 ${tabLabel} 전체를 듣고, 종료하면 기존 표시 설정으로 돌아와요.`}
+        {canPlay
+          ? `${tab === 'vocab' || tab === 'topic' ? VOCAB_GUIDE : LISTENING_GUIDE} 매회 선택한 ${tabLabel} 전체를 듣고, 종료하면 기존 표시 설정으로 돌아와요.`
+          : '이 탭은 읽기용입니다. 복습·듣고 답하기는 학습 화면에서 이용하세요.'}
       </p>
 
       <div role="tablist" aria-label="레슨 영역" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-200">
@@ -180,40 +237,8 @@ export default function LessonPage() {
         <button type="button" aria-pressed={showMeaningUnits} className={chip(showMeaningUnits)} onClick={() => toggle('showMeaningUnits')}>의미단위</button>
       </div>
 
-      {tab === 'dialog' && (
-        <>
-          {lesson.situation.length > 0 && (
-            <section className={card}>
-              <h2 className="font-bold text-sm text-brand mb-2">状況 · 상황</h2>
-              <ul className="space-y-1 text-sm text-slate-700">
-                {lesson.situation.map((line, i) => <li key={i}>{line}</li>)}
-              </ul>
-            </section>
-          )}
-
-          {(() => {
-            let line = 0;
-            return lesson.dialogs.map((d, i) => (
-              <section key={i}>
-                <h2 className="font-bold text-sm text-brand mb-2">{d.title}</h2>
-                {d.turns.map((t, j) => {
-                  const idx = line++;
-                  return (
-                    <div
-                      key={j}
-                      data-playback-line={idx}
-                      aria-current={idx === playing ? 'true' : undefined}
-                      className={idx === playing ? 'ring-2 ring-brand rounded-xl' : ''}
-                    >
-                      <ChunkCard verse={t.verse} speaker={`${t.speaker}:`} display={display} onBeforeSpeak={stopAll} />
-                    </div>
-                  );
-                })}
-              </section>
-            ));
-          })()}
-        </>
-      )}
+      {tab === 'basic' && renderDialog(basicDialog, true)}
+      {tab === 'applied' && renderDialog(appliedDialog, false)}
 
       {tab === 'vocab' && lesson.vocab.length > 0 && (
         <section>
@@ -268,71 +293,79 @@ export default function LessonPage() {
         </section>
       )}
 
-      {tab === 'pattern' && lesson.patterns.length > 0 && (
+      {tab === 'phrases' && (
         <section>
-          <h2 className="font-bold text-sm text-brand mb-2">句型练习 · 패턴 연습</h2>
-          <div className="space-y-2">
-            {(() => {
-              let line = 0;
-              return lesson.patterns.map((p, i) => (
-                <article key={i} className={card}>
-                  <h3 className="font-semibold">
-                    <span lang="ja" className="font-hanzi">{p.title}</span>
-                    {p.meaning && <span className="text-sm text-slate-500 font-normal"> · {p.meaning}</span>}
-                  </h3>
-                  <div className="mt-2">
-                    {p.examples.map((v, j) => {
-                      const idx = line++;
-                      return (
-                        <div
-                          key={j}
-                          data-playback-line={idx}
-                          aria-current={idx === playing ? 'true' : undefined}
-                          className={idx === playing ? 'ring-2 ring-brand rounded-xl' : ''}
-                        >
-                          <ChunkCard verse={v} display={display} onBeforeSpeak={stopAll} />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </article>
-              ));
-            })()}
-          </div>
+          <h2 className="font-bold text-sm text-brand mb-2">핵심 문장</h2>
+          {lesson.patterns.length === 0 ? <p className="text-sm text-slate-500">핵심 문장이 아직 없어요.</p> : (
+            <div className="space-y-2">
+              {(() => {
+                let line = 0;
+                return lesson.patterns.map((group, index) => (
+                  <article key={index} className={card}>
+                    <h3 className="font-semibold">{group.title}</h3>
+                    <div className="mt-2">
+                      {group.examples.map((verse, exampleIndex) => {
+                        const indexInTab = line++;
+                        return (
+                          <div key={exampleIndex} data-playback-line={indexInTab}
+                            aria-current={indexInTab === playing ? 'true' : undefined}
+                            className={indexInTab === playing ? 'ring-2 ring-brand rounded-xl' : ''}>
+                            <ChunkCard verse={verse} display={display} onBeforeSpeak={stopAll} />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </article>
+                ));
+              })()}
+            </div>
+          )}
         </section>
       )}
 
-      {tab === 'task' && (
-        <>
-          {lesson.tasks.length > 0 && (
-            <section>
-              <h2 className="font-bold text-sm text-brand mb-2">角色扮演 · 롤플레이</h2>
-              <div className="space-y-2">
-                {lesson.tasks.map((t, i) => (
-                  <article key={i} className={card}>
-                    <h3 className="font-semibold">{i + 1}. {t.title}</h3>
-                    <ul className="mt-2 space-y-1 text-sm text-slate-700">
-                      {t.lines.map((line, j) => (
-                        <li key={j}>· <GrammarText text={line.text} readings={line.readings} showPinyin={caption.showPinyin} /></li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
-              </div>
-            </section>
-          )}
+      {tab === 'topic' && (
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="font-bold text-sm text-brand">주제별 단어</h2>
+            <Link to="/dictionary" className="text-xs text-brand underline">단어장에서 묶음 암기</Link>
+          </div>
+          <p className="mb-2 text-xs text-slate-500">{topic ? `${topic.titleKo} · ${topic.titleJa}` : '주제 단어를 불러오는 중…'}</p>
+          <ul className="space-y-2">
+            {(topic?.words ?? []).map((word, index) => (
+              <li key={word.term} data-playback-line={index} aria-current={index === playing ? 'true' : undefined}
+                className={`${card} !p-3 ${index === playing ? 'ring-2 ring-brand' : ''}`}>
+                <div className="flex items-start gap-2">
+                  <button type="button" aria-label={`${word.term} 듣기`} onClick={() => { if (learning) stopAll(); void speak(word.term); }}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                    <Icon name="speaker" size={16} />
+                  </button>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      {caption.showZh && <HanText zh={word.term} ruby={caption.showPinyin} />}
+                      {caption.showPinyin && !hasRubySource(word.term) && <span lang="ja" className="reading-pinyin text-sm">{word.reading}</span>}
+                      <span className="text-xs text-slate-500">{word.pos}</span>
+                    </div>
+                    {caption.showKo && <p className="mt-0.5 text-sm text-slate-800">{word.ko}</p>}
+                  </div>
+                </div>
+              </li>
+            ))}
+            {topic && topic.words.length === 0 && <li className="text-sm text-slate-500">주제 단어가 아직 없어요.</li>}
+          </ul>
+        </section>
+      )}
 
-          {lesson.notes.length > 0 && (
-            <section className={card}>
-              <h2 className="font-bold text-sm text-brand mb-2">真实口语 · 실제 회화 노트</h2>
-              <ul className="space-y-1 text-sm text-slate-700">
-                {lesson.notes.map((n, i) => (
-                  <li key={i}>· <GrammarText text={n.text} readings={n.readings} showPinyin={caption.showPinyin} /></li>
-                ))}
-              </ul>
-            </section>
+      {tab === 'notes' && (
+        <section className={card}>
+          <h2 className="font-bold text-sm text-brand mb-2">実際の会話ノート · 회화 노트</h2>
+          {lesson.notes.length === 0 ? <p className="text-sm text-slate-500">회화 노트가 아직 없어요.</p> : (
+            <ul className="space-y-1 text-sm text-slate-700">
+              {lesson.notes.map((note, index) => (
+                <li key={index}>· <GrammarText text={note.text} readings={note.readings} showPinyin={caption.showPinyin} /></li>
+              ))}
+            </ul>
           )}
-        </>
+        </section>
       )}
 
       <nav className="flex items-center justify-between gap-3 pt-4 border-t border-slate-200">

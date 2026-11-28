@@ -16,13 +16,15 @@ export type GrammarPoint = {
 export type DialogSection = { title: string; turns: { speaker: string; verse: Verse }[] };
 export type Pattern = { title: string; meaning: string; examples: Verse[] };
 export type RichLine = { text: string; readings?: GrammarReading[] };
+export type PracticeQuestion = { text: string; options: string[] };
+export type PracticeListening = { title: string; prompt: string; hint: string; example: string; check: string };
 export type Task = { title: string; lines: RichLine[] };
 export type Lesson = {
   id: string; vol: number; no: number; level: 1 | 2 | 3 | 4;
   titleZh: string; titlePinyin: string; titleKo: string;
   situation: string[];
   text: Verse[]; vocab: Vocab[]; related: RelatedGroup[];
-  patterns: Pattern[]; tasks: Task[]; notes: RichLine[];
+  patterns: Pattern[]; practice: { questions: PracticeQuestion[]; answers: string; listening: PracticeListening[] }; tasks: Task[]; notes: RichLine[];
   traps: Trap[]; grammar: GrammarPoint[]; dialogs: DialogSection[];
 };
 export type LessonMeta = Pick<Lesson, 'id' | 'vol' | 'no' | 'level' | 'titleZh' | 'titlePinyin' | 'titleKo'>;

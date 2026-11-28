@@ -57,6 +57,7 @@ export default defineConfig({
       workbox: {
         // 전권 교재·사전·음원 목록은 설치와 버전 업데이트에 포함한다.
         globPatterns: ['**/*.{js,css,html,svg,webmanifest}', 'data/*.json'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,

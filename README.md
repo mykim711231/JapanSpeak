@@ -4,9 +4,9 @@
 
 ## 현재 상태
 
-- 단계: **앱 세로 단면**
+- 단계: **원고 160과·앱 세로 단면 완료**
 - 교재: 8권 160과 완성
-- 앱: ChinSpeak 구조를 참조한 PWA, Markdown 파서와 1과 표시
+- 앱: ChinSpeak 구조를 참조한 PWA, 160과·가나 발음표 표시
 - 음성: 1과 일본어 22개·한국어 22개 MP3 생성
 - 배포: 예정 `https://mykim711231.github.io/JapanSpeak/`
 
@@ -17,6 +17,7 @@
 - [전체 편성표](Doc/curriculum.md)
 - [문법 목차](Doc/Grammar/README.md)
 - [과 템플릿](Doc/Markdown/_template.md)
+- [가나 발음표](Doc/Kana/README.md)
 - [진행 로드맵](Doc/_roadmap.md)
 
 ## 콘텐츠 기준

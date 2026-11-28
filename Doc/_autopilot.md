@@ -3,7 +3,7 @@
 ## 완료 정의
 
 - [x] `Doc/Markdown/vol1`~`vol8`의 160과 원고와 JSON 생성 완료
-- [ ] `npm run build` 통과
+- [x] `npm run build` 통과
 - [ ] 일본어 후리가나·형태소·단어 조회 동작
 - [x] 일본어 TTS 파이프라인과 1과 커버리지
 - [ ] 전권 일본어 TTS 커버리지

@@ -28,7 +28,7 @@ export default function PracticePage() {
   const { questions, answers, listening } = lesson.practice;
   return (
     <main className="space-y-4 p-4 pb-28">
-      <Link to="/study" className="text-sm text-slate-500">← 학습</Link>
+      <Link to={`/study?id=${id}`} className="text-sm text-slate-500">← 학습</Link>
       <LessonSelect label="과 선택" metas={meta} value={id} onChange={(next) => nav(`/lesson/${next}/practice`)} />
       <header>
         <p className="text-xs font-semibold text-brand">복습 · 듣고 답하기</p>

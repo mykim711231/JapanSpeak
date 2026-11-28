@@ -12,7 +12,7 @@ import { useSettingsStore } from '../stores/useSettingsStore';
 import { useProgressStore } from '../stores/useProgressStore';
 import { useLessonPlayback } from '../hooks/useLessonPlayback';
 import { usePlaybackFollow } from '../hooks/usePlaybackFollow';
-import { LISTENING_GUIDE, LISTENING_PASSES, VOCAB_GUIDE, VOCAB_PASSES } from '../lib/learningListening';
+import { DIALOG_PASSES, LISTENING_GUIDE, LISTENING_PASSES, VOCAB_GUIDE, VOCAB_PASSES } from '../lib/learningListening';
 import { isBasicMode } from '../lib/compatibility';
 import type { DialogSection, Lesson, LessonMeta } from '../types/lesson';
 
@@ -44,7 +44,7 @@ export default function LessonPage() {
   const [topic, setTopic] = useState<WordbookTopic | null>(null);
   const settings = useSettingsStore();
   const { showZh, showPinyin, showKo, showMeaningUnits, toggle } = settings;
-  const { markDone, setLast } = useProgressStore();
+  const { done, markDone, markUndone, setLast } = useProgressStore();
   const basic = isBasicMode();
   const basicDialog = lesson?.dialogs.find((d) => d.title.includes('기본 대화')) ?? lesson?.dialogs[0];
   const appliedDialog = lesson?.dialogs.find((d) => d.title.includes('응용 대화'));
@@ -60,11 +60,11 @@ export default function LessonPage() {
     vocab: vocabVerses, topic: topicVerses, notes: [],
   };
   const playableVerses = versesByTab[tab];
-  const passList = tab === 'vocab' || tab === 'topic' ? VOCAB_PASSES : LISTENING_PASSES;
+  const passList = tab === 'vocab' || tab === 'topic' ? VOCAB_PASSES : tab === 'basic' || tab === 'applied' ? DIALOG_PASSES : LISTENING_PASSES;
   const playback = useLessonPlayback(playableVerses, `${id}:${tab}`, passList);
   const { playing, step, pass, display, passLabel, completed, play, stop: stopAll } = playback;
   const learning = pass !== null;
-  const follow = usePlaybackFollow(playing, `${id}:${tab}`);
+  const follow = usePlaybackFollow(playing, `${id}:${tab}`, !!lesson);
   const caption = display ?? { showZh, showPinyin, showKo };
   const passCount = passList.length;
   const tabLabel = TAB_LABELS[tab];
@@ -105,17 +105,6 @@ export default function LessonPage() {
     });
     return () => { active = false; };
   }, [lesson]);
-
-  useEffect(() => {
-    if (!lesson) return;
-    const onScroll = () => {
-      const el = document.documentElement;
-      const max = el.scrollHeight - el.clientHeight;
-      if (max <= 0 || (el.scrollTop || window.scrollY) / max >= 0.7) markDone(lesson.id);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [lesson, markDone]);
 
   if (lesson === undefined) return <main className="p-4">불러오는 중…</main>;
   if (lesson === null) {
@@ -206,7 +195,7 @@ export default function LessonPage() {
         </div>
       </header>
 
-      <div ref={follow.controlsRef} className="flex flex-wrap items-center gap-2" aria-label="듣기 설정">
+      <div ref={follow.controlsRef} role="group" aria-label="학습 도구" className="sticky z-20 flex flex-wrap items-center gap-2 bg-paper py-1">
         {!basic && (
           <Link to={`/daily?id=${lesson.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-brand text-white text-sm font-semibold px-3 py-1">
             <Icon name="timer" size={14} /> 10분 데일리
@@ -238,10 +227,14 @@ export default function LessonPage() {
             <Icon name={playing >= 0 && !learning ? 'stop' : 'play'} size={14} /> {playing >= 0 && !learning ? '멈추기' : `${tabLabel} 전체 듣기`}
           </button>
         )}
+        <button type="button" aria-pressed={!!done[id]} onClick={() => done[id] ? markUndone(id) : markDone(id)}
+          className={`ml-auto rounded-full border px-3 py-1 text-sm font-semibold ${done[id] ? 'border-brand bg-brand text-white' : 'border-brand text-brand'}`}>
+          {done[id] ? '완료됨' : '학습 완료'}
+        </button>
         {playing >= 0 && (
-          <span role="status" className="text-xs text-slate-500">
+          <span role="status" className="basis-full rounded-lg border border-brand bg-white px-3 py-1.5 text-xs text-brand">
             {learning ? `${(pass ?? 0) + 1}/${passCount}회 · ${passLabel} · ` : '재생 중 '}
-            {(learning ? step : playing) + 1}/{playableVerses.length}문장
+            {(learning ? step : playing) + 1}/{playableVerses.length}{tab === 'vocab' || tab === 'topic' ? '단어' : '문장'}
           </span>
         )}
       </div>
@@ -279,7 +272,7 @@ export default function LessonPage() {
 
       {tab === 'vocab' && lesson.vocab.length > 0 && (
         <section>
-          <h2 className="font-bold text-sm text-brand mb-2">核心表达 · 핵심 단어</h2>
+          <h2 className="font-bold text-sm text-brand mb-2">主要単語 · 주요 단어</h2>
           <ul className="space-y-2">
             {lesson.vocab.map((v, i) => (
               <li
@@ -390,6 +383,7 @@ export default function LessonPage() {
               ))}
             </ul>
           )}
+          <Link to={`/lesson/${lesson.id}/practice`} className="mt-3 inline-block text-sm font-semibold text-brand underline">학습에서 복습 · 듣고 답하기</Link>
         </section>
       )}
 

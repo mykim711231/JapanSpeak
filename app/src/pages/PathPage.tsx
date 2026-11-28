@@ -23,6 +23,8 @@ export default function PathPage() {
   const [meta, setMeta] = useState<LessonMeta[] | null>(null);
   const [params, setParams] = useSearchParams();
   const done = useProgressStore((state) => state.done);
+  const markDone = useProgressStore((state) => state.markDone);
+  const markUndone = useProgressStore((state) => state.markUndone);
   const last = useProgressStore((state) => state.last);
   useEffect(() => { void loadMeta().then(setMeta); }, []);
 
@@ -100,20 +102,27 @@ export default function PathPage() {
 
       {rows.length > 0 && (
         <ul className="overflow-hidden rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
-          {rows.map((lesson) => (
-            <li key={lesson.id}>
-              <Link to={`/lesson/${lesson.id}`} className="flex items-center gap-3 px-3 py-3">
-                <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50 text-xs font-bold text-brand">
-                  {String(lesson.no).padStart(2, '0')}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold">{lesson.titleKo}</span>
-                  <span lang="ja" className="mt-0.5 block truncate text-xs text-slate-500">{lesson.titleZh} · {lesson.titlePinyin}</span>
-                </span>
-                <Icon name="chevronRight" size={16} className="shrink-0 text-slate-400" />
-              </Link>
-            </li>
-          ))}
+          {rows.map((lesson) => {
+            const isDone = !!done[lesson.id];
+            return (
+              <li key={lesson.id} className="flex items-center">
+                <Link to={`/lesson/${lesson.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3">
+                  <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50 text-xs font-bold text-brand">
+                    {String(lesson.no).padStart(2, '0')}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">{lesson.titleKo}</span>
+                    <span lang="ja" className="mt-0.5 block truncate text-xs text-slate-500">{lesson.titleZh} · {lesson.titlePinyin}</span>
+                  </span>
+                </Link>
+                <button type="button" aria-pressed={isDone} aria-label={`${lesson.no}. ${lesson.titleKo}: ${isDone ? '미완료로 변경' : '완료로 표시'}`}
+                  onClick={() => isDone ? markUndone(lesson.id) : markDone(lesson.id)}
+                  className={`mr-3 grid h-8 w-8 shrink-0 place-items-center rounded-full border ${isDone ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-transparent hover:border-brand'}`}>
+                  <Icon name="check" size={14} />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </main>

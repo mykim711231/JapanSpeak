@@ -41,15 +41,6 @@ export default function StudyPage() {
       <>
           <LessonSelect label="학습할 과" metas={meta} value={sel} onChange={setPick} recId={rec?.id} isDone={basic ? undefined : (id) => isUnlocked(prog, id)} />
 
-          <Link to="/flashcards" className={card}>
-            <Icon name="book" size={26} className="flex-none text-brand" />
-            <span className="min-w-0 flex-1">
-              <b className="block">플래시카드</b>
-              <span className="block text-xs text-slate-500">단어·예문·핵심 문장·대화를 카드로 확인해요.</span>
-            </span>
-            <Icon name="arrowRight" size={18} className="text-slate-400" />
-          </Link>
-
           {!basic && (
             <>
               <Link to={`/daily?source=${source}${sel ? `&id=${sel}` : ''}`} className={card}>
@@ -81,20 +72,29 @@ export default function StudyPage() {
             <Icon name="arrowRight" size={18} className="text-slate-400" />
           </Link>
 
-          <Link to="/review" className={card}>
+          {!basic && <Link to="/review" className={card}>
             <Icon name="repeat" size={26} className="flex-none text-brand" />
             <span className="min-w-0 flex-1">
               <b className="block">심화 학습 복습{dueCount ? ` (${dueCount}장)` : ''}</b>
               <span className="block text-xs text-slate-500">{dueCount ? '심화 학습에서 못한 문장을 다시 확인해요.' : '못한 문장이 생기면 여기서 언제든 복습해요.'}</span>
             </span>
             <Icon name="arrowRight" size={18} className="text-slate-400" />
-          </Link>
+          </Link>}
 
           <Link to={`/passive?source=${source}`} className={card}>
             <Icon name="headphones" size={26} className="flex-none text-brand" />
             <span className="min-w-0 flex-1">
               <b className="block">편하게 듣기</b>
               <span className="block text-xs text-slate-500">{studySourceLabel(source)} · {basic ? `전체 ${unlocked}과를 바로 들어요.` : `심화 학습·데일리를 마친 과를 반복해 들어요. (해금 ${unlocked}과)`}</span>
+            </span>
+            <Icon name="arrowRight" size={18} className="text-slate-400" />
+          </Link>
+
+          <Link to="/flashcards" className={card}>
+            <Icon name="book" size={26} className="flex-none text-brand" />
+            <span className="min-w-0 flex-1">
+              <b className="block">플래시카드</b>
+              <span className="block text-xs text-slate-500">단어·예문·핵심 문장·대화를 카드로 확인해요.</span>
             </span>
             <Icon name="arrowRight" size={18} className="text-slate-400" />
           </Link>

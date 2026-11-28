@@ -210,15 +210,10 @@ export default function LessonPage() {
             <Icon name="timer" size={14} /> 10분 데일리
           </Link>
         )}
-        {canPlay && (
-          <button
-            type="button"
-            disabled={!playableVerses.length}
-            onClick={() => { if (playing >= 0 && !learning) stopAll(); else void play('once', { withKo: true }); }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-brand text-brand text-sm font-semibold px-3 py-1 disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <Icon name={playing >= 0 && !learning ? 'stop' : 'play'} size={14} /> {playing >= 0 && !learning ? '멈추기' : `${tabLabel} 전체 듣기`}
-          </button>
+        {!basic && (
+          <Link to={`/lesson/${lesson.id}/mastery?source=all`} className="inline-flex items-center gap-1.5 rounded-full bg-brand text-white text-sm font-semibold px-3 py-1">
+            <Icon name="target" size={14} /> 심화 학습
+          </Link>
         )}
         {canPlay && (
           <button
@@ -231,10 +226,15 @@ export default function LessonPage() {
             <Icon name={learning ? 'stop' : 'repeat'} size={14} /> {learning ? '학습 듣기 멈추기' : `${tabLabel} ${passCount}회 학습 듣기`}
           </button>
         )}
-        {!basic && (
-          <Link to={`/lesson/${lesson.id}/mastery?source=all`} className="inline-flex items-center gap-1.5 rounded-full bg-brand text-white text-sm font-semibold px-3 py-1">
-            <Icon name="target" size={14} /> 심화 학습
-          </Link>
+        {canPlay && (
+          <button
+            type="button"
+            disabled={!playableVerses.length}
+            onClick={() => { if (playing >= 0 && !learning) stopAll(); else void play('once', { withKo: true }); }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-brand text-brand text-sm font-semibold px-3 py-1 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <Icon name={playing >= 0 && !learning ? 'stop' : 'play'} size={14} /> {playing >= 0 && !learning ? '멈추기' : `${tabLabel} 전체 듣기`}
+          </button>
         )}
         {playing >= 0 && (
           <span role="status" className="text-xs text-slate-500">

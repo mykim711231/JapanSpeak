@@ -49,7 +49,7 @@ export default function PathPage() {
       <div className="flex items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-bold">{tab === 'path' ? '학습 경로' : '단어'}</h1>
-          <p className="text-xs text-slate-500">{tab === 'path' ? 'Doc/Markdown 순서 · 8권 160과' : '기본 단어 · 주제별 단어 묶음 암기'}</p>
+          <p className="text-xs text-slate-500">{tab === 'path' ? 'Doc/Markdown 순서 · 8권 160과' : '과별 주제 단어 묶음 암기'}</p>
         </div>
         <Link to="/" className="text-sm text-slate-500">홈</Link>
       </div>

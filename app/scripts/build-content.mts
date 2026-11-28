@@ -317,14 +317,7 @@ const doc = [
   `- 주제 확장 표제어: ${topics.reduce((sum, topic) => sum + topic.words.filter((word) => word.source === 'related').length, 0)}개`,
   `- 보강 사전: ${supplement.length}개`,
   `- 보강 포함 고유 표제어: ${wordbook.unique}개`,
-  '- 기본 단어: 빈도순 상위 200개',
   '- 주제별 단어: 본문 단어 + 함께 외울 확장 단어 묶음 암기',
-  '',
-  '## 기본 단어 (빈도순 상위 200)',
-  '',
-  '| 표제어 | 읽기 | 품사 | 뜻 |',
-  '| --- | --- | --- | --- |',
-  ...wordbook.major.slice(0, 200).map((word) => `| ${esc(word.term)} | ${esc(word.reading)} | ${esc(word.pos)} | ${esc(word.ko)} |`),
   '',
 ];
 for (let vol = 1; vol <= 8; vol++) {

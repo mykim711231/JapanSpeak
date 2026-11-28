@@ -156,7 +156,7 @@ export default function SettingsPage() {
           <Row label="요미가나 표시" description="일본어 읽기(요미가나)를 보여줍니다.">
             <Toggle label="요미가나 표시" on={s.showPinyin} onClick={() => { s.toggle('showPinyin'); showToast(s.showPinyin ? '요미가나를 숨겼어요.' : '요미가나를 다시 표시해요.'); }} />
           </Row>
-        <Row label="의미단위 표시" description="문장을 이해하기 좋은 의미 덩어리로 나누어 / 로 표시해요. 예: 我是 / 韩国人。 전체 듣기는 문장 전체를 재생해요.">
+        <Row label="의미단위 표시" description="문장을 이해하기 좋은 의미 덩어리로 나누어 / 로 표시해요. 예: 私は / 学生です。 전체 듣기는 문장 전체를 재생해요.">
           <Toggle label="의미단위 표시" on={s.showMeaningUnits} onClick={() => { s.toggle('showMeaningUnits'); showToast(s.showMeaningUnits ? '의미단위 표시를 껐어요.' : '의미단위를 표시해요.'); }} />
         </Row>
           <Row label="한글 표시" description="한국어 뜻을 함께 보여줍니다.">
@@ -215,7 +215,7 @@ export default function SettingsPage() {
               onChange={(e) => s.setTtsRate(Number(e.target.value))}
             />
           </Row>
-          <Row label="속도 확인">
+          <Row label="음성 미리 듣기">
             <button type="button" className={pill} onClick={() => void speak('こんにちは。日本語の音声を確認しましょう。', s.ttsRate)}>
               <Icon name="speaker" size={16} /> 들어보기
             </button>
@@ -254,7 +254,7 @@ export default function SettingsPage() {
               {koreanVoices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} · {voice.localService ? '기기' : '온라인'}</option>)}
             </select>
           </Row>
-          <Row label="기기 음성 확인">
+          <Row label="음성 미리 듣기">
             <button type="button" className={pill} onClick={() => void previewKoreanVoice()}>
               <Icon name="speaker" size={16} /> 한국어 미리 듣기
             </button>

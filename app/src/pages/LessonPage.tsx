@@ -69,6 +69,7 @@ export default function LessonPage() {
   const passCount = passList.length;
   const tabLabel = TAB_LABELS[tab];
   const canPlay = playableVerses.length > 0;
+  const showPos = caption.showZh || caption.showPinyin || caption.showKo;
   const selectTab = (next: Tab): void => {
     if (next === tab) return;
     stopAll();
@@ -139,7 +140,7 @@ export default function LessonPage() {
                 <div className="flex flex-wrap items-baseline gap-x-2">
                   {caption.showZh && <HanText zh={word.term} ruby={caption.showPinyin} />}
                   {caption.showPinyin && !hasRubySource(word.term) && <span lang="ja" className="reading-pinyin text-sm">{word.reading}</span>}
-                  <span className="text-xs text-slate-500">{word.pos}</span>
+                  {showPos && <span className="text-xs text-slate-500">{word.pos}</span>}
                 </div>
                 {caption.showKo && <p className="truncate text-xs text-slate-600">{word.ko}</p>}
               </div>
@@ -264,7 +265,9 @@ export default function LessonPage() {
         <button type="button" disabled={learning} aria-pressed={caption.showZh} className={chip(caption.showZh)} onClick={() => toggle('showZh')}>일본어</button>
         <button type="button" disabled={learning} aria-pressed={caption.showPinyin} className={chip(caption.showPinyin)} onClick={() => toggle('showPinyin')}>요미가나</button>
         <button type="button" disabled={learning} aria-pressed={caption.showKo} className={chip(caption.showKo)} onClick={() => toggle('showKo')}>한글</button>
-        <button type="button" aria-pressed={showMeaningUnits} className={chip(showMeaningUnits)} onClick={() => toggle('showMeaningUnits')}>의미단위</button>
+        {tab !== 'vocab' && tab !== 'topic' && (
+          <button type="button" aria-pressed={showMeaningUnits} className={chip(showMeaningUnits)} onClick={() => toggle('showMeaningUnits')}>의미단위</button>
+        )}
       </div>
 
       {tab === 'basic' && renderDialog(basicDialog, true)}
@@ -294,7 +297,7 @@ export default function LessonPage() {
                     <div className="flex flex-wrap items-baseline gap-2">
                       {caption.showZh && <HanText zh={v.zh} ruby={caption.showPinyin} />}
                       {caption.showPinyin && !hasRubySource(v.zh) && <span lang="zh-Latn-pinyin" className="reading-pinyin text-sm">{v.pinyin}</span>}
-                      <span className="text-xs text-slate-500">{v.pos}</span>
+                      {showPos && <span className="text-xs text-slate-500">{v.pos}</span>}
                     </div>
                     {caption.showKo && <p className="text-sm text-slate-800 mt-0.5">{v.ko}</p>}
                     {v.hanjaNote && <p className="text-xs text-slate-500 mt-1">{v.hanjaNote}</p>}

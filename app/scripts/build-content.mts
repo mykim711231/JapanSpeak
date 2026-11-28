@@ -167,12 +167,36 @@ function parseLesson(file, vol, no) {
   };
 }
 
+const POS_LABELS = {
+  '문장': '표현', '인사': '감탄사', '감탄': '감탄사', '부사구': '부사',
+  '연체형': '동사', '관형사': '연체사', '형용동사': 'な형용사',
+  '명사·형용동사': '명사·な형용사', '명사·형용사': '명사·な형용사',
+};
+const POS_TERMS = {
+  '便利': 'な형용사', '好き': 'な형용사', '必要': 'な형용사', '迷惑': 'な형용사',
+  '可能': 'な형용사', '不明': 'な형용사', '静か': 'な형용사', '元気': 'な형용사',
+  '苦手': 'な형용사', '必須': 'な형용사', '不良': 'な형용사', '不具合': 'な형용사',
+  '率直': 'な형용사', '未定': 'な형용사', '無駄': 'な형용사',
+  'はじめまして': '감탄사', 'もしもし': '감탄사', '主': '명사', '同じ': '연체사',
+  '拝見': '명사', '別途': '부사', '一方': '접속사',
+  '大丈夫': 'な형용사', '得意': 'な형용사', '無理': '명사·な형용사', '不安': '명사·な형용사',
+  '順調': '명사·な형용사', '早急': '명사·な형용사', 'にぎやか': 'な형용사', '不便': 'な형용사',
+  '下手': 'な형용사', '夢中': '명사·な형용사', '無事': '명사·な형용사', 'だめ': 'な형용사',
+  '新鮮': 'な형용사', '緊急': '명사·な형용사', 'いかが': 'な형용사', '確か': '명사·な형용사',
+  '嫌い': 'な형용사', '手頃': 'な형용사',
+};
+const normalizePos = (word) => POS_TERMS[word.term] ?? POS_LABELS[word.pos] ?? word.pos;
+
 const lessons = [];
 for (let vol = 1; vol <= 8; vol++) {
   const dir = join(source, `vol${vol}`);
   if (!existsSync(dir)) continue;
   const files = readdirSync(dir).filter((file) => file.endsWith('.md')).sort();
-  for (const [index, file] of files.entries()) lessons.push(parseLesson(file, vol, index + 1));
+  for (const [index, file] of files.entries()) {
+    const lesson = parseLesson(file, vol, index + 1);
+    for (const word of lesson.vocab ?? []) word.pos = normalizePos({ term: word.zh, pos: word.pos });
+    lessons.push(lesson);
+  }
   writeFileSync(join(out, `lessons-vol${vol}.json`), JSON.stringify(lessons.filter((lesson) => lesson.vol === vol)));
 }
 for (let vol = 1; vol <= 8; vol++) if (!existsSync(join(out, `lessons-vol${vol}.json`))) writeFileSync(join(out, `lessons-vol${vol}.json`), '[]');
@@ -324,6 +348,10 @@ for (const word of wordMap.values()) {
 const sourceCount = topics.reduce((sum, topic) => sum + topic.words.filter((word) => word.source !== 'related').length, 0);
 const relatedCount = topics.reduce((sum, topic) => sum + topic.words.filter((word) => word.source === 'related').length, 0);
 for (const topic of topics) topic.words = topic.words.filter((word) => word.source === 'related');
+for (const word of wordMap.values()) word.pos = normalizePos(word);
+for (const topic of topics) {
+  for (const group of topic.groups ?? []) for (const word of group.words) word.pos = normalizePos(word);
+}
 const wordbook = {
   total: topics.reduce((sum, topic) => sum + topic.words.length, 0),
   unique: wordMap.size,

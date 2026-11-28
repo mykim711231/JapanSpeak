@@ -131,27 +131,26 @@ export default function LessonPage() {
   const prev = idx > 0 ? meta[idx - 1] : undefined;
   const next = idx >= 0 ? meta[idx + 1] : undefined;
   const topicGroups = topic?.groups?.length ? topic.groups : topic ? [{ title: '함께 외울 확장 단어', words: topic.words }] : [];
+  const topicIndex = new Map((topic?.words ?? []).map((word, index) => [word.term, index]));
 
   const renderTopicWords = (words: WordbookWord[]) => (
-    <ul className="space-y-2">
+    <ul className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       {words.map((word) => {
-        const index = topic?.words.indexOf(word) ?? 0;
+        const index = topicIndex.get(word.term) ?? -1;
         return (
           <li key={word.term} data-playback-line={index} aria-current={index === playing ? 'true' : undefined}
-            className={`${card} !p-3 ${index === playing ? 'ring-2 ring-brand' : ''}`}>
-            <div className="flex items-start gap-2">
-              <button type="button" aria-label={`${word.term} 듣기`} onClick={() => { if (learning) stopAll(); void speak(word.term); }}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
-                <Icon name="speaker" size={16} />
-              </button>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-baseline gap-2">
-                  {caption.showZh && <HanText zh={word.term} ruby={caption.showPinyin} />}
-                  {caption.showPinyin && !hasRubySource(word.term) && <span lang="ja" className="reading-pinyin text-sm">{word.reading}</span>}
-                  <span className="text-xs text-slate-500">{word.pos}</span>
-                </div>
-                {caption.showKo && <p className="mt-0.5 text-sm text-slate-800">{word.ko}</p>}
+            className={`flex items-center gap-2 border-b border-slate-100 px-3 py-2.5 last:border-0 ${index === playing ? 'bg-brand-50' : ''}`}>
+            <button type="button" aria-label={`${word.term} 듣기`} onClick={() => { if (learning) stopAll(); void speak(word.term); }}
+              className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50 text-brand">
+              <Icon name="speaker" size={14} />
+            </button>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                {caption.showZh && <HanText zh={word.term} ruby={caption.showPinyin} />}
+                {caption.showPinyin && !hasRubySource(word.term) && <span lang="ja" className="reading-pinyin text-sm">{word.reading}</span>}
+                <span className="text-xs text-slate-500">{word.pos}</span>
               </div>
+              {caption.showKo && <p className="truncate text-xs text-slate-600">{word.ko}</p>}
             </div>
           </li>
         );

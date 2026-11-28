@@ -140,7 +140,7 @@ export default function LessonPage() {
         const index = topicIndex.get(word.term) ?? -1;
         return (
           <li key={word.term} data-playback-line={index} aria-current={index === playing ? 'true' : undefined}
-            className={`${card} !p-3 ${index === playing ? 'bg-brand-50' : ''}`}>
+            className={`${card} !p-3 ${index === playing ? 'border-brand bg-brand-50 ring-1 ring-brand' : ''}`}>
             <div className="flex items-center gap-2">
               <button type="button" aria-label={`${word.term} 듣기`} onClick={() => { if (learning) stopAll(); void speak(word.term); }}
                 className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50 text-brand">

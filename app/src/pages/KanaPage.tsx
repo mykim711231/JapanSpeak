@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../components/Icon';
-import { speakAsync } from '../lib/tts';
+import { speakAsync, stopSpeak } from '../lib/tts';
 import { DAKUTEN, EXCEPTIONS, HIRAGANA, KATAKANA, KATAKANA_DAKUTEN, QUIZ_KANA, YOON, type KanaCell, type KanaRow } from '../lib/kana';
 
 type Tab = 'hiragana' | 'katakana' | 'practice' | 'exceptions';
@@ -24,7 +24,7 @@ function makeQuestion(): Question {
   return { answer, options, answerIndex: options.indexOf(answer.romaji) };
 }
 
-function KanaTable({ rows, title }: { rows: KanaRow[]; title: string }) {
+function KanaTable({ rows, title, onPlayRow }: { rows: KanaRow[]; title: string; onPlayRow?: (items: KanaCell[]) => void }) {
   return (
     <section className="space-y-2" aria-label={title}>
       <h2 className="text-sm font-bold text-brand">{title}</h2>
@@ -33,7 +33,11 @@ function KanaTable({ rows, title }: { rows: KanaRow[]; title: string }) {
           <tbody>
             {rows.map((row) => (
               <tr key={row.label} className="border-b border-slate-100 last:border-0">
-                <th scope="row" className="w-14 bg-slate-50 px-2 py-2 text-xs font-semibold text-slate-500">{row.label}</th>
+                <th scope="row" className="w-14 bg-slate-50 px-1 py-2 text-xs font-semibold text-slate-500">
+                  <button type="button" onClick={() => onPlayRow?.(row.cells.filter((item): item is KanaCell => !!item))} aria-label={`${row.label} 전체 듣기`} className="inline-flex items-center gap-0.5 rounded px-1 py-1 hover:text-brand">
+                    {row.label}<Icon name="speaker" size={11} />
+                  </button>
+                </th>
                 {row.cells.map((item, index) => (
                   <td key={`${row.label}-${index}`} className="p-1">
                     {item ? (
@@ -44,7 +48,7 @@ function KanaTable({ rows, title }: { rows: KanaRow[]; title: string }) {
                         className="min-h-14 w-full rounded-xl px-1 py-1.5 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
                       >
                         <span lang="ja" className="block font-hanzi text-xl font-semibold">{item.kana}</span>
-                        <span className="block text-[10px] uppercase tracking-wide text-slate-500">{item.romaji}</span>
+                        <span className="flex items-center justify-center gap-0.5 text-[10px] uppercase tracking-wide text-slate-500">{item.romaji}<Icon name="speaker" size={9} /></span>
                         <span className="block text-[10px] text-slate-400">{item.ko}</span>
                       </button>
                     ) : <span className="block min-h-14" />}
@@ -55,7 +59,7 @@ function KanaTable({ rows, title }: { rows: KanaRow[]; title: string }) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-slate-500">글자를 누르면 기기 일본어 음성으로 읽어 줍니다.</p>
+      <p className="text-xs text-slate-500">글자를 누르면 바로, 행 이름을 누르면 그 행을 차례로 읽어 줍니다.</p>
     </section>
   );
 }
@@ -104,7 +108,34 @@ function Practice() {
 
 export default function KanaPage() {
   const [tab, setTab] = useState<Tab>('hiragana');
+  const [playing, setPlaying] = useState(false);
+  const playToken = useRef(0);
   const rows = useMemo(() => tab === 'katakana' ? KATAKANA : HIRAGANA, [tab]);
+  const allItems = useMemo(() => {
+    if (tab === 'hiragana') return [...HIRAGANA, ...DAKUTEN].flatMap((row) => row.cells).filter((item): item is KanaCell => !!item).concat(YOON);
+    if (tab === 'katakana') return [...KATAKANA, ...KATAKANA_DAKUTEN].flatMap((row) => row.cells).filter((item): item is KanaCell => !!item);
+    return [];
+  }, [tab]);
+
+  const stop = () => {
+    playToken.current += 1;
+    stopSpeak();
+    setPlaying(false);
+  };
+  const playItems = async (items: KanaCell[]) => {
+    if (!items.length) return;
+    const token = ++playToken.current;
+    setPlaying(true);
+    for (const item of items) {
+      if (token !== playToken.current) return;
+      await speakAsync(item.kana);
+      if (token !== playToken.current) return;
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
+    if (token === playToken.current) setPlaying(false);
+  };
+  useEffect(() => () => { playToken.current += 1; stopSpeak(); }, []);
+  const selectTab = (value: Tab) => { stop(); setTab(value); };
 
   return (
     <main className="space-y-4 p-4 pb-28">
@@ -120,7 +151,7 @@ export default function KanaPage() {
             type="button"
             role="tab"
             aria-selected={tab === item.value}
-            onClick={() => setTab(item.value)}
+            onClick={() => selectTab(item.value)}
             className={`rounded-lg px-2 py-2 text-sm font-semibold ${tab === item.value ? 'bg-brand text-white' : 'border border-slate-200 bg-white text-slate-600'}`}
           >
             {item.label}
@@ -128,8 +159,17 @@ export default function KanaPage() {
         ))}
       </div>
 
-      {tab === 'hiragana' && <KanaTable rows={rows} title="히라가나 기본표" />}
-      {tab === 'katakana' && <KanaTable rows={rows} title="가타카나 기본표" />}
+      {(tab === 'hiragana' || tab === 'katakana') && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => playing ? stop() : void playItems(allItems)} className="inline-flex items-center gap-1.5 rounded-full border border-brand px-3 py-1.5 text-sm font-semibold text-brand">
+            <Icon name={playing ? 'stop' : 'speaker'} size={15} /> {playing ? '멈추기' : `${tab === 'hiragana' ? '히라가나' : '가타카나'} 전체 듣기`}
+          </button>
+          <span className="text-xs text-slate-500">{allItems.length}글자 · 행 이름을 누르면 행별 듣기</span>
+        </div>
+      )}
+
+      {tab === 'hiragana' && <KanaTable rows={rows} title="히라가나 기본표" onPlayRow={(items) => void playItems(items)} />}
+      {tab === 'katakana' && <KanaTable rows={rows} title="가타카나 기본표" onPlayRow={(items) => void playItems(items)} />}
       {tab === 'practice' && <Practice />}
       {tab === 'exceptions' && (
         <section className="space-y-3" aria-label="가나 예외 규칙">
@@ -141,7 +181,9 @@ export default function KanaPage() {
               <ul className="space-y-1 text-sm">
                 {item.examples.map((example) => (
                   <li key={example.ja} className="flex items-center justify-between gap-3">
-                    <span lang="ja">{example.ja}</span>
+                    <button type="button" onClick={() => void speakAsync(example.ja)} className="inline-flex items-center gap-1 text-left" aria-label={`${example.ja} 듣기`}>
+                      <Icon name="speaker" size={13} className="text-brand" /><span lang="ja">{example.ja}</span>
+                    </button>
                     <span className="text-xs text-slate-500">{example.ko}</span>
                   </li>
                 ))}
@@ -153,7 +195,7 @@ export default function KanaPage() {
 
       {tab !== 'practice' && tab !== 'exceptions' && (
         <>
-          <KanaTable rows={(tab === 'katakana' ? KATAKANA_DAKUTEN : DAKUTEN).map((row) => ({ label: row.label, cells: row.cells }))} title="탁음·반탁음" />
+          <KanaTable rows={(tab === 'katakana' ? KATAKANA_DAKUTEN : DAKUTEN).map((row) => ({ label: row.label, cells: row.cells }))} title="탁음·반탁음" onPlayRow={(items) => void playItems(items)} />
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-brand">요음</h2>
             <div className="flex flex-wrap gap-2">

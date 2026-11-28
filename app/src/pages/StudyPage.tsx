@@ -16,14 +16,11 @@ import { dueCards, useReviewStore } from '../stores/useReviewStore';
 
 const card = 'rounded-2xl border border-slate-200 bg-white shadow-sm flex items-center gap-3 p-4';
 const SECTIONS = [
-  ['basic', '기본 대화', '첫 대화의 흐름과 인사·기본 표현'],
-  ['applied', '응용 대화', '상황이 바뀐 응용 대화'],
-  ['phrases', '핵심 문장', '필수·확장 표현을 문장 단위로'],
-  ['vocab', '주요 단어', '본문의 핵심 단어와 예문'],
-  ['topic', '묶음 단어', '본문과 함께 묶어 외울 확장 단어'],
-  ['notes', '회화 노트', '실제 회화의 주의점과 뉘앙스'],
+  ['phrases', '핵심 문장'],
+  ['vocab', '주요 단어'],
+  ['topic', '묶음 단어'],
+  ['notes', '회화 노트'],
 ] as const;
-type Section = typeof SECTIONS[number][0];
 
 /** 학습 메뉴: 레슨 콘텐츠 탭 · 10분 데일리 · 편하게 듣기 · 심화 학습 · 복습 */
 export default function StudyPage() {
@@ -36,14 +33,12 @@ export default function StudyPage() {
   const level = useSettingsStore((s) => s.level);
   const { koVoice, setKoVoice } = useSettingsStore();
   const [tab, setTab] = useState<'study' | 'words'>('study');
-  const [section, setSection] = useState<Section>('basic');
   useEffect(() => { void loadMeta().then(setMeta); }, []);
   const rec = recommendLesson(meta, prog, level);
   const unlocked = basic ? meta.length : meta.filter((m) => isUnlocked(prog, m.id)).length;
   const [params] = useSearchParams();
   const [pick, setPick] = useState<string | null>(params.get('id'));
   const sel = pick ?? rec?.id ?? null;
-  const sectionInfo = SECTIONS.find(([key]) => key === section) ?? SECTIONS[0];
 
   return (
     <main className="space-y-3 p-4 pb-28">
@@ -63,32 +58,13 @@ export default function StudyPage() {
         <>
           <LessonSelect label="학습할 과" metas={meta} value={sel} onChange={setPick} recId={rec?.id} isDone={basic ? undefined : (id) => isUnlocked(prog, id)} />
 
-          <div role="tablist" aria-label="레슨 콘텐츠 선택" className="flex gap-1 overflow-x-auto border-b border-slate-200 pb-1">
+          <div className="grid grid-cols-2 gap-2" aria-label="레슨 콘텐츠 바로가기">
             {SECTIONS.map(([key, label]) => (
-              <button key={key} type="button" role="tab" aria-selected={section === key} onClick={() => setSection(key)}
-                className={`whitespace-nowrap rounded-t-lg px-2.5 py-1.5 text-xs font-semibold ${section === key ? 'bg-brand text-white' : 'text-slate-500'}`}>
+              <Link key={key} to={sel ? `/lesson/${sel}?tab=${key}` : '/path'} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center text-xs font-semibold text-slate-700">
                 {label}
-              </button>
+              </Link>
             ))}
           </div>
-
-          <Link to={sel ? `/lesson/${sel}?tab=${section}` : '/path'} className={card}>
-            <Icon name="book" size={26} className="flex-none text-brand" />
-            <span className="min-w-0 flex-1">
-              <b className="block">{sectionInfo[1]} 학습</b>
-              <span className="block text-xs text-slate-500">{sectionInfo[2]} · 교재 탭에서 전체 듣기와 학습 듣기를 시작해요.</span>
-            </span>
-            <Icon name="arrowRight" size={18} className="text-slate-400" />
-          </Link>
-
-          <Link to="/kana" className={card}>
-            <Icon name="book" size={26} className="flex-none text-brand" />
-            <span className="min-w-0 flex-1">
-              <b className="block">가나 발음표</b>
-              <span className="block text-xs text-slate-500">히라가나·가타카나·발음 연습·예외</span>
-            </span>
-            <Icon name="arrowRight" size={18} className="text-slate-400" />
-          </Link>
 
           {!basic && (
             <>

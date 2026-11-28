@@ -135,23 +135,25 @@ export default function LessonPage() {
   const topicIndex = new Map(topicWordOrder.map((word, index) => [word.term, index]));
 
   const renderTopicWords = (words: WordbookWord[]) => (
-    <ul className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <ul className="space-y-2">
       {words.map((word) => {
         const index = topicIndex.get(word.term) ?? -1;
         return (
           <li key={word.term} data-playback-line={index} aria-current={index === playing ? 'true' : undefined}
-            className={`flex items-center gap-2 border-b border-slate-100 px-3 py-2.5 last:border-0 ${index === playing ? 'bg-brand-50' : ''}`}>
-            <button type="button" aria-label={`${word.term} 듣기`} onClick={() => { if (learning) stopAll(); void speak(word.term); }}
-              className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50 text-brand">
-              <Icon name="speaker" size={14} />
-            </button>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-baseline gap-x-2">
-                {caption.showZh && <HanText zh={word.term} ruby={caption.showPinyin} />}
-                {caption.showPinyin && !hasRubySource(word.term) && <span lang="ja" className="reading-pinyin text-sm">{word.reading}</span>}
-                <span className="text-xs text-slate-500">{word.pos}</span>
+            className={`${card} !p-3 ${index === playing ? 'bg-brand-50' : ''}`}>
+            <div className="flex items-center gap-2">
+              <button type="button" aria-label={`${word.term} 듣기`} onClick={() => { if (learning) stopAll(); void speak(word.term); }}
+                className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50 text-brand">
+                <Icon name="speaker" size={14} />
+              </button>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  {caption.showZh && <HanText zh={word.term} ruby={caption.showPinyin} />}
+                  {caption.showPinyin && !hasRubySource(word.term) && <span lang="ja" className="reading-pinyin text-sm">{word.reading}</span>}
+                  <span className="text-xs text-slate-500">{word.pos}</span>
+                </div>
+                {caption.showKo && <p className="truncate text-xs text-slate-600">{word.ko}</p>}
               </div>
-              {caption.showKo && <p className="truncate text-xs text-slate-600">{word.ko}</p>}
             </div>
           </li>
         );

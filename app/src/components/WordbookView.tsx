@@ -9,9 +9,9 @@ function TopicWordGroup({ title, words }: { title: string; words: WordbookWord[]
   return (
     <section className="space-y-1.5">
       <h3 className="text-xs font-bold text-brand">{title} <span className="font-normal text-slate-400">({words.length})</span></h3>
-      <ul className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <ul className="space-y-2">
         {words.map((word) => (
-          <li key={word.term} className="flex items-center gap-2 border-b border-slate-100 px-3 py-2.5 last:border-0">
+          <li key={word.term} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-3">
             <button type="button" aria-label={`${word.term} 듣기`} onClick={() => void speakAsync(word.term)} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50 text-brand">
               <Icon name="speaker" size={14} />
             </button>

@@ -16,6 +16,8 @@ for (let index = 1; index <= 8; index += 1) {
 }
 const normalize = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 const texts = { ja: new Set(), ko: new Set() };
+const wordbook = JSON.parse(readFileSync(join(data, 'wordbook.json'), 'utf8'));
+for (const word of wordbook.major ?? []) texts.ja.add(normalize(word.term));
 for (const lesson of allLessons) {
   for (const verse of lesson.text ?? []) { texts.ja.add(normalize(verse.zh)); texts.ko.add(normalize(verse.ko)); }
   for (const verse of lesson.dialogs?.flatMap((dialog) => dialog.turns.map((turn) => turn.verse)) ?? []) {

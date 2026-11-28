@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { loadLesson } from '../lib/contentLoader';
+import { loadLesson, loadMeta } from '../lib/contentLoader';
 import { dueCards, useReviewStore } from '../stores/useReviewStore';
 import RecallDeck from '../components/RecallDeck';
 import { QuizRun } from './MasteryPage';
 import type { StudyLine } from '../lib/studyContent';
 import type { ReviewKind } from '../lib/srs';
-import type { Verse } from '../types/lesson';
+import type { LessonMeta, Verse } from '../types/lesson';
 
 type RLine = StudyLine & { lessonId: string };
 const TABS: { kind: ReviewKind; label: string; quiz: boolean; face: 'ko' | 'zh' }[] = [
@@ -19,8 +19,13 @@ const TABS: { kind: ReviewKind; label: string; quiz: boolean; face: 'ko' | 'zh' 
 /** 못함으로 남긴 문장을 언제든 다시 확인한다. 4가지(듣고 이해·떠올리기 × 한글·일본어)를 모두 통과하면 익힌 것으로 빠진다. */
 export default function ReviewPage() {
   const cards = useReviewStore((s) => s.cards);
-  // 시작 시점의 복습 대상 문장만 불러온다(진행 중 저장소가 바뀌어도 덱이 흔들리지 않게).
-  const all = useMemo(() => dueCards(cards), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [meta, setMeta] = useState<LessonMeta[]>([]);
+  const [selectedLesson, setSelectedLesson] = useState('');
+  useEffect(() => { void loadMeta().then(setMeta); }, []);
+  const all = useMemo(() => {
+    const due = dueCards(cards);
+    return selectedLesson ? due.filter((card) => card.lessonId === selectedLesson) : due;
+  }, [cards, selectedLesson]);
   const [lines, setLines] = useState<RLine[] | null>(null);
   const [extra, setExtra] = useState<StudyLine[]>([]);
   const [kind, setKind] = useState<ReviewKind>('heardKo');
@@ -58,12 +63,19 @@ export default function ReviewPage() {
   }, [all]);
 
   const tab = TABS.find((t) => t.kind === kind)!;
-  const left = (k: ReviewKind) => dueCards(cards, k).length;
+  const left = (k: ReviewKind) => dueCards(cards, k).filter((card) => !selectedLesson || card.lessonId === selectedLesson).length;
 
   return (
     <main className="p-4 pb-28 space-y-4">
       <Link to="/study" className="text-sm text-slate-500">← 학습</Link>
       <h1 className="text-xl font-bold">심화 학습 복습</h1>
+      <label className="block text-sm font-semibold">
+        과 선택
+        <select value={selectedLesson} onChange={(event) => setSelectedLesson(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-normal">
+          <option value="">전체 과</option>
+          {meta.map((lesson) => <option key={lesson.id} value={lesson.id}>Vol.{lesson.vol} · {lesson.no}과 · {lesson.titleZh} {lesson.titleKo}</option>)}
+        </select>
+      </label>
       <p className="text-xs text-slate-500">심화 학습에서 못한 문장을 언제든 복습할 수 있어요. 듣고 이해와 떠올리기를 한글·일본어로 모두 통과한 문장만 목록에서 빠지고, 못하면 그 항목이 남아요.</p>
       {lines === null && <p className="text-sm">불러오는 중…</p>}
       {lines && !lines.length && (

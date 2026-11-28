@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { loadLesson } from '../lib/contentLoader';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { loadLesson, loadMeta } from '../lib/contentLoader';
+import LessonSelect from '../components/LessonSelect';
 import { speakAsync } from '../lib/tts';
 import HanText from '../components/HanText';
 import Icon from '../components/Icon';
-import type { Lesson } from '../types/lesson';
+import type { Lesson, LessonMeta } from '../types/lesson';
 
 export default function PracticePage() {
   const { id = '' } = useParams();
+  const nav = useNavigate();
   const [lesson, setLesson] = useState<Lesson | null | undefined>(undefined);
+  const [meta, setMeta] = useState<LessonMeta[]>([]);
+
+  useEffect(() => { void loadMeta().then(setMeta); }, []);
 
   useEffect(() => {
     let active = true;
@@ -24,6 +29,7 @@ export default function PracticePage() {
   return (
     <main className="space-y-4 p-4 pb-28">
       <Link to="/study" className="text-sm text-slate-500">← 학습</Link>
+      <LessonSelect label="과 선택" metas={meta} value={id} onChange={(next) => nav(`/lesson/${next}/practice`)} />
       <header>
         <p className="text-xs font-semibold text-brand">복습 · 듣고 답하기</p>
         <h1 className="mt-1 text-xl font-bold">{lesson.no}. {lesson.titleKo}</h1>

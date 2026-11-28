@@ -6,7 +6,6 @@ import { isUnlocked, useProgressStore } from '../stores/useProgressStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import Icon from '../components/Icon';
 import LessonSelect from '../components/LessonSelect';
-import WordbookView from '../components/WordbookView';
 import { Toggle } from '../components/ui';
 import type { LessonMeta } from '../types/lesson';
 import { useStudySource } from '../hooks/useStudySource';
@@ -32,7 +31,6 @@ export default function StudyPage() {
   const dueCount = dueCards(reviewCards).length;
   const level = useSettingsStore((s) => s.level);
   const { koVoice, setKoVoice } = useSettingsStore();
-  const [tab, setTab] = useState<'study' | 'words'>('study');
   useEffect(() => { void loadMeta().then(setMeta); }, []);
   const rec = recommendLesson(meta, prog, level);
   const unlocked = basic ? meta.length : meta.filter((m) => isUnlocked(prog, m.id)).length;
@@ -43,19 +41,11 @@ export default function StudyPage() {
   return (
     <main className="space-y-3 p-4 pb-28">
       <div>
-        <h1 className="text-xl font-bold">{tab === 'words' ? '단어' : '학습'}</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {tab === 'words' ? '과별 주제에 맞는 확장 단어를 의미 묶음으로 익혀요.' : '과를 고르고 레슨 콘텐츠 탭을 선택해 학습하세요.'}
-        </p>
+        <h1 className="text-xl font-bold">학습</h1>
+        <p className="mt-1 text-sm text-slate-600">과를 고르고 레슨 콘텐츠·단어 플래시카드로 학습하세요.</p>
       </div>
 
-      <div role="tablist" aria-label="학습 보기" className="grid grid-cols-2 gap-1.5">
-        <button type="button" role="tab" aria-selected={tab === 'study'} onClick={() => setTab('study')} className={`rounded-lg px-3 py-2 text-sm font-semibold ${tab === 'study' ? 'bg-brand text-white' : 'border border-slate-200 bg-white text-slate-600'}`}>학습</button>
-        <button type="button" role="tab" aria-selected={tab === 'words'} onClick={() => setTab('words')} className={`rounded-lg px-3 py-2 text-sm font-semibold ${tab === 'words' ? 'bg-brand text-white' : 'border border-slate-200 bg-white text-slate-600'}`}>단어</button>
-      </div>
-
-      {tab === 'words' ? <WordbookView /> : (
-        <>
+      <>
           <LessonSelect label="학습할 과" metas={meta} value={sel} onChange={setPick} recId={rec?.id} isDone={basic ? undefined : (id) => isUnlocked(prog, id)} />
 
           <div className="grid grid-cols-2 gap-2" aria-label="레슨 콘텐츠 바로가기">
@@ -65,6 +55,15 @@ export default function StudyPage() {
               </Link>
             ))}
           </div>
+
+          <Link to="/flashcards" className={card}>
+            <Icon name="book" size={26} className="flex-none text-brand" />
+            <span className="min-w-0 flex-1">
+              <b className="block">단어 플래시카드</b>
+              <span className="block text-xs text-slate-500">과별 묶음 단어를 플래시카드로 암기해요.</span>
+            </span>
+            <Icon name="arrowRight" size={18} className="text-slate-400" />
+          </Link>
 
           {!basic && (
             <>
@@ -123,7 +122,6 @@ export default function StudyPage() {
             <Toggle label="한글 음성" on={koVoice} onClick={() => setKoVoice(!koVoice)} />
           </div>
         </>
-      )}
     </main>
   );
 }

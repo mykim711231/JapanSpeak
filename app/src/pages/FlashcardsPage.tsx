@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { onPlaybackExit } from '../lib/playbackLifecycle';
 import { Link } from 'react-router-dom';
 import HanText from '../components/HanText';
 import Icon from '../components/Icon';
@@ -104,8 +105,9 @@ export default function FlashcardsPage() {
   useEffect(() => {
     if (!autoPlay || !current) return;
     if (effectiveDirection === 'ko-ja' && !revealed) return;
-    const timer = window.setTimeout(() => { void speakAsync(current.ja); }, 250);
-    return () => window.clearTimeout(timer);
+    const timer = window.setTimeout(() => { if (!document.hidden) void speakAsync(current.ja); }, 250);
+    const release = onPlaybackExit(() => window.clearTimeout(timer));
+    return () => { release(); window.clearTimeout(timer); };
   }, [autoPlay, autoPlayKey]);
 
   const restart = () => {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { loadLesson, loadMeta } from '../lib/contentLoader';
-import { loadWordbook, type WordbookTopic } from '../lib/wordbook';
+import { loadWordbook, type WordbookTopic, type WordbookWord } from '../lib/wordbook';
 import { speak } from '../lib/tts';
 import ChunkCard from '../components/ChunkCard';
 import GrammarText from '../components/GrammarText';
@@ -130,6 +130,35 @@ export default function LessonPage() {
   const idx = meta.findIndex((m) => m.id === id);
   const prev = idx > 0 ? meta[idx - 1] : undefined;
   const next = idx >= 0 ? meta[idx + 1] : undefined;
+  const topicMain = topic?.words.filter((word) => word.source !== 'related') ?? [];
+  const topicRelated = topic?.words.filter((word) => word.source === 'related') ?? [];
+
+  const renderTopicWords = (words: WordbookWord[]) => (
+    <ul className="space-y-2">
+      {words.map((word) => {
+        const index = topic?.words.indexOf(word) ?? 0;
+        return (
+          <li key={word.term} data-playback-line={index} aria-current={index === playing ? 'true' : undefined}
+            className={`${card} !p-3 ${index === playing ? 'ring-2 ring-brand' : ''}`}>
+            <div className="flex items-start gap-2">
+              <button type="button" aria-label={`${word.term} 듣기`} onClick={() => { if (learning) stopAll(); void speak(word.term); }}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                <Icon name="speaker" size={16} />
+              </button>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  {caption.showZh && <HanText zh={word.term} ruby={caption.showPinyin} />}
+                  {caption.showPinyin && !hasRubySource(word.term) && <span lang="ja" className="reading-pinyin text-sm">{word.reading}</span>}
+                  <span className="text-xs text-slate-500">{word.pos}</span>
+                </div>
+                {caption.showKo && <p className="mt-0.5 text-sm text-slate-800">{word.ko}</p>}
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   const renderDialog = (dialog: DialogSection | undefined, showSituation: boolean) => {
     if (!dialog) return <p className="text-sm text-slate-500">대화가 아직 없어요.</p>;
@@ -337,29 +366,12 @@ export default function LessonPage() {
             <Link to="/dictionary" className="text-xs text-brand underline">단어장에서 묶음 암기</Link>
           </div>
           <p className="mb-2 text-xs text-slate-500">{topic ? `${topic.titleKo} · ${topic.titleJa}` : '주제 단어를 불러오는 중…'}</p>
-          <ul className="space-y-2">
-            {(topic?.words ?? []).map((word, index) => (
-              <li key={word.term} data-playback-line={index} aria-current={index === playing ? 'true' : undefined}
-                className={`${card} !p-3 ${index === playing ? 'ring-2 ring-brand' : ''}`}>
-                <div className="flex items-start gap-2">
-                  <button type="button" aria-label={`${word.term} 듣기`} onClick={() => { if (learning) stopAll(); void speak(word.term); }}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
-                    <Icon name="speaker" size={16} />
-                  </button>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-baseline gap-2">
-                      {caption.showZh && <HanText zh={word.term} ruby={caption.showPinyin} />}
-                      {caption.showPinyin && !hasRubySource(word.term) && <span lang="ja" className="reading-pinyin text-sm">{word.reading}</span>}
-                      <span className="text-xs text-slate-500">{word.pos}</span>
-                      {word.source === 'related' && <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand">확장</span>}
-                    </div>
-                    {caption.showKo && <p className="mt-0.5 text-sm text-slate-800">{word.ko}</p>}
-                  </div>
-                </div>
-              </li>
-            ))}
-            {topic && topic.words.length === 0 && <li className="text-sm text-slate-500">주제 단어가 아직 없어요.</li>}
-          </ul>
+          {topic ? (
+            <div className="space-y-3">
+              <div><h3 className="mb-1 text-xs font-bold text-brand">본문 단어 ({topicMain.length})</h3>{renderTopicWords(topicMain)}</div>
+              {topicRelated.length > 0 && <div><h3 className="mb-1 text-xs font-bold text-brand">함께 외울 확장 단어 ({topicRelated.length})</h3>{renderTopicWords(topicRelated)}</div>}
+            </div>
+          ) : <p className="text-sm text-slate-500">주제 단어를 불러오는 중…</p>}
         </section>
       )}
 

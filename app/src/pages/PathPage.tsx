@@ -4,6 +4,7 @@ import { loadMeta } from '../lib/contentLoader';
 import { useProgressStore } from '../stores/useProgressStore';
 import type { LessonMeta } from '../types/lesson';
 import Icon from '../components/Icon';
+import WordbookView from '../components/WordbookView';
 
 const VOLUMES = [
   { vol: 1, level: 'N5', title: '첫 만남과 기본' },
@@ -19,6 +20,7 @@ const VOLUMES = [
 export default function PathPage() {
   const [meta, setMeta] = useState<LessonMeta[]>([]);
   const [sp] = useSearchParams();
+  const [tab, setTab] = useState<'path' | 'words'>('path');
   const done = useProgressStore((s) => s.done);
   const markDone = useProgressStore((s) => s.markDone);
   const markUndone = useProgressStore((s) => s.markUndone);
@@ -46,12 +48,18 @@ export default function PathPage() {
     <main className="space-y-4 p-4 pb-28">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-bold">학습 경로</h1>
-          <p className="text-xs text-slate-500">Doc/Markdown 순서 · 8권 160과</p>
+          <h1 className="text-xl font-bold">{tab === 'path' ? '학습 경로' : '단어'}</h1>
+          <p className="text-xs text-slate-500">{tab === 'path' ? 'Doc/Markdown 순서 · 8권 160과' : '기본 단어 · 주제별 단어 묶음 암기'}</p>
         </div>
         <Link to="/" className="text-sm text-slate-500">홈</Link>
       </div>
 
+      <div role="tablist" aria-label="학습 경로 보기" className="grid grid-cols-2 gap-1.5">
+        <button type="button" role="tab" aria-selected={tab === 'path'} onClick={() => setTab('path')} className={`rounded-lg px-3 py-2 text-sm font-semibold ${tab === 'path' ? 'bg-brand text-white' : 'border border-slate-200 bg-white text-slate-600'}`}>학습 경로</button>
+        <button type="button" role="tab" aria-selected={tab === 'words'} onClick={() => setTab('words')} className={`rounded-lg px-3 py-2 text-sm font-semibold ${tab === 'words' ? 'bg-brand text-white' : 'border border-slate-200 bg-white text-slate-600'}`}>단어</button>
+      </div>
+
+      {tab === 'path' && <>
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -121,6 +129,9 @@ export default function PathPage() {
           </section>
         );
       })}
+      </>}
+
+      {tab === 'words' && <WordbookView />}
     </main>
   );
 }

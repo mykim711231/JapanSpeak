@@ -52,7 +52,9 @@ export default function LessonPage() {
   const appliedVerses = appliedDialog?.turns.map((turn) => turn.verse) ?? [];
   const phraseVerses = (lesson?.patterns ?? []).flatMap((group) => group.examples);
   const vocabVerses = (lesson?.vocab ?? []).map((v) => ({ zh: v.zh, pinyin: v.pinyin, ko: v.ko, chunks: [] }));
-  const topicVerses = (topic?.words ?? []).map((word) => ({ zh: word.term, pinyin: word.reading, ko: word.ko, chunks: [] }));
+  const topicGroups = topic?.groups?.length ? topic.groups : topic ? [{ title: '함께 외울 확장 단어', words: topic.words }] : [];
+  const topicWordOrder = topicGroups.flatMap((group) => group.words);
+  const topicVerses = topicWordOrder.map((word) => ({ zh: word.term, pinyin: word.reading, ko: word.ko, chunks: [] }));
   const versesByTab: Record<Tab, typeof basicVerses> = {
     basic: basicVerses, applied: appliedVerses, phrases: phraseVerses,
     vocab: vocabVerses, topic: topicVerses, notes: [],
@@ -130,8 +132,7 @@ export default function LessonPage() {
   const idx = meta.findIndex((m) => m.id === id);
   const prev = idx > 0 ? meta[idx - 1] : undefined;
   const next = idx >= 0 ? meta[idx + 1] : undefined;
-  const topicGroups = topic?.groups?.length ? topic.groups : topic ? [{ title: '함께 외울 확장 단어', words: topic.words }] : [];
-  const topicIndex = new Map((topic?.words ?? []).map((word, index) => [word.term, index]));
+  const topicIndex = new Map(topicWordOrder.map((word, index) => [word.term, index]));
 
   const renderTopicWords = (words: WordbookWord[]) => (
     <ul className="overflow-hidden rounded-xl border border-slate-200 bg-white">

@@ -4,6 +4,7 @@ import type { StudySource } from '../types/lesson';
 
 export type FontSize = 'md' | 'lg' | 'xl';
 export type BlueLight = 0 | 1 | 2 | 3;
+export const VOICE_RATE_RANGE = { min: 0.6, max: 1.4, step: 0.05 };
 type Level = 1 | 2 | 3 | 4;
 type ToggleKey = 'showZh' | 'showPinyin' | 'showKo' | 'showMeaningUnits';
 
@@ -30,6 +31,12 @@ type S = {
   /** 데일리·편하게 듣기·마스터리에서 일본어 뒤에 한글 번역을 읽어 줌 */
   koVoice: boolean;
   setKoVoice: (v: boolean) => void;
+  lessonKoVoice: boolean;
+  koreanRate: number;
+  koreanVoiceUri: string | null;
+  setLessonKoVoice: (v: boolean) => void;
+  setKoreanRate: (v: number) => void;
+  setKoreanVoiceUri: (v: string | null) => void;
   /** 플래시카드 카드가 바뀔 때 일본어 음성을 자동 재생한다. */
   flashcardAutoPlay: boolean;
   setFlashcardAutoPlay: (v: boolean) => void;
@@ -66,6 +73,12 @@ export const useSettingsStore = create<S>()(
       setAutoDownload: (autoDownload) => set({ autoDownload }),
       koVoice: false,
       setKoVoice: (koVoice) => set({ koVoice }),
+      lessonKoVoice: true,
+      koreanRate: 1,
+      koreanVoiceUri: null,
+      setLessonKoVoice: (lessonKoVoice) => set({ lessonKoVoice }),
+      setKoreanRate: (koreanRate) => set({ koreanRate }),
+      setKoreanVoiceUri: (koreanVoiceUri) => set({ koreanVoiceUri }),
       flashcardAutoPlay: false,
       setFlashcardAutoPlay: (flashcardAutoPlay) => set({ flashcardAutoPlay }),
       installDismissedAt: 0,

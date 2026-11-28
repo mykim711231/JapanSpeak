@@ -22,7 +22,9 @@ export type WordbookTopic = {
   no: number;
   titleJa: string;
   titleKo: string;
+  themeKo?: string;
   words: WordbookWord[];
+  groups?: { title: string; words: WordbookWord[] }[];
 };
 export type Wordbook = { total: number; unique: number; major: WordbookWord[]; topics: WordbookTopic[] };
 

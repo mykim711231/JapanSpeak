@@ -50,7 +50,7 @@ export default function StudyPage() {
       <div>
         <h1 className="text-xl font-bold">{tab === 'words' ? '단어' : '학습'}</h1>
         <p className="mt-1 text-sm text-slate-600">
-          {tab === 'words' ? '과별 주제 단어를 본문·확장 묶음으로 익혀요.' : '과를 고르고 레슨 콘텐츠 탭을 선택해 학습하세요.'}
+          {tab === 'words' ? '과별 주제에 맞는 확장 단어를 의미 묶음으로 익혀요.' : '과를 고르고 레슨 콘텐츠 탭을 선택해 학습하세요.'}
         </p>
       </div>
 

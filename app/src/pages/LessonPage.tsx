@@ -130,8 +130,7 @@ export default function LessonPage() {
   const idx = meta.findIndex((m) => m.id === id);
   const prev = idx > 0 ? meta[idx - 1] : undefined;
   const next = idx >= 0 ? meta[idx + 1] : undefined;
-  const topicMain = topic?.words.filter((word) => word.source !== 'related') ?? [];
-  const topicRelated = topic?.words.filter((word) => word.source === 'related') ?? [];
+  const topicGroups = topic?.groups?.length ? topic.groups : topic ? [{ title: '함께 외울 확장 단어', words: topic.words }] : [];
 
   const renderTopicWords = (words: WordbookWord[]) => (
     <ul className="space-y-2">
@@ -365,11 +364,15 @@ export default function LessonPage() {
             <h2 className="font-bold text-sm text-brand">주제별 단어</h2>
             <Link to="/dictionary" className="text-xs text-brand underline">단어장에서 묶음 암기</Link>
           </div>
-          <p className="mb-2 text-xs text-slate-500">{topic ? `${topic.titleKo} · ${topic.titleJa}` : '주제 단어를 불러오는 중…'}</p>
+          <p className="mb-2 text-xs text-slate-500">{topic ? `${topic.themeKo || topic.titleKo} · ${topic.titleKo} · ${topic.titleJa}` : '주제 단어를 불러오는 중…'}</p>
           {topic ? (
             <div className="space-y-3">
-              <div><h3 className="mb-1 text-xs font-bold text-brand">본문 단어 ({topicMain.length})</h3>{renderTopicWords(topicMain)}</div>
-              {topicRelated.length > 0 && <div><h3 className="mb-1 text-xs font-bold text-brand">함께 외울 확장 단어 ({topicRelated.length})</h3>{renderTopicWords(topicRelated)}</div>}
+              {topicGroups.map((group) => (
+                <div key={group.title}>
+                  <h3 className="mb-1 text-xs font-bold text-brand">{group.title} ({group.words.length})</h3>
+                  {renderTopicWords(group.words)}
+                </div>
+              ))}
             </div>
           ) : <p className="text-sm text-slate-500">주제 단어를 불러오는 중…</p>}
         </section>

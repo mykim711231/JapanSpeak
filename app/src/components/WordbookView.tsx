@@ -85,8 +85,7 @@ function TopicFlashcards({ topic, onClose }: { topic: WordbookTopic; onClose: ()
 function TopicDetail({ topic, onClose }: { topic: WordbookTopic; onClose: () => void }) {
   const [flash, setFlash] = useState(false);
   if (flash) return <TopicFlashcards topic={topic} onClose={() => setFlash(false)} />;
-  const main = topic.words.filter((word) => word.source !== 'related');
-  const related = topic.words.filter((word) => word.source === 'related');
+  const groups = topic.groups?.length ? topic.groups : [{ title: '함께 외울 확장 단어', words: topic.words }];
   return (
     <section className="space-y-3" aria-label="주제별 단어 묶음">
       <div className="flex items-center justify-between gap-2">
@@ -94,11 +93,10 @@ function TopicDetail({ topic, onClose }: { topic: WordbookTopic; onClose: () => 
         <span className="text-xs text-slate-500">{topic.words.length}단어</span>
       </div>
       <div>
-        <h2 className="text-base font-bold">{topic.titleKo}</h2>
-        <p lang="ja" className="text-xs text-slate-500">{topic.titleJa}</p>
+        <h2 className="text-base font-bold">{topic.themeKo || topic.titleKo}</h2>
+        <p className="text-xs text-slate-500">{topic.themeKo ? `${topic.titleKo} · ` : ''}<span lang="ja">{topic.titleJa}</span></p>
       </div>
-      <TopicWordGroup title="본문 단어" words={main} />
-      <TopicWordGroup title="함께 외울 확장 단어" words={related} />
+      {groups.map((group) => <TopicWordGroup key={group.title} title={group.title} words={group.words} />)}
       <button type="button" className="w-full rounded-xl bg-brand px-4 py-3 font-semibold text-white" onClick={() => setFlash(true)}>
         플래시카드로 묶음 암기 ({topic.words.length}단어)
       </button>
@@ -118,7 +116,7 @@ export default function WordbookView() {
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-slate-500">본문 단어와 함께 외울 확장 단어를 과별 주제로 묶었습니다.</p>
+      <p className="text-xs text-slate-500">과별 주제에 맞는 확장 단어를 의미 묶음으로 정리했습니다. 본문 단어는 주요 단어 탭에서 확인하세요.</p>
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="권 선택">
         {volumes.map((value) => (
           <button key={value} type="button" role="tab" aria-selected={vol === value} onClick={() => setVol(value)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${vol === value ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600'}`}>Vol.{value}</button>
@@ -130,7 +128,8 @@ export default function WordbookView() {
             <button type="button" onClick={() => setTopic(item)} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-left">
               <span className="flex items-center justify-between gap-2">
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold">{item.no}. {item.titleKo}</span>
+                  <span className="block text-sm font-semibold">{item.no}. {item.themeKo || item.titleKo}</span>
+                  {item.themeKo && <span className="block text-[10px] text-slate-400">{item.titleKo}</span>}
                   <span lang="ja" className="block truncate text-xs text-slate-500">{item.titleJa} · {item.words.length}단어 · 묶음 암기</span>
                 </span>
                 <Icon name="chevronRight" size={18} className="text-slate-400" />

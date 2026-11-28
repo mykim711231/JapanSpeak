@@ -253,6 +253,19 @@ for (const topic of topics) {
     });
   }
 }
+const topicGroupsPath = join(repo, 'Doc', 'Dictionary', 'topic-groups.json');
+const topicGroups = existsSync(topicGroupsPath) ? JSON.parse(readFileSync(topicGroupsPath, 'utf8')) : {};
+const topicThemesPath = join(repo, 'Doc', 'Dictionary', 'topic-themes.json');
+const topicThemes = existsSync(topicThemesPath) ? JSON.parse(readFileSync(topicThemesPath, 'utf8')) : {};
+for (const topic of topics) {
+  topic.themeKo = topicThemes[topic.id] ?? '';
+  const byTerm = new Map(topic.words.map((word) => [word.term, word]));
+  const groups = (topicGroups[topic.id] ?? []).map((group) => ({
+    title: group.title ?? '함께 외울 확장 단어',
+    words: (group.terms ?? []).map((term) => byTerm.get(term)).filter((word) => word?.source === 'related'),
+  })).filter((group) => group.words.length > 0);
+  topic.groups = groups.length ? groups : [{ title: '함께 외울 확장 단어', words: topic.words.filter((word) => word.source === 'related') }];
+}
 const wordMap = new Map();
 for (const topic of topics) for (const word of topic.words) {
   const key = word.term;
@@ -299,6 +312,9 @@ for (const entry of supplement) {
 for (const word of wordMap.values()) {
   word.senses = [...new Set([...(word.senses ?? [word.ko]), word.ko].filter(Boolean))];
 }
+const sourceCount = topics.reduce((sum, topic) => sum + topic.words.filter((word) => word.source !== 'related').length, 0);
+const relatedCount = topics.reduce((sum, topic) => sum + topic.words.filter((word) => word.source === 'related').length, 0);
+for (const topic of topics) topic.words = topic.words.filter((word) => word.source === 'related');
 const wordbook = {
   total: topics.reduce((sum, topic) => sum + topic.words.length, 0),
   unique: wordMap.size,
@@ -313,11 +329,11 @@ const doc = [
   '',
   '이 문서는 과별 원고의 `주요 단어와 표현`에서 자동 생성한다. 앱의 `단어장` 화면과 같은 데이터다.',
   '',
-  `- 본문 표제어: ${topics.reduce((sum, topic) => sum + topic.words.filter((word) => word.source !== 'related').length, 0)}개`,
-  `- 주제 확장 표제어: ${topics.reduce((sum, topic) => sum + topic.words.filter((word) => word.source === 'related').length, 0)}개`,
+  `- 본문 표제어: ${sourceCount}개`,
+  `- 주제 확장 표제어: ${relatedCount}개`,
   `- 보강 사전: ${supplement.length}개`,
   `- 보강 포함 고유 표제어: ${wordbook.unique}개`,
-  '- 주제별 단어: 본문 단어 + 함께 외울 확장 단어 묶음 암기',
+  '- 주제별 단어: 본문 단어를 제외한 확장 단어의 의미 묶음',
   '',
 ];
 for (let vol = 1; vol <= 8; vol++) {

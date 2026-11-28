@@ -30,6 +30,9 @@ type S = {
   /** 데일리·편하게 듣기·마스터리에서 일본어 뒤에 한글 번역을 읽어 줌 */
   koVoice: boolean;
   setKoVoice: (v: boolean) => void;
+  /** 플래시카드 카드가 바뀔 때 일본어 음성을 자동 재생한다. */
+  flashcardAutoPlay: boolean;
+  setFlashcardAutoPlay: (v: boolean) => void;
   /** 설치 안내 "다시 보지 않기"/닫은 시각(ms), 7일 후 재표시 */
   installDismissedAt: number;
   setOnboarded: (v: boolean) => void;
@@ -63,6 +66,8 @@ export const useSettingsStore = create<S>()(
       setAutoDownload: (autoDownload) => set({ autoDownload }),
       koVoice: false,
       setKoVoice: (koVoice) => set({ koVoice }),
+      flashcardAutoPlay: false,
+      setFlashcardAutoPlay: (flashcardAutoPlay) => set({ flashcardAutoPlay }),
       installDismissedAt: 0,
       setOnboarded: (onboarded) => set({ onboarded }),
       dismissInstall: () => set({ installDismissedAt: Date.now() }),

@@ -7,6 +7,7 @@ import { hasRubySource } from '../lib/furigana';
 import { speakAsync } from '../lib/tts';
 import type { Lesson } from '../types/lesson';
 import { flashcardIsDue, useFlashcardStore } from '../stores/useFlashcardStore';
+import { useSettingsStore } from '../stores/useSettingsStore';
 
 type Direction = 'ja-ko' | 'ko-ja' | 'mixed';
 type Deck = 'due' | 'all';
@@ -66,6 +67,7 @@ export default function FlashcardsPage() {
   const cardState = useFlashcardStore((state) => state.cards);
   const ensure = useFlashcardStore((state) => state.ensure);
   const gradeCard = useFlashcardStore((state) => state.grade);
+  const autoPlay = useSettingsStore((state) => state.flashcardAutoPlay);
 
   useEffect(() => {
     let active = true;
@@ -95,6 +97,16 @@ export default function FlashcardsPage() {
   const effectiveDirection: Direction = direction === 'mixed'
     ? cursor % 2 === 0 ? 'ja-ko' : 'ko-ja'
     : direction;
+
+  const autoPlayKey = current
+    ? `${current.id}:${effectiveDirection === 'ko-ja' ? (revealed ? 'revealed' : 'hidden') : 'ready'}`
+    : '';
+  useEffect(() => {
+    if (!autoPlay || !current) return;
+    if (effectiveDirection === 'ko-ja' && !revealed) return;
+    const timer = window.setTimeout(() => { void speakAsync(current.ja); }, 250);
+    return () => window.clearTimeout(timer);
+  }, [autoPlay, autoPlayKey]);
 
   const restart = () => {
     setSessionDeck(mainRef.current);

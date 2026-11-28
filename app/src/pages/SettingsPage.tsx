@@ -182,6 +182,15 @@ export default function SettingsPage() {
       </section>
 
       <section>
+        <SectionHeader title="플래시카드" subtitle="카드 학습 중 음성 동작을 설정해요." />
+        <Card>
+          <Row label="자동 음성 재생" description="카드가 바뀌면 자동으로 일본어 음성이 한 번 재생돼요.">
+            <Toggle label="자동 음성 재생" on={s.flashcardAutoPlay} onClick={() => { s.setFlashcardAutoPlay(!s.flashcardAutoPlay); showToast(s.flashcardAutoPlay ? '자동 음성 재생을 껐어요.' : '카드가 바뀌면 일본어 음성이 자동으로 재생돼요.'); }} />
+          </Row>
+        </Card>
+      </section>
+
+      <section>
         <SectionHeader title="음성 재생 방식" subtitle="기기 음성을 기본으로 사용해요. 녹음 음성은 저장한 mp3를 재생해요." />
         <Card>
           <Row label="재생 방식" description="기기 음성을 오프라인에서 쓰려면 스마트폰에 일본어 음성팩이 설치되어 있어야 해요." stack>

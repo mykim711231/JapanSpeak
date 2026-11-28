@@ -1,0 +1,75 @@
+// @ts-nocheck
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
+
+const app = fileURLToPath(new URL('..', import.meta.url));
+const dataDir = join(app, 'public', 'data');
+const ttsDir = join(app, 'public', 'tts');
+mkdirSync(ttsDir, { recursive: true });
+
+const lessons = JSON.parse(readFileSync(join(dataDir, 'lessons-vol1.json'), 'utf8'));
+const normalize = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
+const hash = (lang, text) => createHash('sha1').update(lang + ':' + normalize(text)).digest('hex').slice(0, 12);
+const ja = new Set();
+const ko = new Set();
+const add = (set, value) => { const text = normalize(value); if (text) set.add(text); };
+
+for (const lesson of lessons) {
+  for (const verse of lesson.text ?? []) { add(ja, verse.zh); add(ko, verse.ko); }
+  for (const verse of lesson.dialogs?.flatMap((dialog) => dialog.turns.map((turn) => turn.verse)) ?? []) {
+    add(ja, verse.zh); add(ko, verse.ko);
+  }
+  for (const word of lesson.vocab ?? []) {
+    add(ja, word.zh); add(ko, word.ko); add(ja, word.exZh); add(ko, word.exKo);
+  }
+  for (const pattern of lesson.patterns ?? []) for (const example of pattern.examples ?? []) {
+    add(ja, example.zh); add(ko, example.ko);
+  }
+}
+
+const manifests = {
+  ja: { texts: [...ja], voice: 'ja-JP-NanamiNeural', file: 'ja-tts-manifest.json' },
+  ko: { texts: [...ko], voice: 'ko-KR-SunHiNeural', file: 'ko-tts-manifest.json' },
+};
+let synthesized = 0;
+let failed = 0;
+
+for (const [lang, info] of Object.entries(manifests)) {
+  const manifestPath = join(dataDir, info.file);
+  const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
+  const todo = info.texts.filter((text) => !existsSync(join(ttsDir, `${hash(lang, text)}.mp3`)));
+  console.log(`${lang}: texts=${info.texts.length} todo=${todo.length}`);
+  if (!todo.length) continue;
+  const tts = new MsEdgeTTS();
+  await tts.setMetadata(info.voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+  try {
+    for (const text of todo) {
+      try {
+        const { audioStream } = tts.toStream(text);
+        const chunks = [];
+        await new Promise((resolve, reject) => {
+          audioStream.on('data', (chunk) => chunks.push(chunk));
+          audioStream.on('error', reject);
+          audioStream.on('close', resolve);
+        });
+        if (!chunks.length) throw new Error('empty audio');
+        const file = `${hash(lang, text)}.mp3`;
+        writeFileSync(join(ttsDir, file), Buffer.concat(chunks));
+        manifest[text] = file;
+        synthesized++;
+      } catch (error) {
+        console.warn(`failed: ${text} (${error.message})`);
+        failed++;
+      }
+    }
+  } finally {
+    tts.close();
+  }
+  writeFileSync(manifestPath, JSON.stringify(manifest));
+}
+
+console.log(`synthesized=${synthesized} failed=${failed}`);
+if (failed) process.exit(1);

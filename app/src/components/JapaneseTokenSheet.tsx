@@ -35,7 +35,7 @@ export default function JapaneseTokenSheet() {
           </button>
           <div className="min-w-0 flex-1">
             <span lang="ja" className="font-hanzi text-3xl">{target.surface}</span>
-            <span lang="ja" className="ml-2 text-sm text-slate-500">{target.reading}</span>
+            {target.reading && target.reading !== target.surface && <span lang="ja" className="ml-2 text-sm text-slate-500">{target.reading}</span>}
           </div>
           <button type="button" aria-label="닫기" onClick={close} className="h-9 w-9 text-xl leading-none text-slate-500">×</button>
         </div>

@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
 import { speakAsync } from '../lib/tts';
 import { loadWordbook, type Wordbook, type WordbookTopic, type WordbookWord } from '../lib/wordbook';
+import { useJapaneseTokenSheet } from '../stores/useJapaneseTokenSheet';
 
 type Tab = 'major' | 'topics';
 
 function WordRow({ word }: { word: WordbookWord }) {
+  const open = useJapaneseTokenSheet((state) => state.open);
   return (
     <li className="flex items-center gap-2 border-b border-slate-100 px-3 py-3 last:border-0">
       <button
@@ -17,14 +19,18 @@ function WordRow({ word }: { word: WordbookWord }) {
       >
         <Icon name="speaker" size={16} />
       </button>
-      <span className="min-w-0 flex-1">
+      <button
+        type="button"
+        onClick={() => open({ surface: word.term, reading: word.reading, base: word.term, pos: word.pos })}
+        className="min-w-0 flex-1 text-left"
+      >
         <span className="flex flex-wrap items-baseline gap-x-2">
           <b lang="ja" className="font-hanzi text-base">{word.term}</b>
           <span className="text-xs text-slate-500">{word.reading}</span>
           {word.count && word.count > 1 && <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">{word.count}회</span>}
         </span>
         <span className="block truncate text-xs text-slate-600">{word.ko}{word.pos ? ` · ${word.pos}` : ''}</span>
-      </span>
+      </button>
       <Link to={`/lesson/${word.lessonId}`} aria-label={`${word.term}이 나온 과 열기`} className="p-2 text-slate-400">
         <Icon name="chevronRight" size={16} />
       </Link>

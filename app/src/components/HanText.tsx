@@ -32,21 +32,26 @@ export default function HanText({ zh, ruby, interactive = true, className }: {
   return (
     <span lang="ja" className={`han-text ${className ?? ''}`}>
       {tokens.map((token, index) => {
-        if (!hasRubySource(token.s) || !token.r || token.r === token.s) return <span key={index}>{token.s}</span>;
-        return (
-          <ruby
-            key={index}
-            role={interactive ? 'button' : undefined}
-            tabIndex={interactive ? 0 : undefined}
-            aria-label={interactive ? `${token.s}${token.r ? ` ${token.r}` : ''} 단어 보기` : undefined}
-            onClick={() => openToken(token)}
-            onKeyDown={(event) => keyDown(event, token)}
-            className={interactive ? 'han-ruby token-word' : 'han-ruby'}
-          >
-            {token.s}
-            {token.r && <rt>{token.r}</rt>}
-          </ruby>
-        );
+        const isSymbol = !token.s.trim() || token.p === '記号';
+        if (isSymbol) return <span key={index}>{token.s}</span>;
+        const needsRuby = hasRubySource(token.s) && token.r && token.r !== token.s;
+        const clickable = interactive;
+        const tokenProps = {
+          role: clickable ? 'button' as const : undefined,
+          tabIndex: clickable ? 0 : undefined,
+          'aria-label': clickable ? `${token.s}${token.r ? ` ${token.r}` : ''} 단어 보기` : undefined,
+          onClick: () => openToken(token),
+          onKeyDown: (event: KeyboardEvent) => keyDown(event, token),
+        };
+        if (needsRuby) {
+          return (
+            <ruby key={index} {...tokenProps} className={clickable ? 'han-ruby token-word' : 'han-ruby'}>
+              {token.s}
+              <rt>{token.r}</rt>
+            </ruby>
+          );
+        }
+        return <span key={index} {...tokenProps} className={clickable ? 'token-word' : undefined}>{token.s}</span>;
       })}
     </span>
   );

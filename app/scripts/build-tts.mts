@@ -20,19 +20,20 @@ const from = readArg('--from');
 const to = readArg('--to');
 const concurrency = Math.max(1, readArg('--concurrency') || 4);
 const dryRun = args.includes('--dry-run');
+const dictionaryOnly = args.includes('--dictionary');
 
 const allLessons = [];
 for (let index = 1; index <= 8; index += 1) {
   const file = join(dataDir, `lessons-vol${index}.json`);
   if (existsSync(file)) allLessons.push(...JSON.parse(readFileSync(file, 'utf8')));
 }
-const lessons = allLessons.filter((lesson) =>
+const lessons = dictionaryOnly ? [] : allLessons.filter((lesson) =>
   (!vol || lesson.vol === vol) && (!from || lesson.no >= from) && (!to || lesson.no <= to));
-if (!lessons.length) {
+if (!lessons.length && !dictionaryOnly) {
   console.error('no lessons selected');
   process.exit(1);
 }
-console.log(`selected: ${lessons.map((lesson) => lesson.id).join(', ')}`);
+console.log(dictionaryOnly ? 'selected: dictionary' : `selected: ${lessons.map((lesson) => lesson.id).join(', ')}`);
 
 const normalize = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 const hash = (lang, text) => createHash('sha1').update(lang + ':' + normalize(text)).digest('hex').slice(0, 12);
@@ -51,6 +52,11 @@ for (const lesson of lessons) {
   for (const pattern of lesson.patterns ?? []) for (const example of pattern.examples ?? []) {
     add(ja, example.zh); add(ko, example.ko);
   }
+}
+const wordbookPath = join(dataDir, 'wordbook.json');
+if (existsSync(wordbookPath)) {
+  const wordbook = JSON.parse(readFileSync(wordbookPath, 'utf8'));
+  for (const word of wordbook.major ?? []) add(ja, word.term);
 }
 
 const manifests = {

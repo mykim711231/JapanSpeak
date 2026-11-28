@@ -25,13 +25,14 @@ export default function JapaneseTokenSheet() {
     word.term === target.base || word.term === target.surface || word.reading === target.reading
     || word.aliases?.includes(target.surface) || word.aliases?.includes(target.base));
   const unique = [...new Map<string, WordbookWord>(matches.map((word) => [word.term, word])).values()];
+  const audioText = unique[0]?.term ?? target.surface;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={close}>
       <div role="dialog" aria-modal="true" aria-label="일본어 단어" onClick={(event) => event.stopPropagation()}
         className="max-h-[75vh] w-full max-w-xl space-y-3 overflow-y-auto rounded-t-2xl bg-white p-4 pb-8">
         <div className="flex items-center gap-3">
-          <button type="button" aria-label="단어 듣기" onClick={() => void speakAsync(target.surface)} className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white">
+          <button type="button" aria-label="단어 듣기" onClick={() => void speakAsync(audioText)} className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white">
             <Icon name="speaker" size={18} />
           </button>
           <div className="min-w-0 flex-1">

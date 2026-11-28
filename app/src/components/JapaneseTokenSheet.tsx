@@ -22,7 +22,8 @@ export default function JapaneseTokenSheet() {
 
   if (!target) return null;
   const matches = (book?.major ?? []).filter((word) =>
-    word.term === target.base || word.term === target.surface || word.reading === target.reading);
+    word.term === target.base || word.term === target.surface || word.reading === target.reading
+    || word.aliases?.includes(target.surface) || word.aliases?.includes(target.base));
   const unique = [...new Map<string, WordbookWord>(matches.map((word) => [word.term, word])).values()];
 
   return (
@@ -47,25 +48,34 @@ export default function JapaneseTokenSheet() {
             <p className="mt-1 text-xs text-slate-500">읽기: {target.reading || '없음'} · 품사: {target.pos || '없음'}</p>
           </div>
         )}
-        {unique.map((word) => (
-          <div key={word.term} className="rounded-xl border border-slate-200 p-3">
-            <div className="flex items-center gap-2">
-              <b lang="ja" className="font-hanzi text-lg">{word.term}</b>
-              {word.reading && word.reading !== word.term && <span lang="ja" className="text-xs text-slate-500">{word.reading}</span>}
-              {word.pos && <span className="text-xs text-slate-500">· {word.pos}</span>}
+        {unique.map((word) => {
+          const meanings = word.senses?.length ? word.senses : (word.ko ? [word.ko] : []);
+          return (
+            <div key={word.term} className="rounded-xl border border-slate-200 p-3">
+              <div className="flex items-center gap-2">
+                <b lang="ja" className="font-hanzi text-lg">{word.term}</b>
+                {word.reading && word.reading !== word.term && <span lang="ja" className="text-xs text-slate-500">{word.reading}</span>}
+                {word.pos && <span className="text-xs text-slate-500">· {word.pos}</span>}
+              </div>
+              {meanings.length > 0 && <p className="mt-1 text-sm font-medium text-slate-800">{meanings[0]}</p>}
+              {meanings.length > 1 && (
+                <details className="mt-1">
+                  <summary className="cursor-pointer select-none text-xs text-slate-500">+ 다른 뜻 {meanings.length - 1}개</summary>
+                  <ol className="mt-1 list-inside list-decimal space-y-0.5 text-sm text-slate-700">
+                    {meanings.slice(1).map((meaning, index) => <li key={index}>{meaning}</li>)}
+                  </ol>
+                </details>
+              )}
+              {word.example && (
+                <p className="mt-1 text-xs text-slate-600">
+                  <span lang="ja" className="font-hanzi text-base">{word.example}</span>
+                  {word.exampleKo && <span> — {word.exampleKo}</span>}
+                </p>
+              )}
+              {word.lessonId && <Link to={`/lesson/${word.lessonId}`} onClick={close} className="mt-1 inline-block text-xs text-brand underline">{word.lessonId} 과에서 보기</Link>}
             </div>
-            <p className="mt-1 text-sm font-medium text-slate-800">{word.ko}</p>
-            {word.example && (
-              <p className="mt-1 text-xs text-slate-600">
-                <span lang="ja" className="font-hanzi text-base">{word.example}</span>
-                {word.exampleKo && <span> — {word.exampleKo}</span>}
-              </p>
-            )}
-            <Link to={`/lesson/${word.lessonId}`} onClick={close} className="mt-1 inline-block text-xs text-brand underline">
-              {word.lessonId} 과에서 보기
-            </Link>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

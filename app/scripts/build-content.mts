@@ -120,6 +120,8 @@ const topics = lessons.map((lesson) => ({
     vol: lesson.vol,
     no: lesson.no,
     theme: lesson.titleKo,
+    senses: [word.ko],
+    aliases: [],
   })),
 }));
 const wordMap = new Map();
@@ -132,6 +134,40 @@ for (const topic of topics) for (const word of topic.words) {
   } else {
     wordMap.set(key, { ...word, count: 1, lessonIds: [word.lessonId] });
   }
+}
+const supplementPath = join(repo, 'Doc', 'Dictionary', 'supplement.json');
+const supplement = existsSync(supplementPath) ? JSON.parse(readFileSync(supplementPath, 'utf8')) : [];
+for (const entry of supplement) {
+  const term = String(entry.term ?? '').trim();
+  if (!term) continue;
+  const senses = [...new Set([...(entry.senses ?? []), entry.ko].filter(Boolean))];
+  const aliases = [...new Set(entry.aliases ?? [])];
+  const current = wordMap.get(term);
+  if (current) {
+    current.senses = [...new Set([...(current.senses ?? [current.ko]), ...senses].filter(Boolean))];
+    current.aliases = [...new Set([...(current.aliases ?? []), ...aliases])];
+    if (!current.reading && entry.reading) current.reading = entry.reading;
+    continue;
+  }
+  wordMap.set(term, {
+    term,
+    reading: entry.reading ?? '',
+    pos: entry.pos ?? '',
+    ko: entry.ko ?? '',
+    example: '',
+    exampleKo: '',
+    lessonId: '',
+    vol: 0,
+    no: 0,
+    theme: '보강 단어',
+    count: 0,
+    lessonIds: [],
+    senses: senses.length ? senses : [entry.ko ?? ''],
+    aliases,
+  });
+}
+for (const word of wordMap.values()) {
+  word.senses = [...new Set([...(word.senses ?? [word.ko]), word.ko].filter(Boolean))];
 }
 const wordbook = {
   total: topics.reduce((sum, topic) => sum + topic.words.length, 0),
@@ -147,10 +183,11 @@ const doc = [
   '',
   '이 문서는 과별 원고의 `주요 단어와 표현`에서 자동 생성한다. 앱의 `단어장` 화면과 같은 데이터다.',
   '',
-  `- 전체 표제어: ${wordbook.total}개`,
-  `- 고유 표제어: ${wordbook.unique}개`,
-  '- 주요 단어: 빈도순 상위 200개',
-  '- 주제별 암기: 8권 · 160과별 6단어',
+  `- 원고 표제어: ${wordbook.total}개`,
+  `- 보강 사전: ${supplement.length}개`,
+  `- 보강 포함 고유 표제어: ${wordbook.unique}개`,
+  '- 기본 단어: 빈도순 상위 200개',
+  '- 주제별 단어: 8권 · 160과별 6단어 묶음 암기',
   '',
   '## 기본 단어 (빈도순 상위 200)',
   '',

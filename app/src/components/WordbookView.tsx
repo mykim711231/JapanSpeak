@@ -29,11 +29,11 @@ function WordRow({ word }: { word: WordbookWord }) {
           <span className="text-xs text-slate-500">{word.reading}</span>
           {word.count && word.count > 1 && <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">{word.count}회</span>}
         </span>
-        <span className="block truncate text-xs text-slate-600">{word.ko}{word.pos ? ` · ${word.pos}` : ''}</span>
+        <span className="block truncate text-xs text-slate-600">{word.ko}{word.pos ? ` · ${word.pos}` : ''}{word.senses && word.senses.length > 1 ? ` · 뜻 ${word.senses.length}개` : ''}</span>
       </button>
-      <Link to={`/lesson/${word.lessonId}`} aria-label={`${word.term}이 나온 과 열기`} className="p-2 text-slate-400">
+      {word.lessonId && <Link to={`/lesson/${word.lessonId}`} aria-label={`${word.term}이 나온 과 열기`} className="p-2 text-slate-400">
         <Icon name="chevronRight" size={16} />
-      </Link>
+      </Link>}
     </li>
   );
 }
@@ -102,7 +102,7 @@ export default function WordbookView() {
   const basic = useMemo(() => {
     const q = query.trim().toLowerCase();
     const rows = book?.major ?? [];
-    const filtered = q ? rows.filter((word) => `${word.term} ${word.reading} ${word.ko}`.toLowerCase().includes(q)) : rows;
+    const filtered = q ? rows.filter((word) => `${word.term} ${word.reading} ${word.ko} ${(word.senses ?? []).join(' ')}`.toLowerCase().includes(q)) : rows;
     return q ? filtered : filtered.slice(0, 200);
   }, [book, query]);
 

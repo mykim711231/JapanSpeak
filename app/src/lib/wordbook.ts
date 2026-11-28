@@ -12,6 +12,8 @@ export type WordbookWord = {
   theme: string;
   count?: number;
   lessonIds?: string[];
+  senses?: string[];
+  aliases?: string[];
 };
 export type WordbookTopic = {
   id: string;

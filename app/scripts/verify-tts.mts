@@ -6,16 +6,44 @@ import { fileURLToPath } from 'node:url';
 const app = fileURLToPath(new URL('..', import.meta.url));
 const data = join(app, 'public', 'data');
 const tts = join(app, 'public', 'tts');
+const strict = process.argv.includes('--strict');
 let bad = 0;
+
+const allLessons = [];
+for (let index = 1; index <= 8; index += 1) {
+  const file = join(data, `lessons-vol${index}.json`);
+  if (existsSync(file)) allLessons.push(...JSON.parse(readFileSync(file, 'utf8')));
+}
+const normalize = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
+const texts = { ja: new Set(), ko: new Set() };
+for (const lesson of allLessons) {
+  for (const verse of lesson.text ?? []) { texts.ja.add(normalize(verse.zh)); texts.ko.add(normalize(verse.ko)); }
+  for (const verse of lesson.dialogs?.flatMap((dialog) => dialog.turns.map((turn) => turn.verse)) ?? []) {
+    texts.ja.add(normalize(verse.zh)); texts.ko.add(normalize(verse.ko));
+  }
+  for (const word of lesson.vocab ?? []) {
+    texts.ja.add(normalize(word.zh)); texts.ko.add(normalize(word.ko));
+    texts.ja.add(normalize(word.exZh)); texts.ko.add(normalize(word.exKo));
+  }
+  for (const pattern of lesson.patterns ?? []) for (const example of pattern.examples ?? []) {
+    texts.ja.add(normalize(example.zh)); texts.ko.add(normalize(example.ko));
+  }
+}
 
 for (const lang of ['ja', 'ko']) {
   const manifest = JSON.parse(readFileSync(join(data, `${lang}-tts-manifest.json`), 'utf8'));
-  const missing = Object.entries(manifest).filter(([, file]) =>
+  const expected = [...texts[lang]].filter(Boolean);
+  const missing = expected.filter((text) => !manifest[text]);
+  const broken = Object.entries(manifest).filter(([, file]) =>
     !existsSync(join(tts, file)) || statSync(join(tts, file)).size < 500);
-  console.log(`${lang}: ${Object.keys(manifest).length - missing.length}/${Object.keys(manifest).length}`);
-  if (missing.length) {
+  console.log(`${lang}: manifest=${Object.keys(manifest).length}/${expected.length} missing=${missing.length}`);
+  if (broken.length) {
+    bad += broken.length;
+    console.log('broken:', broken.slice(0, 5));
+  }
+  if (strict && missing.length) {
     bad += missing.length;
-    console.log(missing.slice(0, 5));
+    console.log('missing:', missing.slice(0, 5));
   }
 }
 process.exit(bad ? 1 : 0);

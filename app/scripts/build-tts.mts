@@ -10,7 +10,29 @@ const dataDir = join(app, 'public', 'data');
 const ttsDir = join(app, 'public', 'tts');
 mkdirSync(ttsDir, { recursive: true });
 
-const lessons = JSON.parse(readFileSync(join(dataDir, 'lessons-vol1.json'), 'utf8'));
+const args = process.argv.slice(2);
+const readArg = (name) => {
+  const index = args.indexOf(name);
+  return index >= 0 ? Number(args[index + 1]) : 0;
+};
+const vol = readArg('--vol');
+const from = readArg('--from');
+const to = readArg('--to');
+const dryRun = args.includes('--dry-run');
+
+const allLessons = [];
+for (let index = 1; index <= 8; index += 1) {
+  const file = join(dataDir, `lessons-vol${index}.json`);
+  if (existsSync(file)) allLessons.push(...JSON.parse(readFileSync(file, 'utf8')));
+}
+const lessons = allLessons.filter((lesson) =>
+  (!vol || lesson.vol === vol) && (!from || lesson.no >= from) && (!to || lesson.no <= to));
+if (!lessons.length) {
+  console.error('no lessons selected');
+  process.exit(1);
+}
+console.log(`selected: ${lessons.map((lesson) => lesson.id).join(', ')}`);
+
 const normalize = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 const hash = (lang, text) => createHash('sha1').update(lang + ':' + normalize(text)).digest('hex').slice(0, 12);
 const ja = new Set();
@@ -36,6 +58,10 @@ const manifests = {
 };
 let synthesized = 0;
 let failed = 0;
+if (dryRun) {
+  console.log(`dry-run: ja=${ja.size} ko=${ko.size} texts`);
+  process.exit(0);
+}
 
 for (const [lang, info] of Object.entries(manifests)) {
   const manifestPath = join(dataDir, info.file);

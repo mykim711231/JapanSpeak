@@ -31,6 +31,11 @@ for (let vol = 1; vol <= 8; vol += 1) {
     for (const item of lesson.practice?.listening ?? []) { texts.add(item.prompt); texts.add(item.example); }
   }
 }
+const wordbookPath = join(dataDir, 'wordbook.json');
+if (existsSync(wordbookPath)) {
+  const wordbook = JSON.parse(readFileSync(wordbookPath, 'utf8'));
+  for (const word of wordbook.major ?? []) texts.add(word.term);
+}
 texts.delete('');
 texts.delete(undefined);
 

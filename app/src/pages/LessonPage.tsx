@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { loadLesson, loadMeta } from '../lib/contentLoader';
 import { loadWordbook, type WordbookTopic } from '../lib/wordbook';
 import { speak } from '../lib/tts';
@@ -26,6 +26,7 @@ const TABS: [Tab, string][] = [
   ['notes', '회화 노트'],
 ];
 const TAB_LABELS: Record<Tab, string> = Object.fromEntries(TABS) as Record<Tab, string>;
+const isTab = (value: string | null): value is Tab => !!value && TABS.some(([key]) => key === value);
 
 const chip = (on: boolean) =>
   `px-3 py-1 rounded-full text-sm border ${
@@ -38,7 +39,8 @@ export default function LessonPage() {
   const { id = '' } = useParams();
   const [lesson, setLesson] = useState<Lesson | null | undefined>(undefined);
   const [meta, setMeta] = useState<LessonMeta[]>([]);
-  const [tab, setTab] = useState<Tab>('basic');
+  const [sp] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => (isTab(sp.get('tab')) ? sp.get('tab') as Tab : 'basic'));
   const [topic, setTopic] = useState<WordbookTopic | null>(null);
   const settings = useSettingsStore();
   const { showZh, showPinyin, showKo, showMeaningUnits, toggle } = settings;
@@ -70,6 +72,11 @@ export default function LessonPage() {
     stopAll();
     setTab(next);
   };
+
+  useEffect(() => {
+    const requested = sp.get('tab');
+    if (isTab(requested)) setTab(requested);
+  }, [sp]);
 
   useEffect(() => {
     void loadMeta().then(setMeta);
@@ -344,6 +351,7 @@ export default function LessonPage() {
                       {caption.showZh && <HanText zh={word.term} ruby={caption.showPinyin} />}
                       {caption.showPinyin && !hasRubySource(word.term) && <span lang="ja" className="reading-pinyin text-sm">{word.reading}</span>}
                       <span className="text-xs text-slate-500">{word.pos}</span>
+                      {word.source === 'related' && <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand">확장</span>}
                     </div>
                     {caption.showKo && <p className="mt-0.5 text-sm text-slate-800">{word.ko}</p>}
                   </div>

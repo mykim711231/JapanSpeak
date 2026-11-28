@@ -5,6 +5,7 @@ import StudyPage from './pages/StudyPage';
 import KanaPage from './pages/KanaPage';
 import DictionaryPage from './pages/DictionaryPage';
 import PracticePage from './pages/PracticePage';
+import SearchPage from './pages/SearchPage';
 import WordSheet from './components/WordSheet';
 import JapaneseTokenSheet from './components/JapaneseTokenSheet';
 import TopBar from './components/TopBar';
@@ -55,6 +56,7 @@ export default function App() {
         <Route path="/lesson/:id/practice" element={<PracticePage />} />
         <Route path="/review" element={basic ? <BasicModeUnavailable feature="심화 학습 복습" /> : <ReviewPage />} />
         <Route path="/study" element={<StudyPage />} />
+        <Route path="/search" element={<SearchPage />} />
         <Route path="/kana" element={<KanaPage />} />
         <Route path="/dictionary" element={<DictionaryPage />} />
         <Route path="/daily" element={basic ? <BasicModeUnavailable feature="10분 데일리" /> : <DailyPage />} />

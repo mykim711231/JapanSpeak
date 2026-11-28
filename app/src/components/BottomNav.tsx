@@ -5,6 +5,7 @@ import { useResumeNav } from '../hooks/useResumeNav';
 const items = [
   { to: '/', label: '홈', icon: 'home' },
   { to: '/path', label: '경로', icon: 'map' },
+  { to: '/search', label: '검색', icon: 'search' },
   { to: '/study', label: '학습', icon: 'target' },
   { to: '/settings', label: '설정', icon: 'settings' },
 ];

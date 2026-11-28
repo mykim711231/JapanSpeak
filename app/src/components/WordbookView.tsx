@@ -62,6 +62,7 @@ function TopicFlashcards({ topic, onClose }: { topic: WordbookTopic; onClose: ()
       </div>
       <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm">
         <p className="text-xs text-slate-500">{topic.titleKo} · {topic.titleJa}</p>
+        {word.source === 'related' && <span className="mt-1 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand">확장 단어</span>}
         <p lang="ja" className="mt-4 font-hanzi text-5xl font-bold">{word.term}</p>
         {word.reading && word.reading !== word.term && <p className="mt-2 text-sm text-slate-500">{word.reading}</p>}
         <button type="button" onClick={() => void speakAsync(word.term)} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">

@@ -172,6 +172,40 @@ for (let vol = 1; vol <= 8; vol++) {
 for (let vol = 1; vol <= 8; vol++) if (!existsSync(join(out, `lessons-vol${vol}.json`))) writeFileSync(join(out, `lessons-vol${vol}.json`), '[]');
 const meta = lessons.map(({ id, vol, no, level, titleZh, titlePinyin, titleKo }) => ({ id, vol, no, level, titleZh, titlePinyin, titleKo }));
 writeFileSync(join(out, 'lessons-meta.json'), JSON.stringify(meta));
+const expressionIndex = lessons.map((lesson) => ({
+  id: lesson.id,
+  vol: lesson.vol,
+  no: lesson.no,
+  titleKo: lesson.titleKo,
+  titleZh: lesson.titleZh,
+  titlePinyin: lesson.titlePinyin,
+  keywords: lesson.situation.join(' '),
+  goal: lesson.situation.join(' '),
+  expressions: [
+    ...(lesson.dialogs ?? []).flatMap((dialog) => dialog.turns.map((turn, index) => ({
+      kind: dialog.title.includes('응용') ? 'applied' : 'basic',
+      index,
+      zh: turn.verse.zh,
+      reading: turn.verse.pinyin,
+      ko: turn.verse.ko,
+    }))),
+    ...(lesson.patterns ?? []).flatMap((group) => group.examples.map((verse, index) => ({
+      kind: group.title.includes('필수') ? 'required' : 'expanded',
+      index,
+      zh: verse.zh,
+      reading: verse.pinyin,
+      ko: verse.ko,
+    }))),
+    ...(lesson.vocab ?? []).map((word, index) => ({
+      kind: 'vocab',
+      index,
+      zh: word.zh,
+      reading: word.pinyin,
+      ko: word.ko,
+    })),
+  ],
+}));
+writeFileSync(join(out, 'expression-index.json'), JSON.stringify(expressionIndex));
 const topics = lessons.map((lesson) => ({
   id: lesson.id,
   vol: lesson.vol,
@@ -189,10 +223,36 @@ const topics = lessons.map((lesson) => ({
     vol: lesson.vol,
     no: lesson.no,
     theme: lesson.titleKo,
+    source: 'lesson',
     senses: [word.ko],
     aliases: [],
   })),
 }));
+const topicExtrasPath = join(repo, 'Doc', 'Dictionary', 'topic-extras.json');
+const topicExtras = existsSync(topicExtrasPath) ? JSON.parse(readFileSync(topicExtrasPath, 'utf8')) : {};
+for (const topic of topics) {
+  const existing = new Set(topic.words.map((word) => word.term));
+  for (const extra of topicExtras[topic.id] ?? []) {
+    const term = String(extra.term ?? '').trim();
+    if (!term || existing.has(term)) continue;
+    existing.add(term);
+    topic.words.push({
+      term,
+      reading: extra.reading ?? '',
+      pos: extra.pos ?? '',
+      ko: extra.ko ?? '',
+      example: '',
+      exampleKo: '',
+      lessonId: topic.id,
+      vol: topic.vol,
+      no: topic.no,
+      theme: topic.titleKo,
+      source: 'related',
+      senses: [extra.ko ?? ''],
+      aliases: [],
+    });
+  }
+}
 const wordMap = new Map();
 for (const topic of topics) for (const word of topic.words) {
   const key = word.term;
@@ -229,6 +289,7 @@ for (const entry of supplement) {
     vol: 0,
     no: 0,
     theme: '보강 단어',
+    source: 'related',
     count: 0,
     lessonIds: [],
     senses: senses.length ? senses : [entry.ko ?? ''],
@@ -252,11 +313,12 @@ const doc = [
   '',
   '이 문서는 과별 원고의 `주요 단어와 표현`에서 자동 생성한다. 앱의 `단어장` 화면과 같은 데이터다.',
   '',
-  `- 원고 표제어: ${wordbook.total}개`,
+  `- 본문 표제어: ${topics.reduce((sum, topic) => sum + topic.words.filter((word) => word.source !== 'related').length, 0)}개`,
+  `- 주제 확장 표제어: ${topics.reduce((sum, topic) => sum + topic.words.filter((word) => word.source === 'related').length, 0)}개`,
   `- 보강 사전: ${supplement.length}개`,
   `- 보강 포함 고유 표제어: ${wordbook.unique}개`,
   '- 기본 단어: 빈도순 상위 200개',
-  '- 주제별 단어: 8권 · 160과별 6단어 묶음 암기',
+  '- 주제별 단어: 본문 단어 + 함께 외울 확장 단어 묶음 암기',
   '',
   '## 기본 단어 (빈도순 상위 200)',
   '',

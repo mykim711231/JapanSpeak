@@ -14,6 +14,7 @@ export type WordbookWord = {
   lessonIds?: string[];
   senses?: string[];
   aliases?: string[];
+  source?: 'lesson' | 'related';
 };
 export type WordbookTopic = {
   id: string;

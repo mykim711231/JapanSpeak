@@ -121,6 +121,10 @@ function parseListeningPractice(block) {
   return groups;
 }
 
+const topicExtrasSource = existsSync(join(repo, 'Doc', 'Dictionary', 'topic-extras.json'))
+  ? JSON.parse(readFileSync(join(repo, 'Doc', 'Dictionary', 'topic-extras.json'), 'utf8'))
+  : {};
+
 function parseLesson(file, vol, no) {
   const text = readFileSync(join(source, `vol${vol}`, file), 'utf8');
   const title = text.match(/^#\s*\d+\.\s*(.+?)\s*\((.+?)\)/m);
@@ -136,6 +140,7 @@ function parseLesson(file, vol, no) {
   const goals = section(text, '학습 목표').split(/\r?\n/).filter((line) => /^-/.test(line) && !line.includes('과 ID') && !line.includes('제목 읽기'));
   const situation = goals.map((line) => line.replace(/^-\s*/, '').trim()).filter(Boolean);
   const vocab = parseVocab(section(text, '주요 단어와 표현'), id);
+  const topicWords = (topicExtrasSource[id] ?? []).map((word, index) => verse(word.term, word.reading ?? '', word.ko ?? '', `${id}_t${index}`));
   const patterns = parseKeyPhrases(section(text, '핵심 문장'), id);
   const review = parseReview(section(text, '복습'));
   const listeningPractice = parseListeningPractice(section(text, '듣고 답하기'));
@@ -148,6 +153,7 @@ function parseLesson(file, vol, no) {
     text: basic,
     vocab,
     related: [],
+    topicWords,
     patterns,
     practice: { ...review, listening: listeningPractice },
     tasks,

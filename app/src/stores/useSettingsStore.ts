@@ -57,7 +57,7 @@ export const useSettingsStore = create<S>()(
       setTtsVoiceUri: (ttsVoiceUri) => set({ ttsVoiceUri }),
       level: 1,
       onboarded: false,
-      studySource: 'dialog',
+      studySource: 'all',
       setStudySource: (studySource) => set({ studySource }),
       autoDownload: true,
       setAutoDownload: (autoDownload) => set({ autoDownload }),
@@ -80,7 +80,7 @@ export const useSettingsStore = create<S>()(
         const o = (old ?? {}) as Record<string, unknown>;
         const { large, showBreaks, breakLevel, ...rest } = o;
         const legacy = rest.studySource;
-        const source = legacy === 'pattern' || legacy === 'all' || legacy === 'vocab' ? (legacy === 'vocab' ? 'pattern' : legacy) : 'dialog';
+        const source = legacy === 'pattern' ? 'phrases' : legacy === 'dialog' || legacy === 'text' ? 'basic' : legacy === 'vocab' ? 'vocab' : legacy === 'all' ? 'all' : 'all';
         return {
           ...rest,
           studySource: source,

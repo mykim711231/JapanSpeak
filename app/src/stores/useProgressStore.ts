@@ -30,8 +30,9 @@ export const isUnlocked = (s: Pick<P, 'mastered' | 'dailyDone'>, id: string) => 
 export const getMasteryResult = (s: Pick<P, 'mastered' | 'masteryBySource'>, id: string, source: MasterySource) => {
   const bySource = s.masteryBySource[id];
   const legacy = bySource as Partial<Record<string, MasteryResult>> | undefined;
+  const legacySource = source === 'basic' ? 'dialog' : source === 'phrases' ? 'pattern' : undefined;
   return bySource?.[source] ?? (source !== 'all' ? bySource?.all : undefined)
-    ?? (source === 'dialog' ? legacy?.text ?? (!bySource ? s.mastered[id] : undefined) : undefined);
+    ?? (legacySource ? legacy?.[legacySource] ?? (!bySource ? s.mastered[id] : undefined) : undefined);
 };
 
 /** 오늘(없으면 어제)부터 거꾸로 이어진 연속 일수 */
@@ -57,7 +58,7 @@ export const useProgressStore = create<P>()(persist((set) => ({
     return { done };
   }),
   setLast: (last) => set({ last }),
-  markMastered: (id, score, source = 'dialog') => set((s) => {
+  markMastered: (id, score, source = 'all') => set((s) => {
     const at = toLocalDateKey();
     const result = { score, at };
     const previous = s.masteryBySource[id] ?? (s.mastered[id] ? { dialog: s.mastered[id] } : {});
@@ -68,7 +69,7 @@ export const useProgressStore = create<P>()(persist((set) => ({
       days: { ...s.days, [at]: true },
     };
   }),
-  markDaily: (id, source = 'dialog') => set((s) => {
+  markDaily: (id, source = 'all') => set((s) => {
     const at = toLocalDateKey();
     const previous = s.dailyBySource[id] ?? (s.dailyDone[id] ? { dialog: s.dailyDone[id] } : {});
     return {

@@ -18,14 +18,20 @@ export default function HanText({ zh, ruby, interactive = true, className }: {
 
   if (!ruby || !tokens?.length) return <span lang="ja" className={`han-text ${className ?? ''}`}>{zh}</span>;
 
-  const openToken = (token: JapaneseToken) => {
+  let offset = 0;
+  const spans = tokens.map((token) => {
+    const start = offset;
+    offset += [...token.s].length;
+    return { start, end: offset };
+  });
+  const openToken = (token: JapaneseToken, start: number, end: number) => {
     if (!interactive) return;
-    open({ surface: token.s, reading: token.r, base: token.b, pos: token.p });
+    open({ surface: token.s, reading: token.r, base: token.b, pos: token.p, sentence: zh, start, end });
   };
-  const keyDown = (event: KeyboardEvent, token: JapaneseToken) => {
+  const keyDown = (event: KeyboardEvent, token: JapaneseToken, start: number, end: number) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      openToken(token);
+      openToken(token, start, end);
     }
   };
 
@@ -36,12 +42,13 @@ export default function HanText({ zh, ruby, interactive = true, className }: {
         if (isSymbol) return <span key={index}>{token.s}</span>;
         const needsRuby = hasRubySource(token.s) && token.r && token.r !== token.s;
         const clickable = interactive;
+        const { start, end } = spans[index];
         const tokenProps = {
           role: clickable ? 'button' as const : undefined,
           tabIndex: clickable ? 0 : undefined,
           'aria-label': clickable ? `${token.s}${token.r ? ` ${token.r}` : ''} 단어 보기` : undefined,
-          onClick: () => openToken(token),
-          onKeyDown: (event: KeyboardEvent) => keyDown(event, token),
+          onClick: () => openToken(token, start, end),
+          onKeyDown: (event: KeyboardEvent) => keyDown(event, token, start, end),
         };
         if (needsRuby) {
           return (

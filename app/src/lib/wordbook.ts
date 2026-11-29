@@ -39,3 +39,126 @@ export const loadWordbook = (): Promise<Wordbook> =>
   (pending ??= fetch(`${B}data/wordbook.json`)
     .then((response) => response.json() as Promise<Wordbook>)
     .catch(() => ({ total: 0, unique: 0, major: [], topics: [] })));
+
+export type JapaneseLookupTarget = {
+  surface: string;
+  reading: string;
+  base: string;
+  pos: string;
+  sentence?: string;
+  start?: number;
+  end?: number;
+};
+
+const VERB_STEM_SUFFIXES = [
+  'ていました', 'ていません', 'ています', 'ていない', 'ていた', 'ている',
+  'ております', 'ており', 'てください',
+  'ましょう', 'ません', 'ました', 'ます',
+  'なかった', 'ない',
+  'する', 'します', 'した', 'して',
+  'て', 'た',
+];
+const MAX_COMPOUND_LENGTH = 8;
+const WORD_LIKE = /^[^、。！？「」『』（）\s]+$/u;
+const hasKanji = (value: string) => /[\u3400-\u9fff]/u.test(value);
+
+type LookupIndex = {
+  byTerm: Map<string, WordbookWord[]>;
+  byAlias: Map<string, WordbookWord[]>;
+  byReading: Map<string, WordbookWord[]>;
+  byStem: Map<string, WordbookWord[]>;
+  nounTerms: Set<string>;
+  maxNounLength: number;
+};
+const indexes = new WeakMap<Wordbook, LookupIndex>();
+
+const push = (map: Map<string, WordbookWord[]>, key: string | undefined, word: WordbookWord) => {
+  if (!key) return;
+  const values = map.get(key);
+  if (values) values.push(word);
+  else map.set(key, [word]);
+};
+
+const dedupeByTerm = (words: WordbookWord[]): WordbookWord[] =>
+  [...new Map<string, WordbookWord>(words.map((word) => [word.term, word])).values()];
+
+const buildIndex = (book: Wordbook): LookupIndex => {
+  const index: LookupIndex = {
+    byTerm: new Map(), byAlias: new Map(), byReading: new Map(), byStem: new Map(),
+    nounTerms: new Set(), maxNounLength: 0,
+  };
+  for (const word of book.major) {
+    if (wordMeanings(word).length === 0) continue;
+    push(index.byTerm, word.term, word);
+    for (const alias of word.aliases ?? []) push(index.byAlias, alias, word);
+    push(index.byReading, word.reading, word);
+    if ((word.pos ?? '').includes('동사')) {
+      for (const suffix of VERB_STEM_SUFFIXES) {
+        if (word.term.length <= suffix.length || !word.term.endsWith(suffix)) continue;
+        const stem = word.term.slice(0, -suffix.length);
+        if ([...stem].length >= 2 && hasKanji(stem)) push(index.byStem, stem, word);
+      }
+    }
+    if (/명사|고유명사|의존명사/.test(word.pos ?? '') && WORD_LIKE.test(word.term)) {
+      const length = [...word.term].length;
+      if (length <= MAX_COMPOUND_LENGTH) {
+        index.nounTerms.add(word.term);
+        index.maxNounLength = Math.max(index.maxNounLength, length);
+      }
+    }
+  }
+  return index;
+};
+
+const getIndex = (book: Wordbook): LookupIndex => {
+  const cached = indexes.get(book);
+  if (cached) return cached;
+  const index = buildIndex(book);
+  indexes.set(book, index);
+  return index;
+};
+
+/** 문장 안에서 클릭한 토큰을 감싸는 가장 긴 단어장 명사(복합어)를 찾는다. */
+const findCompound = (index: LookupIndex, sentence: string, start: number, end: number): string | null => {
+  const chars = [...sentence];
+  const tokenLength = end - start;
+  const maxLength = Math.min(index.maxNounLength, chars.length);
+  for (let length = maxLength; length > tokenLength; length -= 1) {
+    for (let from = Math.max(0, end - length); from <= start && from + length <= chars.length; from += 1) {
+      const candidate = chars.slice(from, from + length).join('');
+      if (index.nounTerms.has(candidate)) return candidate;
+    }
+  }
+  return null;
+};
+
+/**
+ * 기존 단어장만으로 클릭한 토큰을 찾는다. 새 뜻·읽기·표제어는 만들지 않는다.
+ * 1) 표제어·별칭·읽기 정확히 일치
+ * 2) 활용형 표면을 단어장 동사 항목의 어간에 맞춤
+ * 3) 명사 토큰이 문장 속 단어장 복합명사에 포함되면 그 복합명사
+ */
+export const lookupWordbookWords = (book: Wordbook, target: JapaneseLookupTarget): WordbookWord[] => {
+  const index = getIndex(book);
+  const exact = dedupeByTerm([
+    ...(index.byTerm.get(target.surface) ?? []),
+    ...(index.byTerm.get(target.base) ?? []),
+    ...(index.byAlias.get(target.surface) ?? []),
+    ...(index.byAlias.get(target.base) ?? []),
+    ...(target.reading ? index.byReading.get(target.reading) ?? [] : []),
+  ]);
+  if (exact.length) return exact;
+
+  const stem = dedupeByTerm([
+    ...(index.byStem.get(target.surface) ?? []),
+    ...(index.byStem.get(target.base) ?? []),
+  ]);
+  if (stem.length) return stem;
+
+  if (target.pos === '名詞' && target.sentence
+    && Number.isInteger(target.start) && Number.isInteger(target.end)) {
+    const compound = findCompound(index, target.sentence, target.start!, target.end!);
+    if (compound) return dedupeByTerm(index.byTerm.get(compound) ?? []);
+  }
+  return [];
+};

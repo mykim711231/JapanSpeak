@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { speakAsync } from '../lib/tts';
-import { loadWordbook, wordMeanings, type Wordbook, type WordbookWord } from '../lib/wordbook';
+import { loadWordbook, lookupWordbookWords, wordMeanings, type Wordbook, type WordbookWord } from '../lib/wordbook';
 import { useJapaneseTokenSheet } from '../stores/useJapaneseTokenSheet';
 import Icon from './Icon';
 
@@ -21,9 +21,7 @@ export default function JapaneseTokenSheet() {
   }, [target, close]);
 
   if (!target) return null;
-  const matches = (book?.major ?? []).filter((word) =>
-    word.term === target.base || word.term === target.surface || word.reading === target.reading
-    || word.aliases?.includes(target.surface) || word.aliases?.includes(target.base));
+  const matches = book ? lookupWordbookWords(book, target) : [];
   const unique = [...new Map<string, WordbookWord>(matches.map((word) => [word.term, word])).values()];
   const audioText = unique[0]?.term ?? target.surface;
 

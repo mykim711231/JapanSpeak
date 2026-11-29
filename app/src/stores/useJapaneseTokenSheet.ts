@@ -5,6 +5,9 @@ export type JapaneseTokenTarget = {
   reading: string;
   base: string;
   pos: string;
+  sentence?: string;
+  start?: number;
+  end?: number;
 };
 
 export const useJapaneseTokenSheet = create<{

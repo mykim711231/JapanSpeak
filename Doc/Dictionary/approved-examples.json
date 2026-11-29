@@ -24,7 +24,7 @@
     "textSourceMatches": 1007,
     "koSourceMatches": 1007,
     "readingPresent": 1007,
-    "appliedEntries": 954,
+    "appliedEntries": 918,
     "skipped": 0
   },
   "skipped": [],
@@ -816,28 +816,6 @@
       "taskId": "japanspeak:高速:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol3.json#v3-06",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#高速#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "苦手",
-      "term": "苦手",
-      "field": "example",
-      "text": "はい、どの材料が苦手ですか。",
-      "reading": "はい、どのざいりょうがにがてですか。",
-      "ko": "네, 어떤 재료를 못 드시나요?",
-      "source": {
-        "lessonId": "v2-04",
-        "field": "basic",
-        "index": 1
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:苦手:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol2.json#v2-04",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#苦手#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -2010,28 +1988,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "大雨",
-      "term": "大雨",
-      "field": "example",
-      "text": "はい、大雨で二十分遅れています。",
-      "reading": "はい、おおあめでにじゅうふんおくれています。",
-      "ko": "네, 폭우 때문에 20분 지연되고 있습니다.",
-      "source": {
-        "lessonId": "v3-08",
-        "field": "basic",
-        "index": 1
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:大雨:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol1.json#v1-11",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#大雨#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "大丈夫",
       "term": "大丈夫",
       "field": "example",
@@ -2994,28 +2950,6 @@
       "taskId": "japanspeak:面接:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol5.json#v5-12",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#面接#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "免税",
-      "term": "免税",
-      "field": "example",
-      "text": "免税はできますか。",
-      "reading": "めんぜいはできますか。",
-      "ko": "면세 할 수 있나요?",
-      "source": {
-        "lessonId": "v2-12",
-        "field": "applied",
-        "index": 0
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:免税:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol2.json#v2-12",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#免税#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -4584,28 +4518,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "事例",
-      "term": "事例",
-      "field": "example",
-      "text": "はい。私の後に田中さんが事例を紹介する予定です。今、資料を最終確認しているところです。",
-      "reading": "はい。わたしののちにたなかさんがじれいをしょうかいするよていです。いま、しりょうをさいしゅうかくにんしているところです。",
-      "ko": "네. 제 뒤에 다나카 씨가 사례를 소개할 예정입니다. 지금 자료를 최종 확인하고 있는 중입니다.",
-      "source": {
-        "lessonId": "v6-11",
-        "field": "basic",
-        "index": 4
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:事例:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol6.json#v6-11",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#事例#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "使用",
       "term": "使用",
       "field": "example",
@@ -5178,28 +5090,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "生じる",
-      "term": "生じる",
-      "field": "example",
-      "text": "言葉と文化の違いによって、意思のずれが生じたことです。",
-      "reading": "ことばとぶんかのちがいによって、いしのずれがしょうじたことです。",
-      "ko": "언어와 문화의 차이 때문에 의사가 어긋난 일입니다.",
-      "source": {
-        "lessonId": "v8-19",
-        "field": "basic",
-        "index": 3
-      },
-      "match": "variant",
-      "warnings": [],
-      "taskId": "japanspeak:生じる:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol8.json#v8-19",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#生じる#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "書",
       "term": "書",
       "field": "example",
@@ -5750,28 +5640,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "送料はいくらですか。",
-      "term": "送料はいくらですか。",
-      "field": "example",
-      "text": "お願いします。送料はいくらですか。",
-      "reading": "おねがいします。そうりょうはいくらですか。",
-      "ko": "부탁드립니다. 운임은 얼마인가요?",
-      "source": {
-        "lessonId": "v2-17",
-        "field": "basic",
-        "index": 2
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:送料はいくらですか。:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol2.json#v2-17",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#送料はいくらですか。#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "送付",
       "term": "送付",
       "field": "example",
@@ -5854,28 +5722,6 @@
       "taskId": "japanspeak:小麦粉:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol2.json#v2-04",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#小麦粉#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "笑い",
-      "term": "笑い",
-      "field": "example",
-      "text": "とてもよかったですよ。最後の冗談では、会場が笑いに包まれていました。",
-      "reading": "とてもよかったですよ。さいごのじょうだんでは、かいじょうがわらいにつつまれていました。",
-      "ko": "아주 좋았습니다. 마지막 농담에서는 회장이 웃음에 휩싸여 있었습니다.",
-      "source": {
-        "lessonId": "v8-05",
-        "field": "basic",
-        "index": 1
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:笑い:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol8.json#v8-05",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#笑い#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -6338,28 +6184,6 @@
       "taskId": "japanspeak:手数料:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol4.json#v4-15",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#手数料#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "手続き",
-      "term": "手続き",
-      "field": "example",
-      "text": "更新の手続きが必要です。",
-      "reading": "こうしんのてつづきがひつようです。",
-      "ko": "갱신 수속이 필요합니다.",
-      "source": {
-        "lessonId": "v4-10",
-        "field": "vocab.example",
-        "index": 3
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:手続き:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol2.json#v2-12",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#手続き#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -6916,28 +6740,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "案",
-      "term": "案",
-      "field": "example",
-      "text": "その案には賛成ですが、確認のために伺いたいことがあります。",
-      "reading": "そのあんにはさんせいですが、かくにんのためにうかがいたいことがあります。",
-      "ko": "그 안에는 찬성입니다만, 확인을 위해 여쭤보고 싶은 것이 있습니다.",
-      "source": {
-        "lessonId": "v5-13",
-        "field": "applied",
-        "index": 0
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:案:example",
-      "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#案",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#案#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "安心",
       "term": "安心",
       "field": "example",
@@ -6976,28 +6778,6 @@
       "taskId": "japanspeak:案内:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol2.json#v2-02",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#案内#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "案内所",
-      "term": "案内所",
-      "field": "example",
-      "text": "案内所の窓口で買えます。",
-      "reading": "あんないしょのまどぐちでかえます。",
-      "ko": "안내소 창구에서 살 수 있습니다.",
-      "source": {
-        "lessonId": "v4-03",
-        "field": "basic",
-        "index": 5
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:案内所:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol3.json#v3-16",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#案内所#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -8098,28 +7878,6 @@
       "taskId": "japanspeak:誘う:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol1.json#v1-10",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#誘う#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "音",
-      "term": "音",
-      "field": "example",
-      "text": "管理会社から、夜の音について相談するように言われました。",
-      "reading": "かんりかいしゃから、よるのおとについてそうだんするようにいわれました。",
-      "ko": "관리회사에서 밤 소음에 대해 상담하라고 연락받았습니다.",
-      "source": {
-        "lessonId": "v4-16",
-        "field": "basic",
-        "index": 2
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:音:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol4.json#v4-16",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#音#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -9710,28 +9468,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "訂正",
-      "term": "訂正",
-      "field": "example",
-      "text": "言い間違いを訂正させていただきます。",
-      "reading": "いいまちがいをていせいさせていただきます。",
-      "ko": "말실수를 정정하게 해 주십시오.",
-      "source": {
-        "lessonId": "v8-04",
-        "field": "phrases",
-        "index": 4
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:訂正:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol1.json#v1-19",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#訂正#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "証拠",
       "term": "証拠",
       "field": "example",
@@ -10106,28 +9842,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "佐藤",
-      "term": "佐藤",
-      "field": "example",
-      "text": "はじめまして、田中です。キムさんのことは佐藤さんからよく聞いています。",
-      "reading": "はじめまして、たなかです。きむさんのことはさとうさんからよくきいています。",
-      "ko": "처음 뵙겠습니다, 다나카입니다. 김 씨에 대해서는 사토 씨에게 자주 들었습니다.",
-      "source": {
-        "lessonId": "v5-01",
-        "field": "basic",
-        "index": 1
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:佐藤:example",
-      "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#佐藤",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#佐藤#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "座席",
       "term": "座席",
       "field": "example",
@@ -10150,28 +9864,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "座る",
-      "term": "座る",
-      "field": "example",
-      "text": "チェックインをお願いします。窓側の席に座りたいです。",
-      "reading": "ちぇっくいんをおねがいします。まどがわのせきにすわりたいです。",
-      "ko": "체크인을 부탁드립니다. 창가 자리에 앉고 싶습니다.",
-      "source": {
-        "lessonId": "v3-13",
-        "field": "basic",
-        "index": 0
-      },
-      "match": "variant",
-      "warnings": [],
-      "taskId": "japanspeak:座る:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol3.json#v3-03",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#座る#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "週",
       "term": "週",
       "field": "example",
@@ -10188,28 +9880,6 @@
       "taskId": "japanspeak:週:example",
       "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#週",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#週#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "週末は休みです。",
-      "term": "週末は休みです。",
-      "field": "example",
-      "text": "週末は休みです。",
-      "reading": "しゅうまつはやすみです。",
-      "ko": "주말은 쉽니다.",
-      "source": {
-        "lessonId": "v1-08",
-        "field": "phrases",
-        "index": 3
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:週末は休みです。:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol1.json#v1-08",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#週末は休みです。#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -10606,28 +10276,6 @@
       "taskId": "japanspeak:直す:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol1.json#v1-19",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#直す#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "振替",
-      "term": "振替",
-      "field": "example",
-      "text": "来月から口座振替に変えてもらえますか。",
-      "reading": "らいげつからこうざふりかえにかえてもらえますか。",
-      "ko": "다음 달부터 자동이체로 바꿔 주실 수 있습니까?",
-      "source": {
-        "lessonId": "v4-15",
-        "field": "applied",
-        "index": 0
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:振替:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol6.json#v6-16",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#振替#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -11822,28 +11470,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "七",
-      "term": "七",
-      "field": "example",
-      "text": "七時に起きます。",
-      "reading": "ななじにおきます。",
-      "ko": "7시에 일어납니다.",
-      "source": {
-        "lessonId": "v1-09",
-        "field": "basic",
-        "index": 1
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:七:example",
-      "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#七",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#七#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "置く",
       "term": "置く",
       "field": "example",
@@ -12966,28 +12592,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "形式",
-      "term": "形式",
-      "field": "example",
-      "text": "ええ。だからこそ、目的によって形式を選ぶべきだと思います。",
-      "reading": "ええ。だからこそ、もくてきによってけいしきをえらぶべきだとおもいます。",
-      "ko": "네. 그래서야말로 목적에 따라 형식을 선택해야 한다고 생각합니다.",
-      "source": {
-        "lessonId": "v8-16",
-        "field": "basic",
-        "index": 5
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:形式:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol8.json#v8-16",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#形式#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "紅茶",
       "term": "紅茶",
       "field": "example",
@@ -13252,28 +12856,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "回答",
-      "term": "回答",
-      "field": "example",
-      "text": "では、社内で相談して、今週中に回答します。",
-      "reading": "では、しゃないでそうだんして、こんしゅうちゅうにかいとうします。",
-      "ko": "그러면 사내에서 상의하고 이번 주 안에 회답하겠습니다.",
-      "source": {
-        "lessonId": "v7-06",
-        "field": "basic",
-        "index": 5
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:回答:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol6.json#v6-08",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#回答#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "回収",
       "term": "回収",
       "field": "example",
@@ -13290,28 +12872,6 @@
       "taskId": "japanspeak:回収:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol4.json#v4-17",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#回収#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "後",
-      "term": "後",
-      "field": "example",
-      "text": "はい、チェックアウトの後でも預かれます。",
-      "reading": "はい、ちぇっくあうとののちでもあずかれます。",
-      "ko": "네, 체크아웃 후에도 맡을 수 있습니다.",
-      "source": {
-        "lessonId": "v3-19",
-        "field": "applied",
-        "index": 3
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:後:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol1.json#v1-18",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#後#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -13428,28 +12988,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "乗り場",
-      "term": "乗り場",
-      "field": "example",
-      "text": "はい、乗れます。タクシー乗り場は右です。",
-      "reading": "はい、のれます。たくしーのりばはみぎです。",
-      "ko": "네, 탈 수 있습니다. 택시 승강장은 오른쪽입니다.",
-      "source": {
-        "lessonId": "v3-02",
-        "field": "applied",
-        "index": 3
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:乗り場:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol3.json#v3-02",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#乗り場#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "乗る",
       "term": "乗る",
       "field": "example",
@@ -13560,28 +13098,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "会場",
-      "term": "会場",
-      "field": "example",
-      "text": "とてもよかったですよ。最後の冗談では、会場が笑いに包まれていました。",
-      "reading": "とてもよかったですよ。さいごのじょうだんでは、かいじょうがわらいにつつまれていました。",
-      "ko": "아주 좋았습니다. 마지막 농담에서는 회장이 웃음에 휩싸여 있었습니다.",
-      "source": {
-        "lessonId": "v8-05",
-        "field": "basic",
-        "index": 1
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:会場:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol5.json#v5-19",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#会場#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "会う",
       "term": "会う",
       "field": "example",
@@ -13626,28 +13142,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "内",
-      "term": "内",
-      "field": "example",
-      "text": "内見したいのですが、いつが空いていますか。",
-      "reading": "うちみしたいのですが、いつがあいていますか。",
-      "ko": "집을 보러 가고 싶은데, 언제가 비어 있습니까?",
-      "source": {
-        "lessonId": "v4-08",
-        "field": "basic",
-        "index": 0
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:内:example",
-      "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#内",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#内#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "処方箋",
       "term": "処方箋",
       "field": "example",
@@ -13664,28 +13158,6 @@
       "taskId": "japanspeak:処方箋:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol4.json#v4-18",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#処方箋#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "医療",
-      "term": "医療",
-      "field": "example",
-      "text": "ええ。生産年齢人口が減る一方で、医療や介護の負担は増えています。",
-      "reading": "ええ。せいさんねんれいじんこうがへるいっぽうで、いりょうやかいごのふたんはふえています。",
-      "ko": "네. 생산연령인구가 줄어드는 한편, 의료와 개호 부담은 늘고 있습니다.",
-      "source": {
-        "lessonId": "v8-12",
-        "field": "basic",
-        "index": 1
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:医療:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol8.json#v8-12",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#医療#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -13796,28 +13268,6 @@
       "taskId": "japanspeak:収入:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol8.json#v8-08",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#収入#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "営業",
-      "term": "営業",
-      "field": "example",
-      "text": "はい。営業時間は何時までですか。",
-      "reading": "はい。えいぎょうじかんはいつまでですか。",
-      "ko": "네. 운영 시간은 몇 시까지입니까?",
-      "source": {
-        "lessonId": "v4-02",
-        "field": "basic",
-        "index": 4
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:営業:example",
-      "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#営業",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#営業#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -14522,28 +13972,6 @@
       "taskId": "japanspeak:戸惑う:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol8.json#v8-13",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#戸惑う#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "戻る",
-      "term": "戻る",
-      "field": "example",
-      "text": "目的に戻って考えます。そうすれば、対立の原因が見えやすくなるからです。",
-      "reading": "もくてきにもどってかんがえます。そうすれば、たいりつのげんいんがみえやすくなるからです。",
-      "ko": "목적으로 돌아가 생각합니다. 따라서 대립의 원인이 보이기 쉬워지기 때문입니다.",
-      "source": {
-        "lessonId": "v8-19",
-        "field": "applied",
-        "index": 3
-      },
-      "match": "variant",
-      "warnings": [],
-      "taskId": "japanspeak:戻る:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol6.json#v6-04",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#戻る#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -15386,28 +14814,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "発生",
-      "term": "発生",
-      "field": "example",
-      "text": "はい、追加できます。ただし、その際は改修費が発生します。",
-      "reading": "はい、ついかできます。ただし、そのさいはかいしゅうひがはっせいします。",
-      "ko": "네, 추가할 수 있습니다. 다만 그때는 개수 비용이 발생합니다.",
-      "source": {
-        "lessonId": "v7-08",
-        "field": "applied",
-        "index": 1
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:発生:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol7.json#v7-08",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#発生#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "発注",
       "term": "発注",
       "field": "example",
@@ -15732,28 +15138,6 @@
       "taskId": "japanspeak:読書:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol8.json#v8-15",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#読書#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "譲歩",
-      "term": "譲歩",
-      "field": "example",
-      "text": "一部の譲歩を示します。",
-      "reading": "いちぶのじょうほをしめします。",
-      "ko": "일부 양보를 보입니다.",
-      "source": {
-        "lessonId": "v8-17",
-        "field": "vocab.example",
-        "index": 0
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:譲歩:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol7.json#v7-09",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#譲歩#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -16458,28 +15842,6 @@
       "taskId": "japanspeak:いっぱい:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol4.json#v4-20",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#いっぱい#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "いらっしゃいませ",
-      "term": "いらっしゃいませ",
-      "field": "example",
-      "text": "いらっしゃいませ。ご注文はお決まりですか。",
-      "reading": "いらっしゃいませ。ごちゅうもんはおきまりですか。",
-      "ko": "어서 오세요. 주문하시겠습니까?",
-      "source": {
-        "lessonId": "v1-14",
-        "field": "basic",
-        "index": 0
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:いらっしゃいませ:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol1.json#v1-14",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#いらっしゃいませ#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -17586,28 +16948,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "ござる",
-      "term": "ござる",
-      "field": "example",
-      "text": "ありがとうございます。とても仲がいいです。",
-      "reading": "ありがとうございます。とてもなかがいいです。",
-      "ko": "감사합니다. 매우 사이가 좋습니다.",
-      "source": {
-        "lessonId": "v1-05",
-        "field": "applied",
-        "index": 3
-      },
-      "match": "variant",
-      "warnings": [],
-      "taskId": "japanspeak:ござる:example",
-      "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#ござる",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#ござる#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "こと",
       "term": "こと",
       "field": "example",
@@ -17756,28 +17096,6 @@
       "taskId": "japanspeak:これからも:example",
       "sourceRef": "JapanSpeak/app/public/data/lessons-vol5.json#v5-09",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#これからも#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "こんにちは",
-      "term": "こんにちは",
-      "field": "example",
-      "text": "こんにちは。内見の予約をしたキムです。",
-      "reading": "こんにちは。うちみのよやくをしたきむです。",
-      "ko": "안녕하세요. 내견 예약을 한 김입니다.",
-      "source": {
-        "lessonId": "v4-08",
-        "field": "applied",
-        "index": 0
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:こんにちは:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol1.json#v1-01",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#こんにちは#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -18130,28 +17448,6 @@
       "taskId": "japanspeak:する:example",
       "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#する",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#する#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "ずれ",
-      "term": "ずれ",
-      "field": "example",
-      "text": "言葉と文化の違いによって、意思のずれが生じたことです。",
-      "reading": "ことばとぶんかのちがいによって、いしのずれがしょうじたことです。",
-      "ko": "언어와 문화의 차이 때문에 의사가 어긋난 일입니다.",
-      "source": {
-        "lessonId": "v8-19",
-        "field": "basic",
-        "index": 3
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:ずれ:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol8.json#v8-19",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#ずれ#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -18840,28 +18136,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "チェックインをお願いします。",
-      "term": "チェックインをお願いします。",
-      "field": "example",
-      "text": "チェックインをお願いします。窓側の席に座りたいです。",
-      "reading": "ちぇっくいんをおねがいします。まどがわのせきにすわりたいです。",
-      "ko": "체크인을 부탁드립니다. 창가 자리에 앉고 싶습니다.",
-      "source": {
-        "lessonId": "v3-13",
-        "field": "basic",
-        "index": 0
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:チェックインをお願いします。:example",
-      "sourceRef": "JapanSpeak/app/public/data/lessons-vol3.json#v3-13",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#チェックインをお願いします。#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "つ",
       "term": "つ",
       "field": "example",
@@ -19434,28 +18708,6 @@
       "note": " | user approved; not language-expert verified"
     },
     {
-      "entryId": "ながら",
-      "term": "ながら",
-      "field": "example",
-      "text": "それはよかったです。飲み物を取りながら、ゆっくり話しましょう。",
-      "reading": "それはよかったです。のみものをとりながら、ゆっくりはなしましょう。",
-      "ko": "잘 되었네요. 음료를 가져오면서 천천히 이야기해요.",
-      "source": {
-        "lessonId": "v5-01",
-        "field": "basic",
-        "index": 5
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:ながら:example",
-      "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#ながら",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#ながら#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
       "entryId": "なくす",
       "term": "なくす",
       "field": "example",
@@ -19582,28 +18834,6 @@
       "taskId": "japanspeak:に:example",
       "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#に",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#に#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "に対して",
-      "term": "に対して",
-      "field": "example",
-      "text": "なるほど。お客様に対して、どのような課題を感じていらっしゃいますか。",
-      "reading": "なるほど。おきゃくさまにたいして、どのようなかだいをかんじていらっしゃいますか。",
-      "ko": "그렇군요. 고객에 대해 어떤 과제를 느끼고 계십니까?",
-      "source": {
-        "lessonId": "v7-01",
-        "field": "basic",
-        "index": 4
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:に対して:example",
-      "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#に対して",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#に対して#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
@@ -20572,28 +19802,6 @@
       "taskId": "japanspeak:もう:example",
       "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#もう",
       "candidateRef": "reports/wordbook/review/JapanSpeak.json#もう#0",
-      "approvalType": "product_owner",
-      "reviewer": "user",
-      "approvedAt": "2026-11-29T08:33:58.768200+00:00",
-      "note": " | user approved; not language-expert verified"
-    },
-    {
-      "entryId": "もう少し",
-      "term": "もう少し",
-      "field": "example",
-      "text": "もう少しゆっくりしていってください。",
-      "reading": "もうすこしゆっくりしていってください。",
-      "ko": "조금 더 천천히 있다 가세요.",
-      "source": {
-        "lessonId": "v1-20",
-        "field": "applied",
-        "index": 1
-      },
-      "match": "exact",
-      "warnings": [],
-      "taskId": "japanspeak:もう少し:example",
-      "sourceRef": "JapanSpeak/Doc/Dictionary/supplement.json#もう少し",
-      "candidateRef": "reports/wordbook/review/JapanSpeak.json#もう少し#0",
       "approvalType": "product_owner",
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",

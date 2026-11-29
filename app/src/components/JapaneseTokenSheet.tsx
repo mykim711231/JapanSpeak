@@ -71,7 +71,6 @@ export default function JapaneseTokenSheet() {
                 <b lang="ja" className="font-hanzi text-2xl font-semibold text-slate-900">{gloss.term}</b>
                 {gloss.reading && <span lang="ja" className="text-sm text-slate-600">{gloss.reading}</span>}
               </div>
-              <p className="mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">AI 생성 뜻 · 틀릴 수 있음</p>
               {primary && <p className="mt-2 text-base font-medium text-slate-900">{primary}</p>}
               {others.length > 0 && (
                 <details className="mt-2 rounded-xl border border-slate-200 p-3">
@@ -81,7 +80,6 @@ export default function JapaneseTokenSheet() {
                   </ol>
                 </details>
               )}
-              <p className="mt-2 text-xs text-slate-600">AI가 문맥을 참고해 만든 뜻이며 언어 전문가 검증 전입니다.</p>
             </div>
           );
         })}

@@ -52,13 +52,9 @@ export type AiGloss = {
   reading?: string;
   pos?: string;
   glosses: string[];
-  aiGenerated: boolean;
-  source: string;
-  approvedBy?: string;
-  languageExpertVerified?: boolean;
 };
-export type AiGlossFile = { count: number; entries: AiGloss[] };
-const EMPTY_AI_GLOSSES: AiGlossFile = { count: 0, entries: [] };
+export type AiGlossFile = { count?: number; entries: AiGloss[] };
+const EMPTY_AI_GLOSSES: AiGlossFile = { entries: [] };
 
 export const wordMeanings = (word: Pick<WordbookWord, 'senses' | 'ko'>): string[] => {
   const values = word.senses?.length ? word.senses : (word.ko ? [word.ko] : []);

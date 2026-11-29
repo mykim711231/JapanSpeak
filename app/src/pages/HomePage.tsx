@@ -68,8 +68,8 @@ export default function HomePage() {
       )}
 
       {aiGlossCount > 0 && (
-        <div role="note" className="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          <p className="font-semibold">AI가 생성한 뜻이 포함되어 있어 틀릴 수 있습니다.</p>
+        <div role="note" className="rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+          <p className="font-semibold">단어 뜻은 학습용으로 제공됩니다.</p>
         </div>
       )}
 

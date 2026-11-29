@@ -1,14 +1,11 @@
 import { Link } from 'react-router-dom';
 import {
   wordEtymology,
-  wordExamples,
   wordLessonSources,
   wordMeanings,
   wordRelated,
   type WordbookWord,
 } from '../lib/wordbook';
-import AudioButton from './AudioButton';
-
 export default function WordEntryDetails({ word, compact = false, onNavigate }: {
   word: WordbookWord;
   compact?: boolean;
@@ -16,7 +13,6 @@ export default function WordEntryDetails({ word, compact = false, onNavigate }: 
 }) {
   const [primary, ...others] = wordMeanings(word);
   const etymology = wordEtymology(word);
-  const examples = wordExamples(word);
   const sources = wordLessonSources(word);
   const related = wordRelated(word);
   const [mainSource, ...extraSources] = sources;
@@ -25,7 +21,7 @@ export default function WordEntryDetails({ word, compact = false, onNavigate }: 
   return (
     <div className="space-y-2">
       {primary && <p className={meaningClass}>{primary}</p>}
-      {etymology && <p className="text-xs text-slate-600">어원 · {etymology}</p>}
+      {etymology && <p className="text-xs text-slate-600">{etymology}</p>}
       {others.length > 0 && (
         <details className="rounded-xl border border-slate-200 p-3">
           <summary className="cursor-pointer select-none text-sm font-semibold text-brand">+ 다른 뜻 {others.length}개</summary>
@@ -34,16 +30,6 @@ export default function WordEntryDetails({ word, compact = false, onNavigate }: 
           </ol>
         </details>
       )}
-      {examples.map((example, index) => (
-        <div key={`${example.text}-${index}`} className="rounded-xl bg-slate-50 p-3">
-          <div className="flex items-start gap-2">
-            <AudioButton text={example.text} kind="example" className="mt-0.5" />
-            <p lang="ja" className={`font-hanzi text-slate-800 ${compact ? 'text-sm' : 'text-base'}`}>{example.text}</p>
-          </div>
-          {example.reading && <p lang="ja" className="mt-1 text-xs text-slate-500">{example.reading}</p>}
-          {example.ko && <p className="mt-0.5 text-xs text-slate-600">{example.ko}</p>}
-        </div>
-      ))}
       {mainSource && (
         <div className="space-y-1">
           <h3 className="text-sm font-semibold text-brand">출처</h3>

@@ -11,7 +11,8 @@
     "build:icons": "tsx scripts/build-icons.cts",
     "build:tts": "tsx scripts/build-tts.mts",
     "verify:tts": "tsx scripts/verify-tts.mts",
-    "build": "npm run build:content && npm run build:furigana && tsc --noEmit && vite build",
+    "build:md": "tsx scripts/build-md-words.mts",
+    "build": "npm run build:content && npm run build:furigana && npm run build:md && tsc --noEmit && vite build",
     "preview": "vite preview",
     "build:furigana": "tsx scripts/build-furigana.mts"
   },

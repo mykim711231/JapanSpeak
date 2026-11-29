@@ -92,10 +92,29 @@ export const wordLessonSources = (word: Pick<WordbookWord, 'lessonId' | 'lessonI
   return [...new Set(ids)];
 };
 
+const mergeMdWords = (book: Wordbook, words: WordbookWord[]): Wordbook => {
+  const byTerm = new Map(book.major.map((word) => [word.term, word]));
+  for (const md of words) {
+    const current = byTerm.get(md.term);
+    if (!current) {
+      byTerm.set(md.term, md);
+      continue;
+    }
+    current.senses = [...new Set([...(current.senses ?? []), ...(md.senses ?? [])])].filter(Boolean);
+    if (!current.reading && md.reading) current.reading = md.reading;
+    if (!current.etymology && md.etymology) current.etymology = md.etymology;
+  }
+  const major = [...byTerm.values()];
+  return { ...book, major, unique: Math.max(book.unique, major.length), total: Math.max(book.total, major.length) };
+};
+
 let pending: Promise<Wordbook> | null = null;
 export const loadWordbook = (): Promise<Wordbook> =>
-  (pending ??= fetch(`${B}data/wordbook.json`)
-    .then((response) => response.json() as Promise<Wordbook>)
+  (pending ??= Promise.all([
+    fetch(`${B}data/wordbook.json`).then((response) => response.json() as Promise<Wordbook>),
+    fetch(`${B}data/md-words.json`).then((response) => (response.ok ? (response.json() as Promise<WordbookWord[]>) : [])),
+  ])
+    .then(([book, mdWords]) => mergeMdWords(book, mdWords))
     .catch(() => ({ total: 0, unique: 0, major: [], topics: [] })));
 
 let aiPending: Promise<AiGlossFile> | null = null;

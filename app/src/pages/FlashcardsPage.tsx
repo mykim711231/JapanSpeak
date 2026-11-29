@@ -4,8 +4,12 @@ import { Link } from 'react-router-dom';
 import HanText from '../components/HanText';
 import Icon from '../components/Icon';
 import { loadVol } from '../lib/contentLoader';
+import { LESSON_TABS, type LessonTab } from '../lib/studyContent';
+import { lessonDialogues } from '../lib/lessonDialogues';
+import { topicGroups } from '../lib/studyMemory';
+import { loadWordbook, type Wordbook } from '../lib/wordbook';
 import { hasRubySource } from '../lib/furigana';
-import { speakAsync } from '../lib/tts';
+import { speakAsync, stopSpeak } from '../lib/tts';
 import type { Lesson } from '../types/lesson';
 import { flashcardIsDue, useFlashcardStore } from '../stores/useFlashcardStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
@@ -16,6 +20,7 @@ type Kind = 'word' | 'example' | 'phrase' | 'dialog';
 type Flashcard = {
   id: string;
   kind: Kind;
+  sources: Set<LessonTab>;
   ja: string;
   reading: string;
   ko: string;
@@ -28,28 +33,50 @@ type Flashcard = {
   exampleKo?: string;
 };
 
-const KIND_LABELS: Record<Kind, string> = { word: '단어', example: '예문', phrase: '핵심 문장', dialog: '대화' };
-
-function buildCards(lessons: Lesson[]): Flashcard[] {
+function buildCards(lessons: Lesson[], book: Wordbook | null): Flashcard[] {
   const out: Flashcard[] = [];
   for (const lesson of lessons) {
-    const seen = new Set<string>();
-    const word = (term: string, reading: string, pos: string, ko: string, suffix: string, example = '', exampleKo = '') => {
-      if (!term || seen.has(term)) return;
-      seen.add(term);
-      out.push({ id: `w:${lesson.id}:${suffix}`, kind: 'word', ja: term, reading, ko, pos, lessonId: lesson.id, lessonTitle: lesson.titleKo, theme: lesson.titleKo, example, exampleKo });
+    const seen = new Map<string, Flashcard>();
+    const word = (source: 'vocab' | 'memory', term: string, reading: string, pos: string, ko: string, suffix: string, example = '', exampleKo = '') => {
+      if (!term) return;
+      const existing = seen.get(term);
+      if (existing) {
+        existing.sources.add(source);
+        return;
+      }
+      const card: Flashcard = { id: 'w:' + lesson.id + ':' + suffix, kind: 'word', sources: new Set([source]), ja: term, reading, ko, pos, lessonId: lesson.id, lessonTitle: lesson.titleKo, theme: lesson.titleKo, example, exampleKo };
+      seen.set(term, card);
+      out.push(card);
     };
-    lesson.vocab.forEach((entry, index) => word(entry.zh, entry.pinyin, entry.pos, entry.ko, `v${index}`, entry.exZh ?? '', entry.exKo ?? ''));
-    (lesson.topicWords ?? []).forEach((entry, index) => word(entry.zh, entry.pinyin, '묶음 단어', entry.ko, `t${index}`));
+    lesson.vocab.forEach((entry, index) =>
+      word('vocab', entry.zh, entry.pinyin, entry.pos, entry.ko, 'v' + index, entry.exZh, entry.exKo));
+    const oldTopicIndices = new Map<string, number>();
+    (lesson.topicWords ?? []).forEach(({ zh }, index) => { if (!oldTopicIndices.has(zh)) oldTopicIndices.set(zh, index); });
+    const topic = book?.topics.find((item) => item.id === lesson.id);
+    if (topic) {
+      for (const group of topicGroups(topic)) {
+        for (const entry of group.words) {
+          const oldIndex = oldTopicIndices.get(entry.term);
+          const suffix = oldIndex === undefined ? 'group:' + entry.term : 't' + oldIndex;
+          word('memory', entry.term, entry.reading, entry.pos, entry.ko, suffix, entry.example, entry.exampleKo);
+        }
+      }
+    } else {
+      (lesson.topicWords ?? []).forEach((entry, index) => word('memory', entry.zh, entry.pinyin, '', entry.ko, 't' + index));
+    }
     lesson.vocab.forEach((entry, index) => {
       if (!entry.exZh || !entry.exKo) return;
-      out.push({ id: `e:${lesson.id}:${index}`, kind: 'example', ja: entry.exZh, reading: '', ko: entry.exKo, lessonId: lesson.id, lessonTitle: lesson.titleKo, theme: entry.zh });
+      out.push({ id: `e:${lesson.id}:${index}`, kind: 'example', sources: new Set(['vocab']), ja: entry.exZh, reading: '', ko: entry.exKo, lessonId: lesson.id, lessonTitle: lesson.titleKo, theme: entry.zh });
     });
+    const dialogues = lessonDialogues(lesson);
+    const indices = { required: 0, expanded: 0 };
     lesson.patterns.forEach((pattern, groupIndex) => pattern.examples.forEach((verse, index) => {
-      out.push({ id: `p:${lesson.id}:${groupIndex}:${index}`, kind: 'phrase', ja: verse.zh, reading: verse.pinyin, ko: verse.ko, lessonId: lesson.id, lessonTitle: lesson.titleKo, theme: pattern.title });
+      const kind = pattern.title.includes('필수') ? 'required' : 'expanded';
+      const source = dialogues.placements.get(kind + '-' + indices[kind]++)?.tab ?? 'basic';
+      out.push({ id: `p:${lesson.id}:${groupIndex}:${index}`, kind: 'phrase', sources: new Set([source]), ja: verse.zh, reading: verse.pinyin, ko: verse.ko, lessonId: lesson.id, lessonTitle: lesson.titleKo, theme: pattern.title });
     }));
     lesson.dialogs.forEach((dialog, dialogIndex) => dialog.turns.forEach((turn, index) => {
-      out.push({ id: `d:${lesson.id}:${dialogIndex}:${index}`, kind: 'dialog', ja: turn.verse.zh, reading: turn.verse.pinyin, ko: turn.verse.ko, lessonId: lesson.id, lessonTitle: lesson.titleKo, theme: dialog.title, speaker: turn.speaker });
+      out.push({ id: `d:${lesson.id}:${dialogIndex}:${index}`, kind: 'dialog', sources: new Set([dialogues.basic.includes(dialog) ? 'basic' : 'applied']), ja: turn.verse.zh, reading: turn.verse.pinyin, ko: turn.verse.ko, lessonId: lesson.id, lessonTitle: lesson.titleKo, theme: dialog.title, speaker: turn.speaker });
     }));
   }
   return out;
@@ -57,10 +84,12 @@ function buildCards(lessons: Lesson[]): Flashcard[] {
 
 export default function FlashcardsPage() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [wordbook, setWordbook] = useState<Wordbook | null>(null);
+  const [failed, setFailed] = useState(false);
   const [scope, setScope] = useState<number | 'all'>(1);
   const [deck, setDeck] = useState<Deck>('due');
   const [direction, setDirection] = useState<Direction>('ja-ko');
-  const [kindFilter, setKindFilter] = useState<Kind | 'all'>('all');
+  const [sources, setSources] = useState<LessonTab[]>(() => LESSON_TABS.map(({ value }) => value));
   const [cursor, setCursor] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [sessionDeck, setSessionDeck] = useState<Flashcard[]>([]);
@@ -73,13 +102,19 @@ export default function FlashcardsPage() {
   useEffect(() => {
     let active = true;
     setLessons([]);
+    setFailed(false);
     const volumes = scope === 'all' ? [1, 2, 3, 4, 5, 6, 7, 8] : [scope];
-    void Promise.all(volumes.map(loadVol)).then((rows) => { if (active) setLessons(rows.flat()); });
+    void Promise.all([Promise.all(volumes.map(loadVol)), loadWordbook().catch(() => null)]).then(([rows, book]) => {
+      if (!active) return;
+      setLessons(rows.flat());
+      setWordbook(book);
+      setFailed(rows.every((row) => !row.length));
+    }, () => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [scope]);
 
-  const allCards = useMemo(() => buildCards(lessons), [lessons]);
-  const typeCards = useMemo(() => allCards.filter((card) => kindFilter === 'all' || card.kind === kindFilter), [allCards, kindFilter]);
+  const allCards = useMemo(() => buildCards(lessons, wordbook), [lessons, wordbook]);
+  const typeCards = useMemo(() => allCards.filter((card) => sources.some((source) => card.sources.has(source))), [allCards, sources]);
   const due = useMemo(() => typeCards.filter((card) => flashcardIsDue(cardState[card.id])), [typeCards, cardState]);
   const mainDeck = deck === 'due' ? due : typeCards;
   const mainRef = useRef<Flashcard[]>([]);
@@ -91,7 +126,7 @@ export default function FlashcardsPage() {
     setCursor(0);
     setRevealed(false);
     setStats({ correct: 0, wrong: 0 });
-  }, [lessons, scope, deck, kindFilter]);
+  }, [typeCards, deck]);
 
   const current = sessionDeck[cursor];
   const finished = sessionDeck.length > 0 && cursor >= sessionDeck.length;
@@ -103,11 +138,10 @@ export default function FlashcardsPage() {
     ? `${current.id}:${effectiveDirection === 'ko-ja' ? (revealed ? 'revealed' : 'hidden') : 'ready'}`
     : '';
   useEffect(() => {
-    if (!autoPlay || !current) return;
-    if (effectiveDirection === 'ko-ja' && !revealed) return;
-    const timer = window.setTimeout(() => { if (!document.hidden) void speakAsync(current.ja); }, 250);
+    const shouldSpeak = autoPlay && current && (effectiveDirection !== 'ko-ja' || revealed);
+    const timer = shouldSpeak ? window.setTimeout(() => { if (!document.hidden) void speakAsync(current.ja); }, 250) : undefined;
     const release = onPlaybackExit(() => window.clearTimeout(timer));
-    return () => { release(); window.clearTimeout(timer); };
+    return () => { release(); window.clearTimeout(timer); stopSpeak(); };
   }, [autoPlay, autoPlayKey]);
 
   const restart = () => {
@@ -188,7 +222,7 @@ export default function FlashcardsPage() {
       <div className="flex items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-bold">플래시카드</h1>
-          <p className="mt-1 text-sm text-slate-600">단어·핵심 문장·대화를 카드로 확인하세요.</p>
+          <p className="mt-1 text-sm text-slate-600">대화와 단어를 카드로 복습해요.</p>
         </div>
         <Link to="/study" className="text-sm text-slate-500">학습</Link>
       </div>
@@ -202,15 +236,18 @@ export default function FlashcardsPage() {
           className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${scope === 'all' ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600'}`}>전체</button>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <button type="button" aria-pressed={kindFilter === 'all'} onClick={() => setKindFilter('all')}
-          className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${kindFilter === 'all' ? 'border-brand bg-brand-50 text-brand' : 'border-slate-200 bg-white text-slate-500'}`}>전체</button>
-        {(Object.keys(KIND_LABELS) as Kind[]).map((kind) => (
-          <button key={kind} type="button" aria-pressed={kindFilter === kind} onClick={() => setKindFilter(kind)}
-            className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${kindFilter === kind ? 'border-brand bg-brand-50 text-brand' : 'border-slate-200 bg-white text-slate-500'}`}>
-            {KIND_LABELS[kind]}
-          </button>
-        ))}
+      <div className="flex flex-wrap gap-2" role="group" aria-label="카드 종류">
+        {LESSON_TABS.map(({ value, label }) => {
+          const selected = sources.includes(value);
+          return (
+            <button key={value} type="button" aria-pressed={selected}
+              aria-disabled={selected && sources.length === 1 ? true : undefined}
+              onClick={() => setSources((current) => current.includes(value)
+                ? current.length > 1 ? current.filter((source) => source !== value) : current
+                : [...current, value])}
+              className={'rounded-full border px-3 py-1.5 text-sm font-semibold ' + (selected ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600')}>{label}</button>
+          );
+        })}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -226,12 +263,13 @@ export default function FlashcardsPage() {
 
       <p className="text-xs text-slate-500">진행 {Math.min(cursor, sessionDeck.length)}/{sessionDeck.length} · 정답 {stats.correct} · 다시 {stats.wrong}</p>
 
-      {lessons.length === 0 && <p className="text-sm text-slate-500">카드를 불러오는 중…</p>}
+      {failed && <p className="text-sm text-slate-600">교재를 불러오지 못했어요. 연결 상태를 확인하고 다시 열어 주세요.</p>}
+      {!failed && lessons.length === 0 && <p className="text-sm text-slate-500">카드를 불러오는 중…</p>}
 
       {lessons.length > 0 && !finished && current && (
         <section className="space-y-3" aria-label="플래시카드">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-            <p className="text-xs text-slate-500">{KIND_LABELS[current.kind]} · {current.lessonTitle} · {current.theme}{current.speaker ? ` · ${current.speaker}` : ''}</p>
+            <p className="text-xs text-slate-500">{LESSON_TABS.filter(({ value }) => sources.includes(value) && current.sources.has(value)).map(({ label }) => label).join(' / ')} · {current.lessonTitle} · {current.theme}{current.speaker ? ` · ${current.speaker}` : ''}</p>
             {front}
           </div>
           {!revealed ? (
@@ -253,7 +291,7 @@ export default function FlashcardsPage() {
         </section>
       )}
 
-      {lessons.length > 0 && !finished && !current && <p className="text-sm text-slate-500">선택한 범위에 카드가 없어요.</p>}
+      {lessons.length > 0 && !finished && !current && <p className="text-sm text-slate-500">{deck === 'due' && typeCards.length ? '복습 대상 카드가 없어요.' : '선택한 범위에 카드가 없어요.'}</p>}
     </main>
   );
 }

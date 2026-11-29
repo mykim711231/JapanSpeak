@@ -86,7 +86,7 @@ export default function StudyPage() {
             <Icon name="book" size={26} className="flex-none text-brand" />
             <span className="min-w-0 flex-1">
               <b className="block">플래시카드</b>
-              <span className="block text-xs text-slate-500">단어·예문·핵심 문장·대화를 카드로 확인해요.</span>
+              <span className="block text-xs text-slate-500">기본·응용 대화와 주요·묶음 단어를 복습해요.</span>
             </span>
             <Icon name="arrowRight" size={18} className="text-slate-400" />
           </Link>

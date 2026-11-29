@@ -425,4 +425,6 @@ for (let vol = 1; vol <= 8; vol++) {
 writeFileSync(join(repo, 'Doc', 'Dictionary', 'wordbook.md'), doc.join('\n'));
 for (const file of ['ja-tts-manifest.json', 'ko-tts-manifest.json']) if (!existsSync(join(out, file))) writeFileSync(join(out, file), '{}');
 if (!existsSync(join(out, 'word-dict.json'))) writeFileSync(join(out, 'word-dict.json'), '{}');
+const aiGlossesSource = join(repo, 'Doc', 'Dictionary', 'ai-glosses.json');
+if (existsSync(aiGlossesSource)) writeFileSync(join(out, 'ai-glosses.json'), readFileSync(aiGlossesSource));
 console.log(`JapanSpeak: ${lessons.length} lesson(s), ${meta.length} meta`);

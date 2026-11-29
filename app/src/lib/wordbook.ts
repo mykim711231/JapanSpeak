@@ -29,6 +29,20 @@ export type WordbookTopic = {
 };
 export type Wordbook = { total: number; unique: number; major: WordbookWord[]; topics: WordbookTopic[] };
 
+export type AiGloss = {
+  term: string;
+  lemma?: string;
+  reading?: string;
+  pos?: string;
+  glosses: string[];
+  aiGenerated: boolean;
+  source: string;
+  approvedBy?: string;
+  languageExpertVerified?: boolean;
+};
+export type AiGlossFile = { count: number; entries: AiGloss[] };
+const EMPTY_AI_GLOSSES: AiGlossFile = { count: 0, entries: [] };
+
 export const wordMeanings = (word: Pick<WordbookWord, 'senses' | 'ko'>): string[] => {
   const values = word.senses?.length ? word.senses : (word.ko ? [word.ko] : []);
   return values.filter((value) => value.trim().length > 0);
@@ -39,6 +53,12 @@ export const loadWordbook = (): Promise<Wordbook> =>
   (pending ??= fetch(`${B}data/wordbook.json`)
     .then((response) => response.json() as Promise<Wordbook>)
     .catch(() => ({ total: 0, unique: 0, major: [], topics: [] })));
+
+let aiPending: Promise<AiGlossFile> | null = null;
+export const loadAiGlosses = (): Promise<AiGlossFile> =>
+  (aiPending ??= fetch(`${B}data/ai-glosses.json`)
+    .then((response) => (response.ok ? (response.json() as Promise<AiGlossFile>) : EMPTY_AI_GLOSSES))
+    .catch(() => EMPTY_AI_GLOSSES));
 
 export type JapaneseLookupTarget = {
   surface: string;
@@ -161,4 +181,21 @@ export const lookupWordbookWords = (book: Wordbook, target: JapaneseLookupTarget
     if (compound) return dedupeByTerm(index.byTerm.get(compound) ?? []);
   }
   return [];
+};
+
+const aiLookupKeys = (target: JapaneseLookupTarget): Set<string> =>
+  new Set([target.surface, target.base].filter((value): value is string => Boolean(value)));
+
+/** 표면·기본형·표제어로 AI 문맥 뜻을 찾는다. 읽기·품사·예문은 만들지 않는다. */
+export const lookupAiGlosses = (file: AiGlossFile, target: JapaneseLookupTarget): AiGloss[] => {
+  const keys = aiLookupKeys(target);
+  return file.entries.filter((entry) =>
+    keys.has(entry.term) || (Boolean(entry.lemma) && keys.has(entry.lemma!)));
+};
+
+/** 기존 단어장에 한국어 뜻이 하나도 없을 때만 AI 문맥 뜻을 대신 쓴다. */
+export const fallbackAiGlosses = (book: Wordbook, file: AiGlossFile, target: JapaneseLookupTarget): AiGloss[] => {
+  const words = lookupWordbookWords(book, target);
+  if (words.some((word) => wordMeanings(word).length > 0)) return [];
+  return lookupAiGlosses(file, target);
 };

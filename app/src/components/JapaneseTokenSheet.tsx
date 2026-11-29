@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { speakAsync } from '../lib/tts';
-import { loadWordbook, lookupWordbookWords, wordMeanings, type Wordbook, type WordbookWord } from '../lib/wordbook';
+import { fallbackAiGlosses, loadAiGlosses, loadWordbook, lookupWordbookWords, wordMeanings, type AiGlossFile, type Wordbook, type WordbookWord } from '../lib/wordbook';
 import { useJapaneseTokenSheet } from '../stores/useJapaneseTokenSheet';
 import Icon from './Icon';
 
 export default function JapaneseTokenSheet() {
   const { target, close } = useJapaneseTokenSheet();
   const [book, setBook] = useState<Wordbook | null>(null);
+  const [aiGlosses, setAiGlosses] = useState<AiGlossFile | null>(null);
 
   useEffect(() => {
     if (!target) return;
-    void loadWordbook().then(setBook);
+    let alive = true;
+    setBook(null);
+    setAiGlosses(null);
+    void loadWordbook().then((value) => { if (alive) setBook(value); });
+    void loadAiGlosses().then((value) => { if (alive) setAiGlosses(value); });
+    return () => { alive = false; };
   }, [target]);
   useEffect(() => {
     if (!target) return;
@@ -23,6 +29,7 @@ export default function JapaneseTokenSheet() {
   if (!target) return null;
   const matches = book ? lookupWordbookWords(book, target) : [];
   const unique = [...new Map<string, WordbookWord>(matches.map((word) => [word.term, word])).values()];
+  const aiMatches = book && aiGlosses ? fallbackAiGlosses(book, aiGlosses, target) : [];
   const audioText = unique[0]?.term ?? target.surface;
 
   return (
@@ -40,13 +47,34 @@ export default function JapaneseTokenSheet() {
           <button type="button" aria-label="닫기" onClick={close} className="h-9 w-9 text-xl leading-none text-slate-500">×</button>
         </div>
 
-        {!book && <p className="text-sm text-slate-500">단어장을 불러오는 중…</p>}
-        {book && unique.length === 0 && (
+        {(!book || !aiGlosses) && <p className="text-sm text-slate-500">단어장을 불러오는 중…</p>}
+        {book && aiGlosses && unique.length === 0 && aiMatches.length === 0 && (
           <div className="rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
             <p>이 단어는 아직 단어장에 수록되지 않았어요.</p>
-            <p className="mt-1 text-xs text-slate-500">읽기: {target.reading || '없음'} · 품사: {target.pos || '없음'}</p>
+            <p className="mt-1 text-xs text-slate-500">읽기: {target.reading || '없음'}</p>
           </div>
         )}
+        {aiMatches.map((gloss) => {
+          const [primary, ...others] = gloss.glosses.filter((value) => value.trim().length > 0);
+          return (
+            <div key={`ai-${gloss.term}`} className="rounded-xl border border-amber-300 bg-amber-50 p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <b lang="ja" className="font-hanzi text-lg">{gloss.term}</b>
+                {gloss.reading && <span lang="ja" className="text-xs text-slate-500">{gloss.reading}</span>}
+                <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-900">AI 생성 뜻 · 틀릴 수 있음</span>
+              </div>
+              {primary && <p className="mt-1 text-sm font-medium text-slate-800">{primary}</p>}
+              {others.length > 0 && (
+                <details className="mt-1">
+                  <summary className="cursor-pointer select-none text-xs text-slate-600">+ 다른 뜻 {others.length}개</summary>
+                  <ol className="mt-1 list-inside list-decimal space-y-0.5 text-sm text-slate-700">
+                    {others.map((meaning, index) => <li key={index}>{meaning}</li>)}
+                  </ol>
+                </details>
+              )}
+            </div>
+          );
+        })}
         {unique.map((word) => {
           const [primary, ...others] = wordMeanings(word);
           return (

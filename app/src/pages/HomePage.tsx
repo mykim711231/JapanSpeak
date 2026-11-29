@@ -10,6 +10,7 @@ import type { LessonMeta } from '../types/lesson';
 import Icon from '../components/Icon';
 import InviteQrModal from '../components/InviteQrModal';
 import { isBasicMode } from '../lib/compatibility';
+import { loadAiGlosses } from '../lib/wordbook';
 import { dueCards, useReviewStore } from '../stores/useReviewStore';
 
 const LEVEL_ICONS = ['sprout', 'layers', 'mountain', 'award'];
@@ -20,6 +21,7 @@ export default function HomePage() {
   const [meta, setMeta] = useState<LessonMeta[]>([]);
   const [copied, setCopied] = useState(false);
   const [qr, setQr] = useState(false);
+  const [aiGlossCount, setAiGlossCount] = useState(0);
   const appUrl = window.location.origin + import.meta.env.BASE_URL;
   const prog = useProgressStore();
   const dueCount = dueCards(useReviewStore((st) => st.cards)).length;
@@ -28,6 +30,9 @@ export default function HomePage() {
   const marks = useHighlightStore((s) => s.marks);
   useEffect(() => {
     loadMeta().then(setMeta);
+  }, []);
+  useEffect(() => {
+    loadAiGlosses().then((file) => setAiGlossCount(file.entries.length));
   }, []);
   const streak = calcStreak(prog.days);
   const rec = recommendLesson(meta, prog, level);
@@ -60,6 +65,12 @@ export default function HomePage() {
           <button type="button" onClick={() => void copyUrl()} className="rounded-full bg-brand text-white text-sm font-semibold px-3 py-1.5">
             {copied ? '복사했어요' : '주소 복사'}
           </button>
+        </div>
+      )}
+
+      {aiGlossCount > 0 && (
+        <div role="note" className="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-semibold">AI가 생성한 뜻이 포함되어 있어 틀릴 수 있습니다.</p>
         </div>
       )}
 

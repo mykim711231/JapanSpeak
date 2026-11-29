@@ -1,0 +1,60 @@
+{
+  "app": "JapanSpeak",
+  "language": "ja",
+  "glossLanguage": "ko",
+  "generatedAt": "2026-11-29T11:05:00.000Z",
+  "aiGenerated": true,
+  "source": "ai-context",
+  "approvedBy": "user-product-owner",
+  "languageExpertVerified": false,
+  "inputReview": "reports/wordbook/gloss-review/JapanSpeak-resolved.json",
+  "acceptedOnly": true,
+  "fallback": {
+    "enabled": true,
+    "when": "normal wordbook has no Korean meaning"
+  },
+  "constraints": {
+    "noReadings": true,
+    "noPos": true,
+    "noExamples": true,
+    "noAudio": true
+  },
+  "count": 3,
+  "entries": [
+    {
+      "term": "持ち込め",
+      "lemma": "持ち込める",
+      "glosses": [
+        "반입할 수 있다",
+        "가지고 들어갈 수 있다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false
+    },
+    {
+      "term": "着け",
+      "lemma": "着く",
+      "glosses": [
+        "도착할 수 있다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false
+    },
+    {
+      "term": "ご覧",
+      "lemma": "ご覧",
+      "glosses": [
+        "보심(높임)",
+        "보시다·보십시오(ご覧になる·ご覧ください)"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false
+    }
+  ]
+}

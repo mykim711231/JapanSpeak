@@ -1,11 +1,10 @@
 import { useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import BottomNav from './components/BottomNav';
 import StudyPage from './pages/StudyPage';
 import KanaPage from './pages/KanaPage';
 import PronunciationPage from './pages/PronunciationPage';
 import DictionaryPage from './pages/DictionaryPage';
-import PracticePage from './pages/PracticePage';
 import SearchPage from './pages/SearchPage';
 import FlashcardsPage from './pages/FlashcardsPage';
 import JapaneseTokenSheet from './components/JapaneseTokenSheet';
@@ -26,6 +25,11 @@ import InstallModal from './components/InstallModal';
 import OfflineStatus from './components/OfflineStatus';
 import { isBasicMode } from './lib/compatibility';
 import { BasicModeNotice, BasicModeUnavailable } from './components/BasicMode';
+
+function PracticeRedirect() {
+  const { id } = useParams();
+  return <Navigate to={id ? '/study?id=' + encodeURIComponent(id) : '/study'} replace />;
+}
 
 export default function App() {
   const fontSize = useSettingsStore((s) => s.fontSize);
@@ -79,7 +83,7 @@ export default function App() {
         <Route path="/path" element={<PathPage />} />
         <Route path="/lesson/:id" element={<LessonPage />} />
         <Route path="/lesson/:id/mastery" element={basic ? <BasicModeUnavailable feature="심화 학습" /> : <MasteryPage />} />
-        <Route path="/lesson/:id/practice" element={<PracticePage />} />
+        <Route path="/lesson/:id/practice" element={<PracticeRedirect />} />
         <Route path="/review" element={basic ? <BasicModeUnavailable feature="심화 학습 복습" /> : <ReviewPage />} />
         <Route path="/study" element={<StudyPage />} />
         <Route path="/search" element={<SearchPage />} />

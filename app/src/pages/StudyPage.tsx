@@ -64,15 +64,6 @@ export default function StudyPage() {
             </>
           )}
 
-          <Link to={sel ? `/lesson/${sel}/practice` : '/path'} className={card}>
-            <Icon name="repeat" size={26} className="flex-none text-brand" />
-            <span className="min-w-0 flex-1">
-              <b className="block">복습 · 듣고 답하기</b>
-              <span className="block text-xs text-slate-500">과별 복습 문제와 듣고 답하기를 학습 화면에서 확인해요.</span>
-            </span>
-            <Icon name="arrowRight" size={18} className="text-slate-400" />
-          </Link>
-
           {!basic && <Link to="/review" className={card}>
             <Icon name="repeat" size={26} className="flex-none text-brand" />
             <span className="min-w-0 flex-1">

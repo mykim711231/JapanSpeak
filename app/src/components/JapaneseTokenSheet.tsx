@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { speakAsync } from '../lib/tts';
-import { fallbackAiGlosses, loadAiGlosses, loadWordbook, lookupWordbookWords, wordMeanings, type AiGlossFile, type Wordbook, type WordbookWord } from '../lib/wordbook';
+import {
+  fallbackAiGlosses,
+  loadAiGlosses,
+  loadWordbook,
+  lookupWordbookWords,
+  type AiGlossFile,
+  type Wordbook,
+  type WordbookWord,
+} from '../lib/wordbook';
 import { useJapaneseTokenSheet } from '../stores/useJapaneseTokenSheet';
 import Icon from './Icon';
+import WordEntryDetails from './WordEntryDetails';
 
 export default function JapaneseTokenSheet() {
   const { target, close } = useJapaneseTokenSheet();
@@ -30,7 +38,7 @@ export default function JapaneseTokenSheet() {
   const matches = book ? lookupWordbookWords(book, target) : [];
   const unique = [...new Map<string, WordbookWord>(matches.map((word) => [word.term, word])).values()];
   const aiMatches = book && aiGlosses ? fallbackAiGlosses(book, aiGlosses, target) : [];
-  const audioText = unique[0]?.term ?? target.surface;
+  const audioText = unique[0]?.term ?? aiMatches[0]?.term ?? target.base ?? target.surface;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={close}>
@@ -42,7 +50,7 @@ export default function JapaneseTokenSheet() {
           </button>
           <div className="min-w-0 flex-1">
             <span lang="ja" className="font-hanzi text-3xl">{target.surface}</span>
-            {target.reading && target.reading !== target.surface && <span lang="ja" className="ml-2 text-sm text-slate-500">{target.reading}</span>}
+            {target.reading && <span lang="ja" className="ml-2 text-sm text-slate-500">{target.reading}</span>}
           </div>
           <button type="button" aria-label="닫기" onClick={close} className="h-9 w-9 text-xl leading-none text-slate-500">×</button>
         </div>
@@ -59,6 +67,9 @@ export default function JapaneseTokenSheet() {
           return (
             <div key={`ai-${gloss.term}`} className="rounded-xl border border-amber-300 bg-amber-50 p-3">
               <div className="flex flex-wrap items-center gap-2">
+                <button type="button" aria-label={`${gloss.term} 듣기`} onClick={() => void speakAsync(gloss.term)} className="grid h-7 w-7 flex-none place-items-center rounded-full bg-amber-100 text-amber-900">
+                  <Icon name="speaker" size={13} />
+                </button>
                 <b lang="ja" className="font-hanzi text-lg">{gloss.term}</b>
                 {gloss.reading && <span lang="ja" className="text-xs text-slate-500">{gloss.reading}</span>}
                 <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-900">AI 생성 뜻 · 틀릴 수 있음</span>
@@ -72,44 +83,23 @@ export default function JapaneseTokenSheet() {
                   </ol>
                 </details>
               )}
+              <p className="mt-1 text-xs text-amber-900">AI가 문맥을 참고해 만든 뜻이며 언어 전문가 검증 전입니다.</p>
             </div>
           );
         })}
-        {unique.map((word) => {
-          const [primary, ...others] = wordMeanings(word);
-          return (
-            <div key={word.term} className="rounded-xl border border-slate-200 p-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <button type="button" aria-label={`${word.term} 듣기`} onClick={() => void speakAsync(word.term)} className="grid h-7 w-7 flex-none place-items-center rounded-full bg-brand-50 text-brand">
-                  <Icon name="speaker" size={13} />
-                </button>
-                <b lang="ja" className="font-hanzi text-lg">{word.term}</b>
-                {word.reading && word.reading !== word.term && <span lang="ja" className="text-xs text-slate-500">{word.reading}</span>}
-                {word.pos && <span className="text-xs text-slate-500">· {word.pos}</span>}
-              </div>
-              {primary && <p className="mt-1 text-sm font-medium text-slate-800">{primary}</p>}
-              {others.length > 0 && (
-                <details className="mt-1">
-                  <summary className="cursor-pointer select-none text-xs text-slate-500">+ 다른 뜻 {others.length}개</summary>
-                  <ol className="mt-1 list-inside list-decimal space-y-0.5 text-sm text-slate-700">
-                    {others.map((meaning, index) => <li key={index}>{meaning}</li>)}
-                  </ol>
-                </details>
-              )}
-              {word.example && (
-                <div className="mt-2 rounded-lg bg-slate-50 p-2">
-                  <p lang="ja" className="font-hanzi text-base text-slate-800">{word.example}</p>
-                  {word.exampleKo && <p className="mt-0.5 text-xs text-slate-600">{word.exampleKo}</p>}
-                </div>
-              )}
-              {word.lessonId && (
-                <Link to={`/lesson/${word.lessonId}`} onClick={close} className="mt-1 inline-block text-xs text-brand underline">
-                  출처 · {word.lessonId} 과에서 보기
-                </Link>
-              )}
+        {unique.map((word) => (
+          <div key={word.term} className="rounded-xl border border-slate-200 p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" aria-label={`${word.term} 듣기`} onClick={() => void speakAsync(word.term)} className="grid h-7 w-7 flex-none place-items-center rounded-full bg-brand-50 text-brand">
+                <Icon name="speaker" size={13} />
+              </button>
+              <b lang="ja" className="font-hanzi text-lg">{word.term}</b>
+              {word.reading && <span lang="ja" className="text-xs text-slate-500">{word.reading}</span>}
+              {word.pos && <span className="text-xs text-slate-500">· {word.pos}</span>}
             </div>
-          );
-        })}
+            <WordEntryDetails word={word} onNavigate={close} />
+          </div>
+        ))}
       </div>
     </div>
   );

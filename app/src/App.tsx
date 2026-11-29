@@ -8,7 +8,6 @@ import DictionaryPage from './pages/DictionaryPage';
 import PracticePage from './pages/PracticePage';
 import SearchPage from './pages/SearchPage';
 import FlashcardsPage from './pages/FlashcardsPage';
-import WordSheet from './components/WordSheet';
 import JapaneseTokenSheet from './components/JapaneseTokenSheet';
 import TopBar from './components/TopBar';
 import Footer from './components/Footer';
@@ -97,7 +96,6 @@ export default function App() {
       </Routes>
       <Footer />
       <BottomNav />
-      <WordSheet />
       <JapaneseTokenSheet />
       <InstallModal />
     </div>

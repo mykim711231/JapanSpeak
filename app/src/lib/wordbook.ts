@@ -1,4 +1,18 @@
 const B = import.meta.env.BASE_URL;
+export type WordbookExample = {
+  text: string;
+  reading?: string;
+  ko?: string;
+};
+export type WordbookRelated = {
+  entryId?: string;
+  term?: string;
+  reading?: string;
+  ko?: string;
+  relation?: string;
+  note?: string;
+};
+export type WordbookEtymology = string | { summary?: string; kind?: string; source?: string };
 export type WordbookWord = {
   term: string;
   reading: string;
@@ -16,6 +30,9 @@ export type WordbookWord = {
   senses?: string[];
   aliases?: string[];
   source?: 'lesson' | 'related';
+  etymology?: WordbookEtymology;
+  examples?: WordbookExample[];
+  related?: WordbookRelated[];
 };
 export type WordbookTopic = {
   id: string;
@@ -46,6 +63,33 @@ const EMPTY_AI_GLOSSES: AiGlossFile = { count: 0, entries: [] };
 export const wordMeanings = (word: Pick<WordbookWord, 'senses' | 'ko'>): string[] => {
   const values = word.senses?.length ? word.senses : (word.ko ? [word.ko] : []);
   return values.filter((value) => value.trim().length > 0);
+};
+
+const cleanText = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+
+export const wordEtymology = (word: Pick<WordbookWord, 'etymology'>): string => {
+  const value = word.etymology;
+  if (!value) return '';
+  return typeof value === 'string' ? value.trim() : cleanText(value.summary);
+};
+
+export const wordExamples = (
+  word: Pick<WordbookWord, 'examples' | 'example' | 'exampleReading' | 'exampleKo'>,
+): WordbookExample[] => {
+  const values = word.examples?.length
+    ? word.examples
+    : (cleanText(word.example) ? [{ text: word.example, reading: word.exampleReading, ko: word.exampleKo }] : []);
+  return values
+    .map((item) => ({ text: cleanText(item.text), reading: cleanText(item.reading), ko: cleanText(item.ko) }))
+    .filter((item) => item.text.length > 0);
+};
+
+export const wordRelated = (word: Pick<WordbookWord, 'related'>): WordbookRelated[] =>
+  (word.related ?? []).filter((item) => cleanText(item.term) || cleanText(item.entryId) || cleanText(item.note));
+
+export const wordLessonSources = (word: Pick<WordbookWord, 'lessonId' | 'lessonIds'>): string[] => {
+  const ids = [word.lessonId, ...(word.lessonIds ?? [])].filter((id): id is string => Boolean(id && id.trim()));
+  return [...new Set(ids)];
 };
 
 let pending: Promise<Wordbook> | null = null;

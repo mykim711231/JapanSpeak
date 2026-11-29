@@ -1,6 +1,6 @@
 {
   "app": "JapanSpeak",
-  "generatedAt": "2026-11-29T09:14:24.038Z",
+  "generatedAt": "2026-11-29T09:31:13.033Z",
   "field": "example",
   "approvalType": "product_owner",
   "provenance": {
@@ -25,9 +25,27 @@
       "recoveredFrom": "9f2802e^:Doc/Dictionary/approved-examples.json",
       "recovered": 36,
       "restoredCorrected": 32,
-      "blocked": 4,
+      "blocked": 2,
+      "blockedEntryIds": [
+        "内",
+        "振替"
+      ],
+      "resolvedFromLessonSource": 2,
+      "resolvedEntryIds": [
+        "音",
+        "ござる"
+      ],
       "highSeverityKeptRemoved": 53,
-      "note": "Medium/low examples recovered from the pre-removal approved-examples and corrected only with source-backed reading/translation fixes. High-severity entries remain removed. No audio generated."
+      "note": "Medium/low examples recovered from the pre-removal approved-examples and corrected only with source-backed reading/translation fixes. Two blocked entries (音, ござる) were resolved by reusing existing lesson-source sentences; 内 and 振替 remain excluded because no lesson sentence uses them in the reviewed sense. High-severity entries remain removed. No audio generated."
+    },
+    "aiDraftExamples": {
+      "count": 2,
+      "entryIds": [
+        "内",
+        "振替"
+      ],
+      "createdAt": "2026-11-29T09:35:05.470Z",
+      "note": "The two entries that the lesson-source pass excluded (内, 振替) were later given AI-draft examples for their reviewed Korean sense. They are marked aiDraft=true, approvalType=ai_draft and languageExpertVerified=false. No lesson-source sentence was suitable, no audio was generated, and no other app was touched."
     }
   },
   "verification": {
@@ -37,53 +55,51 @@
     "textSourceMatches": 1007,
     "koSourceMatches": 1007,
     "readingPresent": 1007,
-    "appliedEntries": 950,
+    "appliedEntries": 952,
     "skipped": 0,
     "languageReviewRestore": {
       "recovered": 36,
       "restoredCorrected": 32,
-      "blocked": 4,
+      "blocked": 2,
       "blockedEntryIds": [
-        "音",
-        "振替",
         "内",
+        "振替"
+      ],
+      "resolvedFromLessonSource": 2,
+      "resolvedEntryIds": [
+        "音",
         "ござる"
       ],
       "highSeverityKeptRemoved": 53
     },
-    "note": "candidateFileMatches, textSourceMatches, koSourceMatches and readingPresent describe the original 1007-entry import baseline; the 32 restored-corrected entries were intentionally changed and are no longer verbatim matches to review/candidates."
+    "lessonSourceSubstitutes": {
+      "resolved": 2,
+      "resolvedEntryIds": [
+        "音",
+        "ござる"
+      ],
+      "excluded": 2,
+      "excludedEntryIds": [
+        "内",
+        "振替"
+      ],
+      "note": "Resolved entries reuse existing lesson sentences with their source reading and Korean translation. No text was generated or edited. 内 and 振替 have no valid lesson-source sentence for the reviewed sense."
+    },
+    "aiDraftExamples": {
+      "created": 2,
+      "createdEntryIds": [
+        "内",
+        "振替"
+      ],
+      "sourceBacked": 0,
+      "excluded": 0,
+      "languageExpertVerified": false,
+      "note": "AI-draft examples added for the two entries with no suitable lesson-source sentence; not language-expert verified; no audio."
+    },
+    "note": "candidateFileMatches, textSourceMatches, koSourceMatches and readingPresent describe the original 1007-entry import baseline; the 32 restored-corrected entries were intentionally changed and are no longer verbatim matches to review/candidates. Two lesson-source substitutes (音, ござる) are outside that original baseline as well. The two AI-draft examples (内, 振替) are also outside that baseline."
   },
   "skipped": [],
-  "blocked": [
-    {
-      "entryId": "音",
-      "term": "音",
-      "severity": "medium",
-      "text": "管理会社から、夜の音について相談するように言われました。",
-      "reason": "naturalness-only: 夜の音 would need 夜の騒音, which changes the source example; no safe correction within the recovered example."
-    },
-    {
-      "entryId": "振替",
-      "term": "振替",
-      "severity": "medium",
-      "text": "来月から口座振替に変えてもらえますか。",
-      "reason": "sense: entry gloss 대체/환승 does not cover the 口座振替 (자동이체) sense used; fixing the gloss is outside the example source."
-    },
-    {
-      "entryId": "内",
-      "term": "内",
-      "severity": "low",
-      "text": "内見したいのですが、いつが空いていますか。",
-      "reason": "naturalness-only: いつが空いていますか would need いつなら空いていますか, which changes the source example; no safe correction within the recovered example."
-    },
-    {
-      "entryId": "ござる",
-      "term": "ござる",
-      "severity": "medium",
-      "text": "ありがとうございます。とても仲がいいです。",
-      "reason": "sense: the example only contains the fixed greeting ありがとうございます and does not illustrate ござる as polite ある; substituting another sentence would invent an example."
-    }
-  ],
+  "blocked": [],
   "entries": [
     {
       "entryId": "家具",
@@ -21515,6 +21531,142 @@
       "reviewer": "user",
       "approvedAt": "2026-11-29T08:33:58.768200+00:00",
       "note": " | user approved; not language-expert verified"
+    },
+    {
+      "entryId": "音",
+      "term": "音",
+      "field": "example",
+      "text": "音が少し気になります。",
+      "reading": "おとがすこしきになります。",
+      "ko": "소리가 조금 신경 쓰입니다.",
+      "source": {
+        "lessonId": "v3-20",
+        "field": "vocab.example",
+        "index": 4
+      },
+      "match": "substitute",
+      "warnings": [],
+      "taskId": "japanspeak:音:example",
+      "sourceRef": "JapanSpeak/app/public/data/lessons-vol3.json#v3-20",
+      "candidateRef": null,
+      "approvalType": "product_owner",
+      "reviewer": "user",
+      "approvedAt": "2026-11-29T09:31:13.033Z",
+      "note": " | language-review blocked example resolved from existing lesson source; not language-expert verified; no audio",
+      "languageReview": {
+        "severity": "medium",
+        "action": "resolved-from-lesson-source",
+        "languageReviewRef": "reports/wordbook/language-review/JapanSpeak.json#音",
+        "blockedReason": "naturalness-only: 夜の音 would need 夜の騒音, which changes the source example; no safe correction within the recovered example.",
+        "sourceBasis": {
+          "path": "JapanSpeak/app/public/data/lessons-vol3.json#v3-20",
+          "field": "vocab.example",
+          "index": 4,
+          "readingSource": "JapanSpeak/app/public/data/furigana.json#音が少し気になります。",
+          "koSource": "lesson vocab example"
+        },
+        "residualIssues": [],
+        "resolvedAt": "2026-11-29T09:31:13.033Z"
+      }
+    },
+    {
+      "entryId": "ござる",
+      "term": "ござる",
+      "field": "example",
+      "text": "サラダと焼き魚がございます。",
+      "reading": "さらだとやきざかながございます。",
+      "ko": "샐러드와 생선구이가 있습니다.",
+      "source": {
+        "lessonId": "v2-04",
+        "field": "applied",
+        "index": 3
+      },
+      "match": "substitute",
+      "warnings": [],
+      "taskId": "japanspeak:ござる:example",
+      "sourceRef": "JapanSpeak/app/public/data/lessons-vol2.json#v2-04",
+      "candidateRef": null,
+      "approvalType": "product_owner",
+      "reviewer": "user",
+      "approvedAt": "2026-11-29T09:31:13.033Z",
+      "note": " | language-review blocked example resolved from existing lesson source; not language-expert verified; no audio",
+      "languageReview": {
+        "severity": "medium",
+        "action": "resolved-from-lesson-source",
+        "languageReviewRef": "reports/wordbook/language-review/JapanSpeak.json#ござる",
+        "blockedReason": "sense: the example only contains the fixed greeting ありがとうございます and does not illustrate ござる as polite ある; substituting another sentence would invent an example.",
+        "sourceBasis": {
+          "path": "JapanSpeak/app/public/data/lessons-vol2.json#v2-04",
+          "field": "applied",
+          "index": 3,
+          "readingSource": "JapanSpeak/app/public/data/furigana.json#サラダと焼き魚がございます。",
+          "koSource": "lesson dialog translation"
+        },
+        "residualIssues": [],
+        "resolvedAt": "2026-11-29T09:31:13.033Z"
+      }
+    },
+    {
+      "entryId": "内",
+      "term": "内",
+      "field": "example",
+      "text": "内と外の区別が大切です。",
+      "reading": "うちとそとのくべつがたいせつです。",
+      "ko": "안과 밖의 구별이 중요합니다.",
+      "source": null,
+      "match": "ai-draft",
+      "warnings": [],
+      "taskId": "japanspeak:内:example",
+      "sourceRef": null,
+      "candidateRef": null,
+      "approvalType": "ai_draft",
+      "aiDraft": true,
+      "languageExpertVerified": false,
+      "reviewer": "",
+      "approvedAt": "2026-11-29T09:35:05.470Z",
+      "note": "AI draft for reviewed sense 안/내부/(우리) 집; no lesson-source sentence uses 内 read うち in this sense; not language-expert verified; no audio",
+      "languageReview": {
+        "severity": "low",
+        "action": "ai-draft-created",
+        "languageReviewRef": "reports/wordbook/language-review/JapanSpeak.json#内",
+        "blockedReason": "naturalness-only: いつが空いていますか would need いつなら空いていますか, which changes the source example; no safe correction within the recovered example.",
+        "residualIssues": [
+          "AI draft; not language-expert verified.",
+          "No audio generated."
+        ],
+        "createdAt": "2026-11-29T09:35:05.470Z"
+      }
+    },
+    {
+      "entryId": "振替",
+      "term": "振替",
+      "field": "example",
+      "text": "会議の振替は来週の水曜日です。",
+      "reading": "かいぎのふりかえはらいしゅうのすいようびです。",
+      "ko": "회의 대체 일정은 다음 주 수요일입니다.",
+      "source": null,
+      "match": "ai-draft",
+      "warnings": [],
+      "taskId": "japanspeak:振替:example",
+      "sourceRef": null,
+      "candidateRef": null,
+      "approvalType": "ai_draft",
+      "aiDraft": true,
+      "languageExpertVerified": false,
+      "reviewer": "",
+      "approvedAt": "2026-11-29T09:35:05.470Z",
+      "note": "AI draft for reviewed sense 대체; the only lesson sentence uses 口座振替 (자동이체), not this sense; not language-expert verified; no audio",
+      "languageReview": {
+        "severity": "medium",
+        "action": "ai-draft-created",
+        "languageReviewRef": "reports/wordbook/language-review/JapanSpeak.json#振替",
+        "blockedReason": "sense: entry gloss 대체/환승 does not cover the 口座振替 (자동이체) sense used; fixing the gloss is outside the example source.",
+        "residualIssues": [
+          "AI draft; not language-expert verified.",
+          "No audio generated."
+        ],
+        "createdAt": "2026-11-29T09:35:05.470Z"
+      }
     }
   ]
 }

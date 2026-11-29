@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { speakAsync } from '../lib/tts';
-import { loadWordbook, type Wordbook, type WordbookWord } from '../lib/wordbook';
+import { loadWordbook, wordMeanings, type Wordbook, type WordbookWord } from '../lib/wordbook';
 import { useJapaneseTokenSheet } from '../stores/useJapaneseTokenSheet';
 import Icon from './Icon';
 
@@ -50,30 +50,37 @@ export default function JapaneseTokenSheet() {
           </div>
         )}
         {unique.map((word) => {
-          const meanings = word.senses?.length ? word.senses : (word.ko ? [word.ko] : []);
+          const [primary, ...others] = wordMeanings(word);
           return (
             <div key={word.term} className="rounded-xl border border-slate-200 p-3">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" aria-label={`${word.term} 듣기`} onClick={() => void speakAsync(word.term)} className="grid h-7 w-7 flex-none place-items-center rounded-full bg-brand-50 text-brand">
+                  <Icon name="speaker" size={13} />
+                </button>
                 <b lang="ja" className="font-hanzi text-lg">{word.term}</b>
                 {word.reading && word.reading !== word.term && <span lang="ja" className="text-xs text-slate-500">{word.reading}</span>}
                 {word.pos && <span className="text-xs text-slate-500">· {word.pos}</span>}
               </div>
-              {meanings.length > 0 && <p className="mt-1 text-sm font-medium text-slate-800">{meanings[0]}</p>}
-              {meanings.length > 1 && (
+              {primary && <p className="mt-1 text-sm font-medium text-slate-800">{primary}</p>}
+              {others.length > 0 && (
                 <details className="mt-1">
-                  <summary className="cursor-pointer select-none text-xs text-slate-500">+ 다른 뜻 {meanings.length - 1}개</summary>
+                  <summary className="cursor-pointer select-none text-xs text-slate-500">+ 다른 뜻 {others.length}개</summary>
                   <ol className="mt-1 list-inside list-decimal space-y-0.5 text-sm text-slate-700">
-                    {meanings.slice(1).map((meaning, index) => <li key={index}>{meaning}</li>)}
+                    {others.map((meaning, index) => <li key={index}>{meaning}</li>)}
                   </ol>
                 </details>
               )}
               {word.example && (
-                <p className="mt-1 text-xs text-slate-600">
-                  <span lang="ja" className="font-hanzi text-base">{word.example}</span>
-                  {word.exampleKo && <span> — {word.exampleKo}</span>}
-                </p>
+                <div className="mt-2 rounded-lg bg-slate-50 p-2">
+                  <p lang="ja" className="font-hanzi text-base text-slate-800">{word.example}</p>
+                  {word.exampleKo && <p className="mt-0.5 text-xs text-slate-600">{word.exampleKo}</p>}
+                </div>
               )}
-              {word.lessonId && <Link to={`/lesson/${word.lessonId}`} onClick={close} className="mt-1 inline-block text-xs text-brand underline">{word.lessonId} 과에서 보기</Link>}
+              {word.lessonId && (
+                <Link to={`/lesson/${word.lessonId}`} onClick={close} className="mt-1 inline-block text-xs text-brand underline">
+                  출처 · {word.lessonId} 과에서 보기
+                </Link>
+              )}
             </div>
           );
         })}

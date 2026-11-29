@@ -28,6 +28,11 @@ export type WordbookTopic = {
 };
 export type Wordbook = { total: number; unique: number; major: WordbookWord[]; topics: WordbookTopic[] };
 
+export const wordMeanings = (word: Pick<WordbookWord, 'senses' | 'ko'>): string[] => {
+  const values = word.senses?.length ? word.senses : (word.ko ? [word.ko] : []);
+  return values.filter((value) => value.trim().length > 0);
+};
+
 let pending: Promise<Wordbook> | null = null;
 export const loadWordbook = (): Promise<Wordbook> =>
   (pending ??= fetch(`${B}data/wordbook.json`)

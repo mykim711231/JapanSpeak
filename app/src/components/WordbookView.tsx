@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import { speakAsync } from '../lib/tts';
-import { loadWordbook, type Wordbook, type WordbookTopic, type WordbookWord } from '../lib/wordbook';
+import { loadWordbook, wordMeanings, type Wordbook, type WordbookTopic, type WordbookWord } from '../lib/wordbook';
 
 function TopicWordGroup({ title, words }: { title: string; words: WordbookWord[] }) {
   if (!words.length) return null;
@@ -10,21 +10,45 @@ function TopicWordGroup({ title, words }: { title: string; words: WordbookWord[]
     <section className="space-y-1.5">
       <h3 className="text-xs font-bold text-brand">{title} <span className="font-normal text-slate-400">({words.length})</span></h3>
       <ul className="space-y-2">
-        {words.map((word) => (
-          <li key={word.term} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-3">
-            <button type="button" aria-label={`${word.term} 듣기`} onClick={() => void speakAsync(word.term)} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50 text-brand">
-              <Icon name="speaker" size={14} />
-            </button>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-baseline gap-x-2">
-                <b lang="ja" className="font-hanzi text-base">{word.term}</b>
-                {word.reading && word.reading !== word.term && <span lang="ja" className="text-xs text-slate-500">{word.reading}</span>}
-                {word.pos && <span className="text-[10px] text-slate-400">{word.pos}</span>}
+        {words.map((word) => {
+          const [primary, ...others] = wordMeanings(word);
+          return (
+            <li key={word.term} className="rounded-xl border border-slate-200 bg-white p-3">
+              <div className="flex items-center gap-2">
+                <button type="button" aria-label={`${word.term} 듣기`} onClick={() => void speakAsync(word.term)} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50 text-brand">
+                  <Icon name="speaker" size={14} />
+                </button>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <b lang="ja" className="font-hanzi text-base">{word.term}</b>
+                    {word.reading && word.reading !== word.term && <span lang="ja" className="text-xs text-slate-500">{word.reading}</span>}
+                    {word.pos && <span className="text-[10px] text-slate-400">{word.pos}</span>}
+                  </div>
+                  {primary && <p className="truncate text-xs text-slate-600">{primary}</p>}
+                </div>
               </div>
-              <p className="truncate text-xs text-slate-600">{word.ko}</p>
-            </div>
-          </li>
-        ))}
+              {others.length > 0 && (
+                <details className="mt-1">
+                  <summary className="cursor-pointer select-none text-xs text-slate-500">+ 다른 뜻 {others.length}개</summary>
+                  <ol className="mt-1 list-inside list-decimal space-y-0.5 text-sm text-slate-700">
+                    {others.map((meaning, index) => <li key={index}>{meaning}</li>)}
+                  </ol>
+                </details>
+              )}
+              {word.example && (
+                <div className="mt-2 rounded-lg bg-slate-50 p-2">
+                  <p lang="ja" className="font-hanzi text-sm text-slate-800">{word.example}</p>
+                  {word.exampleKo && <p className="mt-0.5 text-xs text-slate-600">{word.exampleKo}</p>}
+                </div>
+              )}
+              {word.lessonId && (
+                <Link to={`/lesson/${word.lessonId}`} className="mt-1 inline-block text-xs text-brand underline">
+                  출처 · {word.lessonId} 과에서 보기
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -35,6 +59,7 @@ function TopicFlashcards({ topic, onClose }: { topic: WordbookTopic; onClose: ()
   const [revealed, setRevealed] = useState(false);
   const word = topic.words[index];
   if (!word) return null;
+  const [primary, ...others] = wordMeanings(word);
 
   const next = () => {
     if (index + 1 >= topic.words.length) {
@@ -62,11 +87,19 @@ function TopicFlashcards({ topic, onClose }: { topic: WordbookTopic; onClose: ()
         </button>
         {revealed && (
           <div className="mt-5 space-y-2 border-t border-slate-100 pt-4">
-            <p className="text-lg font-semibold">{word.ko}</p>
+            {primary && <p className="text-lg font-semibold">{primary}</p>}
             {word.pos && <p className="text-xs text-slate-500">{word.pos}</p>}
+            {others.length > 0 && (
+              <details className="text-left">
+                <summary className="cursor-pointer select-none text-xs text-slate-500">+ 다른 뜻 {others.length}개</summary>
+                <ol className="mt-1 list-inside list-decimal space-y-0.5 text-sm text-slate-700">
+                  {others.map((meaning, index) => <li key={index}>{meaning}</li>)}
+                </ol>
+              </details>
+            )}
             {word.example && <p lang="ja" className="font-hanzi text-sm">{word.example}</p>}
             {word.exampleKo && <p className="text-xs text-slate-500">{word.exampleKo}</p>}
-            {word.lessonId && <Link to={`/lesson/${word.lessonId}`} className="inline-block text-xs text-brand underline">이 단어가 나온 과 보기</Link>}
+            {word.lessonId && <Link to={`/lesson/${word.lessonId}`} className="inline-block text-xs text-brand underline">출처 · 이 단어가 나온 {word.lessonId} 과 보기</Link>}
           </div>
         )}
       </div>

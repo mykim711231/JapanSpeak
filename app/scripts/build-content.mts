@@ -125,6 +125,17 @@ const topicExtrasSource = existsSync(join(repo, 'Doc', 'Dictionary', 'topic-extr
   ? JSON.parse(readFileSync(join(repo, 'Doc', 'Dictionary', 'topic-extras.json'), 'utf8'))
   : {};
 
+const approvedExamplesPath = join(repo, 'Doc', 'Dictionary', 'approved-examples.json');
+const approvedExamplesSource = existsSync(approvedExamplesPath)
+  ? JSON.parse(readFileSync(approvedExamplesPath, 'utf8'))
+  : { entries: [] };
+const approvedExamples = new Map();
+for (const entry of approvedExamplesSource.entries ?? []) {
+  const term = String(entry.entryId ?? entry.term ?? '').trim();
+  if (!term || !entry.text || !entry.ko) continue;
+  approvedExamples.set(term, entry);
+}
+
 function parseLesson(file, vol, no) {
   const text = readFileSync(join(source, `vol${vol}`, file), 'utf8');
   const title = text.match(/^#\s*\d+\.\s*(.+?)\s*\((.+?)\)/m);
@@ -352,6 +363,34 @@ for (const word of wordMap.values()) word.pos = normalizePos(word);
 for (const topic of topics) {
   for (const group of topic.groups ?? []) for (const word of group.words) word.pos = normalizePos(word);
 }
+
+const approvedStatus = new Map();
+for (const word of wordMap.values()) {
+  const approved = approvedExamples.get(word.term);
+  if (!approved) continue;
+  if (word.example && word.example.trim()) {
+    approvedStatus.set(word.term, word.example.trim() === approved.text.trim() ? 'existing' : 'conflict');
+    continue;
+  }
+  word.example = approved.text;
+  word.exampleKo = approved.ko ?? '';
+  if (approved.reading) word.exampleReading = approved.reading;
+  approvedStatus.set(word.term, 'applied');
+}
+for (const topic of topics) for (const word of topic.words) {
+  const approved = approvedExamples.get(word.term);
+  if (!approved) continue;
+  if (approvedStatus.get(word.term) === 'conflict') continue;
+  if (word.example && word.example.trim()) continue;
+  word.example = approved.text;
+  word.exampleKo = approved.ko ?? '';
+  if (approved.reading) word.exampleReading = approved.reading;
+}
+const approvedApplied = [...approvedStatus.values()].filter((value) => value === 'applied').length;
+const approvedExisting = [...approvedStatus.values()].filter((value) => value === 'existing').length;
+const approvedConflicts = [...approvedStatus.values()].filter((value) => value === 'conflict').length;
+console.log(`approved examples: ${approvedApplied} applied, ${approvedExisting} already present, ${approvedConflicts} conflict(s) skipped, ${approvedExamples.size - approvedStatus.size} not in wordbook`);
+
 const wordbook = {
   total: topics.reduce((sum, topic) => sum + topic.words.length, 0),
   unique: wordMap.size,

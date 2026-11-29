@@ -6,6 +6,7 @@ export type WordbookWord = {
   ko: string;
   example: string;
   exampleKo: string;
+  exampleReading?: string;
   lessonId: string;
   vol: number;
   no: number;

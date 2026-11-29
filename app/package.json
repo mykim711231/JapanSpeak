@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build:content": "tsx scripts/build-content.mts",
+    "build:examples": "tsx scripts/import-approved-examples.mts",
     "build:icons": "tsx scripts/build-icons.cts",
     "build:tts": "tsx scripts/build-tts.mts",
     "verify:tts": "tsx scripts/verify-tts.mts",

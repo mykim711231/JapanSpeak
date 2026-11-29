@@ -82,7 +82,7 @@ export default function StudyPage() {
             <Icon name="arrowRight" size={18} className="text-slate-400" />
           </Link>
 
-          <Link to="/flashcards" className={card}>
+          <Link to={sel ? `/flashcards?id=${sel}` : '/flashcards'} className={card}>
             <Icon name="book" size={26} className="flex-none text-brand" />
             <span className="min-w-0 flex-1">
               <b className="block">플래시카드</b>

@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { onPlaybackExit } from '../lib/playbackLifecycle';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import HanText from '../components/HanText';
+import LessonRange from '../components/LessonRange';
+import { useLessonRange } from '../hooks/useLessonRange';
 import Icon from '../components/Icon';
 import { loadVol } from '../lib/contentLoader';
 import { LESSON_TABS, type LessonTab } from '../lib/studyContent';
@@ -83,10 +85,13 @@ function buildCards(lessons: Lesson[], book: Wordbook | null): Flashcard[] {
 }
 
 export default function FlashcardsPage() {
-  const [lessons, setLessons] = useState<Lesson[]>([]);
-  const [wordbook, setWordbook] = useState<Wordbook | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [scope, setScope] = useState<number | 'all'>(1);
+  const [params] = useSearchParams();
+  const requestedId = params.get('id');
+  const range = useLessonRange(requestedId, 'volume');
+  const [loaded, setLoaded] = useState<{ scope: typeof range.scope; cards: Flashcard[] } | null>(null);
+  const [failedScope, setFailedScope] = useState<typeof range.scope | null>(null);
+  const cards = loaded?.scope === range.scope ? loaded.cards : null;
+  const failed = range.failed || failedScope === range.scope;
   const [deck, setDeck] = useState<Deck>('due');
   const [direction, setDirection] = useState<Direction>('ja-ko');
   const [sources, setSources] = useState<LessonTab[]>(() => LESSON_TABS.map(({ value }) => value));
@@ -100,35 +105,28 @@ export default function FlashcardsPage() {
   const autoPlay = useSettingsStore((state) => state.flashcardAutoPlay);
 
   useEffect(() => {
+    const scope = range.scope;
+    setFailedScope(null);
+    if (!scope.length) return;
     let active = true;
-    setLessons([]);
-    setFailed(false);
-    const volumes = scope === 'all' ? [1, 2, 3, 4, 5, 6, 7, 8] : [scope];
-    void Promise.all([Promise.all(volumes.map(loadVol)), loadWordbook().catch(() => null)]).then(([rows, book]) => {
-      if (!active) return;
-      setLessons(rows.flat());
-      setWordbook(book);
-      setFailed(rows.every((row) => !row.length));
-    }, () => { if (active) setFailed(true); });
+    const volumes = [...new Set(scope.map(({ vol }) => vol))];
+    void (async () => {
+      const [books, book] = await Promise.all([Promise.all(volumes.map(loadVol)), loadWordbook().catch(() => null)]);
+      if (books.some((volume) => !volume.length)) throw new Error('교재를 불러오지 못했어요.');
+      const lessons = books.flat().filter((lesson) => range.selected.has(lesson.id));
+      if (active) setLoaded({ scope, cards: buildCards(lessons, book) });
+    })().catch(() => { if (active) setFailedScope(scope); });
     return () => { active = false; };
-  }, [scope]);
+  }, [range.scope, range.selected]);
 
-  const allCards = useMemo(() => buildCards(lessons, wordbook), [lessons, wordbook]);
-  const typeCards = useMemo(() => allCards.filter((card) => sources.some((source) => card.sources.has(source))), [allCards, sources]);
+  const typeCards = useMemo(() => (cards ?? []).filter((card) => sources.some((source) => card.sources.has(source))), [cards, sources]);
   const due = useMemo(() => typeCards.filter((card) => flashcardIsDue(cardState[card.id])), [typeCards, cardState]);
   const mainDeck = deck === 'due' ? due : typeCards;
-  const mainRef = useRef<Flashcard[]>([]);
-  mainRef.current = mainDeck;
 
   useEffect(() => { ensure(typeCards.map((card) => card.id)); }, [typeCards, ensure]);
-  useEffect(() => {
-    setSessionDeck(mainRef.current);
-    setCursor(0);
-    setRevealed(false);
-    setStats({ correct: 0, wrong: 0 });
-  }, [typeCards, deck]);
+  useEffect(() => { restart([]); }, [typeCards, deck]);
 
-  const current = sessionDeck[cursor];
+  const current = cards ? sessionDeck[cursor] : undefined;
   const finished = sessionDeck.length > 0 && cursor >= sessionDeck.length;
   const effectiveDirection: Direction = direction === 'mixed'
     ? cursor % 2 === 0 ? 'ja-ko' : 'ko-ja'
@@ -144,8 +142,8 @@ export default function FlashcardsPage() {
     return () => { release(); window.clearTimeout(timer); stopSpeak(); };
   }, [autoPlay, autoPlayKey]);
 
-  const restart = () => {
-    setSessionDeck(mainRef.current);
+  const restart = (next: Flashcard[]) => {
+    setSessionDeck(next);
     setCursor(0);
     setRevealed(false);
     setStats({ correct: 0, wrong: 0 });
@@ -227,15 +225,13 @@ export default function FlashcardsPage() {
         <Link to="/study" className="text-sm text-slate-500">학습</Link>
       </div>
 
-      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="범위 선택">
-        {[1, 2, 3, 4, 5, 6, 7, 8].map((vol) => (
-          <button key={vol} type="button" role="tab" aria-selected={scope === vol} onClick={() => setScope(vol)}
-            className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${scope === vol ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600'}`}>Vol.{vol}</button>
-        ))}
-        <button type="button" role="tab" aria-selected={scope === 'all'} onClick={() => setScope('all')}
-          className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${scope === 'all' ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-600'}`}>전체</button>
-      </div>
-
+      {range.lessons.length > 0 && (
+        <LessonRange lessons={range.lessons} selected={range.selected} onChange={(next) => {
+          stopSpeak();
+          restart([]);
+          range.setSelected(next);
+        }} />
+      )}
       <div className="flex flex-wrap gap-2" role="group" aria-label="카드 종류">
         {LESSON_TABS.map(({ value, label }) => {
           const selected = sources.includes(value);
@@ -264,9 +260,12 @@ export default function FlashcardsPage() {
       <p className="text-xs text-slate-500">진행 {Math.min(cursor, sessionDeck.length)}/{sessionDeck.length} · 정답 {stats.correct} · 다시 {stats.wrong}</p>
 
       {failed && <p className="text-sm text-slate-600">교재를 불러오지 못했어요. 연결 상태를 확인하고 다시 열어 주세요.</p>}
-      {!failed && lessons.length === 0 && <p className="text-sm text-slate-500">카드를 불러오는 중…</p>}
+      {!failed && (range.loading || (range.scope.length > 0 && !cards)) && <p className="text-sm text-slate-500">카드를 불러오는 중…</p>}
+      {range.lessons.length > 0 && (!range.scope.length || cards) && !sessionDeck.length && (
+        <button type="button" disabled={!mainDeck.length} onClick={() => restart(mainDeck)} className="rounded-full bg-brand px-4 py-2 font-semibold text-white disabled:opacity-40">복습 시작</button>
+      )}
 
-      {lessons.length > 0 && !finished && current && (
+      {!finished && current && (
         <section className="space-y-3" aria-label="플래시카드">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
             <p className="text-xs text-slate-500">{LESSON_TABS.filter(({ value }) => sources.includes(value) && current.sources.has(value)).map(({ label }) => label).join(' / ')} · {current.lessonTitle} · {current.theme}{current.speaker ? ` · ${current.speaker}` : ''}</p>
@@ -283,15 +282,16 @@ export default function FlashcardsPage() {
         </section>
       )}
 
-      {lessons.length > 0 && finished && (
+      {cards && finished && (
         <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center">
           <p className="font-semibold">세션 완료</p>
           <p className="mt-1 text-sm text-slate-500">정답 {stats.correct} · 다시 {stats.wrong}</p>
-          <button type="button" onClick={restart} className="mt-4 rounded-full bg-brand px-5 py-2.5 font-semibold text-white">다시 시작</button>
+          <button type="button" disabled={!mainDeck.length} onClick={() => restart(mainDeck)} className="mt-4 rounded-full bg-brand px-5 py-2.5 font-semibold text-white disabled:opacity-40">다시 시작</button>
         </section>
       )}
 
-      {lessons.length > 0 && !finished && !current && <p className="text-sm text-slate-500">{deck === 'due' && typeCards.length ? '복습 대상 카드가 없어요.' : '선택한 범위에 카드가 없어요.'}</p>}
+      {range.lessons.length > 0 && !range.scope.length && <p role="status" className="text-sm text-slate-500">복습할 과를 선택해 주세요.</p>}
+      {cards && !mainDeck.length && !sessionDeck.length && <p role="status" className="text-sm text-slate-500">{deck === 'due' && typeCards.length ? '복습 대상 카드가 없어요.' : '선택한 범위에 카드가 없어요.'}</p>}
     </main>
   );
 }

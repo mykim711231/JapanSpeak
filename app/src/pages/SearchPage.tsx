@@ -103,10 +103,9 @@ export default function SearchPage() {
               <h2 id="matched-expressions" className="text-sm font-bold text-brand">표현</h2>
               <ul className="space-y-2">
                 {results.expressions.slice(0, limit).map(({ lesson, entry }) => {
-                  const tab = entry.kind === 'vocab' ? 'vocab' : entry.kind === 'basic' || entry.kind === 'applied' ? entry.kind : 'phrases';
                   return (
                     <li key={`${lesson.id}-${entry.kind}-${entry.index}`}>
-                      <Link to={`/lesson/${lesson.id}?tab=${tab}`} className="block rounded-xl border border-slate-200 bg-white p-3">
+                      <Link to={`/lesson/${lesson.id}?focus=${entry.kind}-${entry.index}`} className="block rounded-xl border border-slate-200 bg-white p-3">
                         <p className="text-xs text-slate-500">{lesson.vol}권 {lesson.no}과 · {lesson.titleKo} · {EXPRESSION_LABELS[entry.kind]}</p>
                         <p lang="ja" className="mt-1 font-hanzi text-lg leading-snug">{entry.zh}</p>
                         {entry.reading && <p lang="ja" className="mt-0.5 text-xs text-slate-500">{entry.reading}</p>}

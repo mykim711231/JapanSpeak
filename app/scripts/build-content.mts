@@ -155,7 +155,6 @@ function parseLesson(file, vol, no) {
   const patterns = parseKeyPhrases(section(text, '핵심 문장'), id);
   const review = parseReview(section(text, '복습'));
   const listeningPractice = parseListeningPractice(section(text, '듣고 답하기'));
-  const notes = section(text, '실제 회화 노트').split(/\r?\n/).filter((line) => /^-/.test(line)).map((line) => ({ text: line.replace(/^-\s*/, '').trim(), readings: [] }));
   const tasks = [];
   return {
     id, vol, no, level: Math.ceil(vol / 2),
@@ -168,7 +167,6 @@ function parseLesson(file, vol, no) {
     patterns,
     practice: { ...review, listening: listeningPractice },
     tasks,
-    notes,
     traps: [],
     grammar: [],
     dialogs: [

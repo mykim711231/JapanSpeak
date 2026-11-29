@@ -5,6 +5,7 @@ import { recommendLesson } from '../lib/recommend';
 import { isUnlocked, useProgressStore } from '../stores/useProgressStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import Icon from '../components/Icon';
+import StudySourceSelector from '../components/StudySourceSelector';
 import LessonSelect from '../components/LessonSelect';
 import { Toggle } from '../components/ui';
 import type { LessonMeta } from '../types/lesson';
@@ -17,7 +18,7 @@ const card = 'rounded-2xl border border-slate-200 bg-white shadow-sm flex items-
 /** 학습 메뉴: 레슨 콘텐츠 탭 · 10분 데일리 · 편하게 듣기 · 심화 학습 · 복습 */
 export default function StudyPage() {
   const basic = isBasicMode();
-  const { source } = useStudySource();
+  const { source, setSource } = useStudySource();
   const [meta, setMeta] = useState<LessonMeta[]>([]);
   const prog = useProgressStore();
   const reviewCards = useReviewStore((s) => s.cards);
@@ -26,7 +27,6 @@ export default function StudyPage() {
   const { koVoice, setKoVoice } = useSettingsStore();
   useEffect(() => { void loadMeta().then(setMeta); }, []);
   const rec = recommendLesson(meta, prog, level);
-  const unlocked = basic ? meta.length : meta.filter((m) => isUnlocked(prog, m.id)).length;
   const [params] = useSearchParams();
   const [pick, setPick] = useState<string | null>(params.get('id'));
   const sel = pick ?? rec?.id ?? null;
@@ -40,6 +40,7 @@ export default function StudyPage() {
 
       <>
           <LessonSelect label="학습할 과" metas={meta} value={sel} onChange={setPick} recId={rec?.id} isDone={basic ? undefined : (id) => isUnlocked(prog, id)} />
+          <StudySourceSelector value={source} onChange={setSource} />
 
           {!basic && (
             <>
@@ -52,7 +53,7 @@ export default function StudyPage() {
                 <Icon name="arrowRight" size={18} className="text-slate-400" />
               </Link>
 
-              <Link to={sel ? `/lesson/${sel}/mastery` : '/path'} className={card}>
+              <Link to={sel ? `/lesson/${sel}/mastery?source=${source}` : '/path'} className={card}>
                 <Icon name="target" size={26} className="flex-none text-brand" />
                 <span className="min-w-0 flex-1">
                   <b className="block">심화 학습</b>
@@ -81,11 +82,11 @@ export default function StudyPage() {
             <Icon name="arrowRight" size={18} className="text-slate-400" />
           </Link>}
 
-          <Link to={`/passive?source=${source}`} className={card}>
+          <Link to={`/passive?source=${source}${sel ? `&id=${sel}` : ''}`} className={card}>
             <Icon name="headphones" size={26} className="flex-none text-brand" />
             <span className="min-w-0 flex-1">
               <b className="block">편하게 듣기</b>
-              <span className="block text-xs text-slate-500">{studySourceLabel(source)} · {basic ? `전체 ${unlocked}과를 바로 들어요.` : `심화 학습·데일리를 마친 과를 반복해 들어요. (해금 ${unlocked}과)`}</span>
+              <span className="block text-xs text-slate-500">{studySourceLabel(source)} · 전체 {meta.length}과를 바로 들어요.</span>
             </span>
             <Icon name="arrowRight" size={18} className="text-slate-400" />
           </Link>

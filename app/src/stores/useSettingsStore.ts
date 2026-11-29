@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { parseStudySource } from '../lib/studyContent';
 import type { StudySource } from '../types/lesson';
 
 export type FontSize = 'md' | 'lg' | 'xl';
@@ -81,7 +82,7 @@ export const useSettingsStore = create<S>()(
       setTtsVoiceUri: (ttsVoiceUri) => set({ ttsVoiceUri }),
       level: 1,
       onboarded: false,
-      studySource: 'all',
+      studySource: 'basic',
       setStudySource: (studySource) => set({ studySource }),
       autoDownload: true,
       setAutoDownload: (autoDownload) => set({ autoDownload }),
@@ -115,8 +116,7 @@ export const useSettingsStore = create<S>()(
       migrate: (old) => {
         const o = (old ?? {}) as Record<string, unknown>;
         const { large, showBreaks, breakLevel, ...rest } = o;
-        const legacy = rest.studySource;
-        const source = legacy === 'pattern' ? 'phrases' : legacy === 'dialog' || legacy === 'text' ? 'basic' : legacy === 'vocab' || legacy === 'topic' ? 'all' : legacy === 'all' ? 'all' : 'all';
+        const source = parseStudySource(typeof rest.studySource === 'string' ? rest.studySource : null);
         return {
           ...rest,
           studySource: source,

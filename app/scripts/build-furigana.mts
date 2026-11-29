@@ -27,7 +27,6 @@ for (let vol = 1; vol <= 8; vol += 1) {
     for (const verse of lesson.dialogs?.flatMap((dialog) => dialog.turns.map((turn) => turn.verse)) ?? []) texts.add(verse.zh);
     for (const word of lesson.vocab ?? []) { texts.add(word.zh); texts.add(word.exZh); }
     for (const pattern of lesson.patterns ?? []) for (const example of pattern.examples ?? []) texts.add(example.zh);
-    for (const line of lesson.notes ?? []) texts.add(line.text);
     for (const item of lesson.practice?.listening ?? []) { texts.add(item.prompt); texts.add(item.example); }
   }
 }

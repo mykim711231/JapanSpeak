@@ -21,23 +21,22 @@ export default function WordEntryDetails({ word, compact = false, onNavigate }: 
   const sources = wordLessonSources(word);
   const related = wordRelated(word);
   const [mainSource, ...extraSources] = sources;
-  const meaningClass = compact ? 'text-sm font-medium text-slate-800' : 'text-base font-semibold text-slate-900';
-  const metaClass = compact ? 'text-xs' : 'text-sm';
+  const meaningClass = compact ? 'text-sm font-medium text-slate-900' : 'text-base font-medium text-slate-900';
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       {primary && <p className={meaningClass}>{primary}</p>}
-      {etymology && <p className={`${metaClass} text-slate-600`}>어원 · {etymology}</p>}
+      {etymology && <p className="text-xs text-slate-600">어원 · {etymology}</p>}
       {others.length > 0 && (
-        <details>
-          <summary className="cursor-pointer select-none text-xs text-slate-500">+ 다른 뜻 {others.length}개</summary>
-          <ol className="mt-1 list-inside list-decimal space-y-0.5 text-sm text-slate-700">
+        <details className="rounded-xl border border-slate-200 p-3">
+          <summary className="cursor-pointer select-none text-sm font-semibold text-brand">+ 다른 뜻 {others.length}개</summary>
+          <ol className="mt-2 list-inside list-decimal space-y-0.5 text-sm text-slate-700">
             {others.map((meaning, index) => <li key={index}>{meaning}</li>)}
           </ol>
         </details>
       )}
       {examples.map((example, index) => (
-        <div key={`${example.text}-${index}`} className="rounded-lg bg-slate-50 p-2">
+        <div key={`${example.text}-${index}`} className="rounded-xl bg-slate-50 p-3">
           <div className="flex items-start gap-2">
             <button
               type="button"
@@ -54,14 +53,14 @@ export default function WordEntryDetails({ word, compact = false, onNavigate }: 
         </div>
       ))}
       {mainSource && (
-        <div className="space-y-0.5">
-          <p className="text-xs font-semibold text-slate-500">출처</p>
+        <div className="space-y-1">
+          <h3 className="text-sm font-semibold text-brand">출처</h3>
           <Link to={`/lesson/${mainSource}`} onClick={onNavigate} className="inline-block text-xs text-brand underline">
             {mainSource} 과에서 보기
           </Link>
           {extraSources.length > 0 && (
             <details>
-              <summary className="cursor-pointer select-none text-xs text-slate-500">+ 다른 출처 {extraSources.length}개</summary>
+              <summary className="cursor-pointer select-none text-xs text-slate-600">+ 다른 출처 {extraSources.length}개</summary>
               <ul className="mt-1 space-y-0.5">
                 {extraSources.map((id) => (
                   <li key={id}>
@@ -74,8 +73,8 @@ export default function WordEntryDetails({ word, compact = false, onNavigate }: 
         </div>
       )}
       {related.length > 0 && (
-        <div className="space-y-0.5">
-          <p className="text-xs font-semibold text-slate-500">관련 어휘</p>
+        <div className="space-y-1">
+          <h3 className="text-sm font-semibold text-brand">관련 어휘</h3>
           <ul className="space-y-0.5 text-sm text-slate-700">
             {related.map((item, index) => (
               <li key={`${item.entryId ?? item.term ?? index}-${index}`}>

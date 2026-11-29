@@ -13,7 +13,7 @@ function TopicWordGroup({ title, words }: { title: string; words: WordbookWord[]
         {words.map((word) => (
           <li key={word.term} className="rounded-xl border border-slate-200 bg-white p-3">
             <div className="flex items-center gap-2">
-              <button type="button" aria-label={`${word.term} 듣기`} onClick={() => void speakAsync(word.term)} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50 text-brand">
+              <button type="button" aria-label={`${word.term} 듣기`} onClick={() => void speakAsync(word.term)} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand text-white">
                 <Icon name="speaker" size={14} />
               </button>
               <div className="min-w-0 flex-1">

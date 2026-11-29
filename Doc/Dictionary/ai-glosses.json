@@ -2,7 +2,7 @@
   "app": "JapanSpeak",
   "language": "ja",
   "glossLanguage": "ko",
-  "generatedAt": "2026-11-29T11:32:33.074Z",
+  "generatedAt": "2026-11-29T11:38:31.355Z",
   "aiGenerated": true,
   "source": "ai-context",
   "approvedBy": "user-product-owner",
@@ -19,7 +19,7 @@
     "noExamples": true,
     "noAudio": true
   },
-  "count": 503,
+  "count": 590,
   "entries": [
     {
       "term": "持ち込め",
@@ -6035,6 +6035,1051 @@
       "glosses": [
         "국내",
         "나라 안"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "今朝",
+      "glosses": [
+        "오늘 아침"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "再発",
+      "glosses": [
+        "재발"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "昨年",
+      "glosses": [
+        "작년"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "冊",
+      "glosses": [
+        "권(책을 세는 단위)"
+      ],
+      "category": "counter",
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "参拝",
+      "glosses": [
+        "참배"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "四つ",
+      "glosses": [
+        "네 개",
+        "네 가지"
+      ],
+      "category": "counter",
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "始まり",
+      "lemma": "始まる",
+      "glosses": [
+        "시작됨",
+        "시작"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "旨",
+      "glosses": [
+        "취지",
+        "요지",
+        "그 뜻"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "資金繰り",
+      "glosses": [
+        "자금 융통",
+        "자금 사정"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "事実",
+      "glosses": [
+        "사실"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "次に",
+      "glosses": [
+        "다음으로",
+        "이어서"
+      ],
+      "category": "function_word",
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "自動",
+      "glosses": [
+        "자동"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "実行",
+      "glosses": [
+        "실행"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "実際",
+      "glosses": [
+        "실제로",
+        "실지로"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "実質",
+      "glosses": [
+        "실질",
+        "실질적"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "社員",
+      "glosses": [
+        "사원",
+        "회사원"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "社会",
+      "glosses": [
+        "사회"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "社長",
+      "glosses": [
+        "사장"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "若者",
+      "glosses": [
+        "젊은이",
+        "청년"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "寂しい",
+      "glosses": [
+        "외롭다",
+        "쓸쓸하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "弱く",
+      "lemma": "弱い",
+      "glosses": [
+        "약하다",
+        "약해지다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "守り",
+      "lemma": "守る",
+      "glosses": [
+        "지키다",
+        "지킴"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "手紙",
+      "glosses": [
+        "편지"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "集め",
+      "lemma": "集める",
+      "glosses": [
+        "모으다",
+        "수집하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "重なっ",
+      "lemma": "重なる",
+      "glosses": [
+        "겹치다",
+        "중복되다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "出尽くし",
+      "lemma": "出尽くす",
+      "glosses": [
+        "다 나오다",
+        "모두 나오다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "小学",
+      "glosses": [
+        "초등(학교)"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "承っ",
+      "lemma": "承る",
+      "glosses": [
+        "받들다",
+        "접수하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "消し",
+      "lemma": "消す",
+      "glosses": [
+        "끄다",
+        "지우다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "消費",
+      "glosses": [
+        "소비"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "焦ら",
+      "lemma": "焦る",
+      "glosses": [
+        "조급해하다",
+        "초조해하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "笑える",
+      "glosses": [
+        "웃을 수 있다",
+        "우습다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "上り",
+      "lemma": "上る",
+      "glosses": [
+        "오르다",
+        "올라가다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "上手",
+      "glosses": [
+        "잘하다",
+        "능숙하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "譲れ",
+      "lemma": "譲れる",
+      "glosses": [
+        "양보할 수 있다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "食器",
+      "glosses": [
+        "식기",
+        "그릇"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "伸び",
+      "lemma": "伸びる",
+      "glosses": [
+        "늘다",
+        "성장하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "心がけ",
+      "glosses": [
+        "마음가짐",
+        "유의점"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "申し込め",
+      "lemma": "申し込める",
+      "glosses": [
+        "신청할 수 있다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "人事",
+      "glosses": [
+        "인사"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "誠実",
+      "glosses": [
+        "성실"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "積極",
+      "glosses": [
+        "적극적"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "先ほど",
+      "glosses": [
+        "아까",
+        "조금 전"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "川",
+      "glosses": [
+        "강",
+        "하천"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "洗え",
+      "lemma": "洗える",
+      "glosses": [
+        "씻을 수 있다",
+        "세탁할 수 있다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "選定",
+      "glosses": [
+        "선정"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "素晴らしい",
+      "glosses": [
+        "훌륭하다",
+        "멋지다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "組み直し",
+      "lemma": "組み直す",
+      "glosses": [
+        "다시 짜다",
+        "재구성하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "双方",
+      "glosses": [
+        "쌍방",
+        "양쪽"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "早める",
+      "glosses": [
+        "앞당기다",
+        "빠르게 하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "増収",
+      "glosses": [
+        "증수",
+        "매출 증가"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "多め",
+      "glosses": [
+        "넉넉한 편",
+        "조금 많음"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "多用",
+      "glosses": [
+        "많이 쓰다",
+        "다용"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "代",
+      "glosses": [
+        "요금",
+        "비용",
+        "대(세대·연대)"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "代金",
+      "glosses": [
+        "대금",
+        "상품 값"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "大した",
+      "glosses": [
+        "대단한",
+        "별것인"
+      ],
+      "category": "function_word",
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "誕生",
+      "glosses": [
+        "탄생"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "知っ",
+      "lemma": "知る",
+      "glosses": [
+        "알다",
+        "알고 있다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "知れ",
+      "lemma": "知る",
+      "glosses": [
+        "알다",
+        "알게 되다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "中央",
+      "glosses": [
+        "중앙"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "丁",
+      "glosses": [
+        "정(丁目의 단위)"
+      ],
+      "category": "counter",
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "低い",
+      "glosses": [
+        "낮다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "提供",
+      "glosses": [
+        "제공"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "添える",
+      "glosses": [
+        "덧붙이다",
+        "곁들이다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "答え",
+      "lemma": "答える",
+      "glosses": [
+        "대답하다",
+        "답하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "入賞",
+      "glosses": [
+        "입상"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "彼",
+      "glosses": [
+        "그",
+        "그 사람"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "避け",
+      "lemma": "避ける",
+      "glosses": [
+        "피하다",
+        "회피하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "避ける",
+      "glosses": [
+        "피하다",
+        "회피하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "必ず",
+      "glosses": [
+        "반드시",
+        "꼭"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "表現",
+      "glosses": [
+        "표현"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "不",
+      "glosses": [
+        "불~(부정 접두사)"
+      ],
+      "category": "function_word",
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "付き",
+      "glosses": [
+        "~첨부",
+        "~딸림"
+      ],
+      "category": "function_word",
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "編集",
+      "glosses": [
+        "편집"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "辺り",
+      "glosses": [
+        "근처",
+        "주변"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "抱え",
+      "lemma": "抱える",
+      "glosses": [
+        "안다",
+        "떠안다",
+        "안고 있다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "豊か",
+      "glosses": [
+        "풍부하다",
+        "넉넉하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "防ぎ",
+      "lemma": "防ぐ",
+      "glosses": [
+        "막다",
+        "방지하다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "防げ",
+      "lemma": "防げる",
+      "glosses": [
+        "막을 수 있다",
+        "방지할 수 있다"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "本数",
+      "glosses": [
+        "편수",
+        "대수(개수)"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "本殿",
+      "glosses": [
+        "본전"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "毎回",
+      "glosses": [
+        "매회",
+        "매번"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "未来",
+      "glosses": [
+        "미래"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "戻り",
+      "glosses": [
+        "반환",
+        "되돌아옴",
+        "재작업"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "留学",
+      "glosses": [
+        "유학"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "良品",
+      "glosses": [
+        "양품",
+        "정상품"
+      ],
+      "aiGenerated": true,
+      "source": "ai-context",
+      "approvedBy": "user-product-owner",
+      "languageExpertVerified": false,
+      "status": "approved-ai"
+    },
+    {
+      "term": "領収",
+      "glosses": [
+        "영수"
       ],
       "aiGenerated": true,
       "source": "ai-context",

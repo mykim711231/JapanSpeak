@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { speakAsync } from '../lib/tts';
 import {
   wordEtymology,
   wordExamples,
@@ -8,7 +7,7 @@ import {
   wordRelated,
   type WordbookWord,
 } from '../lib/wordbook';
-import Icon from './Icon';
+import AudioButton from './AudioButton';
 
 export default function WordEntryDetails({ word, compact = false, onNavigate }: {
   word: WordbookWord;
@@ -38,14 +37,7 @@ export default function WordEntryDetails({ word, compact = false, onNavigate }: 
       {examples.map((example, index) => (
         <div key={`${example.text}-${index}`} className="rounded-xl bg-slate-50 p-3">
           <div className="flex items-start gap-2">
-            <button
-              type="button"
-              aria-label="예문 듣기"
-              onClick={() => void speakAsync(example.text)}
-              className="mt-0.5 grid h-6 w-6 flex-none place-items-center rounded-full bg-white text-brand"
-            >
-              <Icon name="speaker" size={12} />
-            </button>
+            <AudioButton text={example.text} kind="example" className="mt-0.5" />
             <p lang="ja" className={`font-hanzi text-slate-800 ${compact ? 'text-sm' : 'text-base'}`}>{example.text}</p>
           </div>
           {example.reading && <p lang="ja" className="mt-1 text-xs text-slate-500">{example.reading}</p>}

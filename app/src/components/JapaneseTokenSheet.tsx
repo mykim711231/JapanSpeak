@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { speakAsync } from '../lib/tts';
 import {
   fallbackAiGlosses,
   loadAiGlosses,
@@ -10,7 +9,7 @@ import {
   type WordbookWord,
 } from '../lib/wordbook';
 import { useJapaneseTokenSheet } from '../stores/useJapaneseTokenSheet';
-import Icon from './Icon';
+import AudioButton from './AudioButton';
 import WordEntryDetails from './WordEntryDetails';
 
 export default function JapaneseTokenSheet() {
@@ -48,10 +47,7 @@ export default function JapaneseTokenSheet() {
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-semibold text-brand">단어장</h2>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <button type="button" aria-label="단어 듣기" onClick={() => void speakAsync(audioText)} className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white">
-                <Icon name="speaker" size={15} />
-                발음 듣기
-              </button>
+              <AudioButton text={audioText} kind="word" />
               <span lang="ja" className="font-hanzi break-words text-2xl font-semibold text-slate-900">{target.surface}</span>
               {target.reading && <span lang="ja" className="text-sm text-slate-600">{target.reading}</span>}
             </div>
@@ -71,9 +67,7 @@ export default function JapaneseTokenSheet() {
           return (
             <div key={`ai-${gloss.term}`} className="rounded-xl border border-slate-200 p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <button type="button" aria-label={`${gloss.term} 듣기`} onClick={() => void speakAsync(gloss.term)} className="grid h-8 w-8 flex-none place-items-center rounded-full border border-amber-300 bg-amber-50 text-amber-900">
-                  <Icon name="speaker" size={14} />
-                </button>
+                <AudioButton text={gloss.term} kind="word" />
                 <b lang="ja" className="font-hanzi text-2xl font-semibold text-slate-900">{gloss.term}</b>
                 {gloss.reading && <span lang="ja" className="text-sm text-slate-600">{gloss.reading}</span>}
               </div>
@@ -94,9 +88,7 @@ export default function JapaneseTokenSheet() {
         {unique.map((word) => (
           <div key={word.term} className="rounded-xl border border-slate-200 p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" aria-label={`${word.term} 듣기`} onClick={() => void speakAsync(word.term)} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand text-white">
-                <Icon name="speaker" size={14} />
-              </button>
+              <AudioButton text={word.term} kind="word" />
               <b lang="ja" className="font-hanzi text-2xl font-semibold text-slate-900">{word.term}</b>
               {word.reading && <span lang="ja" className="text-sm text-slate-600">{word.reading}</span>}
               {word.pos && <span className="text-xs text-slate-500">· {word.pos}</span>}

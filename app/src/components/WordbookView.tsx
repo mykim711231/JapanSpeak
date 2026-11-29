@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon';
-import { speakAsync } from '../lib/tts';
 import { loadWordbook, type Wordbook, type WordbookTopic, type WordbookWord } from '../lib/wordbook';
+import AudioButton from './AudioButton';
 import WordEntryDetails from './WordEntryDetails';
 
 function TopicWordGroup({ title, words }: { title: string; words: WordbookWord[] }) {
@@ -13,9 +13,7 @@ function TopicWordGroup({ title, words }: { title: string; words: WordbookWord[]
         {words.map((word) => (
           <li key={word.term} className="rounded-xl border border-slate-200 bg-white p-3">
             <div className="flex items-center gap-2">
-              <button type="button" aria-label={`${word.term} 듣기`} onClick={() => void speakAsync(word.term)} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand text-white">
-                <Icon name="speaker" size={14} />
-              </button>
+              <AudioButton text={word.term} kind="word" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-2">
                   <b lang="ja" className="font-hanzi text-base">{word.term}</b>
@@ -59,9 +57,7 @@ function TopicFlashcards({ topic, onClose }: { topic: WordbookTopic; onClose: ()
         {word.source === 'related' && <span className="mt-1 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand">확장 단어</span>}
         <p lang="ja" className="mt-4 font-hanzi text-5xl font-bold">{word.term}</p>
         {word.reading && <p className="mt-2 text-sm text-slate-500">{word.reading}</p>}
-        <button type="button" onClick={() => void speakAsync(word.term)} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
-          <Icon name="speaker" size={16} /> 발음 듣기
-        </button>
+        <AudioButton text={word.term} kind="word" className="mx-auto mt-3" />
         {revealed && (
           <div className="mt-5 border-t border-slate-100 pt-4 text-left">
             <WordEntryDetails word={word} />

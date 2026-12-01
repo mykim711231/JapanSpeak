@@ -45,6 +45,8 @@ function parseDialogues(block, id, fallbackTitle, group) {
     return turns.length ? [{ title: fallbackTitle, group, turns }] : [];
   }
   const dialogues = [];
+  const pre = parseTurns(parts[0] ?? '', id);
+  if (pre.length) dialogues.push({ title: fallbackTitle, group, turns: pre });
   for (const part of parts.slice(1)) {
     const lines = part.split(/\r?\n/);
     const title = (lines.shift() ?? '').trim();

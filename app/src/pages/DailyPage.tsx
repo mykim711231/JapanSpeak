@@ -3,7 +3,7 @@ import { onPlaybackExit, playbackDelay } from '../lib/playbackLifecycle';
 import { Link, useSearchParams } from 'react-router-dom';
 import { loadLesson, loadMeta } from '../lib/contentLoader';
 import { recommendLesson } from '../lib/recommend';
-import { speakAsync, speakKoIfOn, stopSpeak } from '../lib/tts';
+import { speakAsync, speakDialogueB, speakKoIfOn, stopSpeak } from '../lib/tts';
 import { calcStreak, useProgressStore } from '../stores/useProgressStore';
 import { useHighlightStore } from '../stores/useHighlightStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
@@ -99,7 +99,7 @@ export default function DailyPage() {
       while (!signal.aborted) {
         const i = cursor.current % lines.length;
         setVIdx(i);
-        const verse = lines[i].verse;
+        const { verse, speaker } = lines[i];
         const readKo = stepRef.current !== 4 && useSettingsStore.getState().koVoice;
         const koFirst = readKo && useSettingsStore.getState().koOrder === 'before';
         if (koFirst) {
@@ -109,7 +109,7 @@ export default function DailyPage() {
           if (signal.aborted) break;
         }
         const startedAt = Date.now();
-        await speakAsync(verse.zh);
+        await (speaker === 'B' ? speakDialogueB(verse.zh) : speakAsync(verse.zh));
         const spent = Date.now() - startedAt; // 재생에 걸린 시간 = 문장 길이·재생 속도 반영
         if (signal.aborted) break;
         if (useOfflineStore.getState().playbackError) { setState('paused'); break; }

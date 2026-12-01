@@ -1,4 +1,4 @@
-import { speak } from '../lib/tts';
+import { speak, speakDialogueB } from '../lib/tts';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { useHighlightStore, type Color } from '../stores/useHighlightStore';
 import type { Verse } from '../types/lesson';
@@ -26,13 +26,13 @@ export default function ChunkCard({ verse, speaker, onBeforeSpeak, display }: { 
       <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] grid-rows-[auto_1fr] items-start gap-x-2 gap-y-1">
         <button
           aria-label="듣기"
-          onClick={() => { onBeforeSpeak?.(); void speak(verse.zh); }}
+          onClick={() => { onBeforeSpeak?.(); void (speaker === 'B' ? speakDialogueB(verse.zh) : speak(verse.zh)); }}
           className="shrink-0 w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center"
         >
           <Icon name="speaker" size={18} />
         </button>
         <div className="col-start-2 row-start-1 row-span-2 min-w-0">
-          {speaker && <span className="text-xs text-slate-500 mr-1">{speaker}</span>}
+          {speaker && <span className="text-xs text-slate-500 mr-1">{speaker}:</span>}
           {showPinyin && (!showZh || (!aligned && !hasRuby)) && <div lang="zh-Latn-pinyin" className="reading-pinyin mb-1">{verse.pinyin}</div>}
           {showZh && (
             <div className="reading-zh">

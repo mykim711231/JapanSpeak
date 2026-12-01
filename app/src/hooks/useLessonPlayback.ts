@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { onPlaybackExit, playbackDelay } from '../lib/playbackLifecycle';
-import { speakAsync, stopSpeak } from '../lib/tts';
+import { speakAsync, speakDialogueB, stopSpeak } from '../lib/tts';
 import { LISTENING_PASSES, type ListeningPass } from '../lib/learningListening';
 import { useOfflineStore } from '../stores/useOfflineStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
@@ -16,7 +16,7 @@ function order(n: number, shuffle: boolean): number[] {
 }
 
 /** 표시 전환은 학습 화면 안에서만 적용하고 저장된 표시 설정은 바꾸지 않는다. */
-export function useLessonPlayback(verses: Verse[], scope: string, passes: ListeningPass[] = LISTENING_PASSES) {
+export function useLessonPlayback(verses: Verse[], scope: string, passes: ListeningPass[] = LISTENING_PASSES, speakers?: (string | undefined)[]) {
   const [current, setCurrent] = useState<{ index: number; pass: number | null; step: number } | null>(null);
   const [finished, setFinished] = useState<'learning' | 'once' | null>(null);
   const session = useRef<AbortController | null>(null);
@@ -78,7 +78,7 @@ export function useLessonPlayback(verses: Verse[], scope: string, passes: Listen
             if (signal.aborted) return;
           }
           const startedAt = Date.now();
-          await speakAsync(verses[index].zh);
+          await (speakers?.[index] === 'B' ? speakDialogueB(verses[index].zh) : speakAsync(verses[index].zh));
           const spent = Date.now() - startedAt;
           if (signal.aborted || useOfflineStore.getState().playbackError) return;
           if (doKo && koOrder === 'after') {

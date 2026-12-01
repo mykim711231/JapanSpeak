@@ -21,6 +21,17 @@ export const mp3Url = async (text: string): Promise<string | null> => {
   return f ? `${B}tts/${f}` : null;
 };
 
+// ── B 화자 대사 전용 녹음 음성: A(나레이션)·예문은 기존 기본 음성을 그대로 쓴다 ──
+let bManifestP: Promise<Manifest> | null = null;
+const loadBManifest = (): Promise<Manifest> =>
+  (bManifestP ??= fetch(`${B}data/ja-b-tts-manifest.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : ({} as Manifest)))
+    .catch(() => ({} as Manifest)));
+export const bMp3Url = async (text: string): Promise<string | null> => {
+  const f = (await loadBManifest())[normalize(text)];
+  return f ? `${B}tts/${f}` : null;
+};
+
 // ── 한글 음성 (옵션): 본문 한글 번역을 사전 합성 mp3 로 재생 ──
 /** scripts/tts-texts.ts 의 koSpeech 와 동일해야 한다 (괄호 보충설명은 읽지 않음) */
 export const koSpeech = (s: string) => normalize(s.replace(/\([^)]*\)/g, ''));
@@ -75,15 +86,20 @@ function speakFallback(text: string, rate: number, done?: () => void, lang = 'ja
   window.speechSynthesis.speak(u);
 }
 
-/** 재생이 끝나거나(또는 stopSpeak 로 중단되면) resolve 된다. */
-export async function speakAsync(text: string, rate?: number, lang: 'zh' | 'ko' = 'zh', forceDevice = false): Promise<void> {
+async function speakResolved(
+  text: string,
+  rate: number | undefined,
+  lang: 'zh' | 'ko',
+  forceDevice: boolean,
+  resolveUrl: () => Promise<string | null>,
+): Promise<void> {
   const settings = useSettingsStore.getState();
   const speed = rate ?? (lang === 'ko' ? settings.koreanRate : settings.ttsRate);
   stopSpeak();
   useOfflineStore.setState({ playbackError: null });
   const request = speechRequest;
   const device = forceDevice || settings.voiceMode === 'device';
-  const url = device ? null : await (lang === 'ko' ? koMp3Url(text) : mp3Url(text));
+  const url = device ? null : await resolveUrl();
   // 음원을 조회하는 동안 중단하거나 다른 재생을 시작했으면 이전 요청은 재생하지 않는다.
   if (request !== speechRequest) return;
   const fb = lang === 'ko' ? koSpeech(text) : text;
@@ -114,6 +130,20 @@ export async function speakAsync(text: string, rate?: number, lang: 'zh' | 'ko' 
   });
 }
 
+/** 재생이 끝나거나(또는 stopSpeak 로 중단되면) resolve 된다. */
+export async function speakAsync(text: string, rate?: number, lang: 'zh' | 'ko' = 'zh', forceDevice = false): Promise<void> {
+  return speakResolved(text, rate, lang, forceDevice, () => (lang === 'ko' ? koMp3Url(text) : mp3Url(text)));
+}
+
+/**
+ * B 화자 대사 재생. 녹음 모드에서는 B 전용 음원을 먼저 쓰고, 없으면 기존 기본 음원·기기 음성으로 넘어간다.
+ * 기기 음성 모드는 기기당 음성 하나만 쓸 수 있으므로 A/B를 구분하지 않는다.
+ */
+export async function speakDialogueB(text: string, rate?: number): Promise<void> {
+  if (useSettingsStore.getState().voiceMode === 'device') return speakAsync(text, rate);
+  return speakResolved(text, rate, 'zh', false, async () => (await bMp3Url(text)) ?? (await mp3Url(text)));
+}
+
 export function previewKoreanVoice() {
   return speakAsync('안녕하세요. 한국어 음성의 속도를 확인해 보세요.', undefined, 'ko', true);
 }
@@ -133,7 +163,7 @@ let passive: HTMLAudioElement | null = null;
 export const getPassiveAudio = () => (passive ??= new Audio());
 /** mp3 가 있으면 재생 후 true, 없으면 false (건너뛴다). 중단되면 true. */
 let passiveRequest = 0;
-export async function playPassive(text: string, rate: number | undefined, lang: 'zh' | 'ko' = 'zh'): Promise<boolean> {
+export async function playPassive(text: string, rate: number | undefined, lang: 'zh' | 'ko' = 'zh', speaker?: string): Promise<boolean> {
   if (document.hidden) return false;
   const request = ++passiveRequest;
   const settings = useSettingsStore.getState();
@@ -141,7 +171,10 @@ export async function playPassive(text: string, rate: number | undefined, lang: 
     await speakAsync(text, rate, lang);
     return !useOfflineStore.getState().playbackError;
   }
-  const url = await (lang === 'ko' ? koMp3Url(text) : mp3Url(text));
+  let url: string | null;
+  if (lang === 'ko') url = await koMp3Url(text);
+  else if (speaker === 'B') url = (await bMp3Url(text)) ?? (await mp3Url(text));
+  else url = await mp3Url(text);
   if (request !== passiveRequest || document.hidden || !url) return false;
   const a = getPassiveAudio();
   return new Promise<boolean>((resolve) => {

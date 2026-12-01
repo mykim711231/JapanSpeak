@@ -45,14 +45,16 @@ export default function LessonPage() {
   const basic = isBasicMode();
   const dialogs = tab === 'basic' || tab === 'applied' ? dialogue?.[tab] ?? [] : [];
   const dialogVerses = dialogs.flatMap((section) => section.turns.map(({ verse }) => verse));
+  const dialogSpeakers = dialogs.flatMap((section) => section.turns.map(({ speaker }) => speaker));
   const groups = topic?.id === id ? topicGroups(topic) : [];
   const topicWordOrder = groups.flatMap((group) => group.words);
   const vocabularyTab = tab === 'vocab' || tab === 'memory';
   const playableVerses = tab === 'vocab' ? (lesson?.vocab ?? []).map(vocabularyVerse)
     : tab === 'memory' ? topicWordOrder.map((word) => vocabularyVerse({ zh: word.term, pinyin: word.reading, ko: word.ko }))
     : dialogVerses;
+  const playableSpeakers = vocabularyTab ? undefined : dialogSpeakers;
   const passList = vocabularyTab ? VOCAB_PASSES : DIALOG_PASSES;
-  const playback = useLessonPlayback(playableVerses, `${id}:${tab}`, passList);
+  const playback = useLessonPlayback(playableVerses, `${id}:${tab}`, passList, playableSpeakers);
   const { playing, step, pass, display, passLabel, completed, finished, play, stop: stopAll } = playback;
   const learning = pass !== null;
   const follow = usePlaybackFollow(playing, `${id}:${tab}`, !!lesson);
@@ -169,7 +171,7 @@ export default function LessonPage() {
             return (
               <div key={index} {...location(tab + '-' + indexInTab)} data-playback-line={indexInTab} aria-current={indexInTab === playing ? 'true' : undefined}
                 className={indexInTab === playing ? 'ring-2 ring-brand rounded-xl' : ''}>
-                <ChunkCard verse={turn.verse} speaker={`${turn.speaker}:`} display={display} onBeforeSpeak={stopAll} />
+                <ChunkCard verse={turn.verse} speaker={turn.speaker} display={display} onBeforeSpeak={stopAll} />
               </div>
             );
           })}

@@ -21,6 +21,7 @@ const to = readArg('--to');
 const concurrency = Math.max(1, readArg('--concurrency') || 4);
 const dryRun = args.includes('--dry-run');
 const dictionaryOnly = args.includes('--dictionary');
+const bOnly = args.includes('--b');
 
 const allLessons = [];
 for (let index = 1; index <= 8; index += 1) {
@@ -39,12 +40,14 @@ const normalize = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 const hash = (lang, text) => createHash('sha1').update(lang + ':' + normalize(text)).digest('hex').slice(0, 12);
 const ja = new Set();
 const ko = new Set();
+const jaB = new Set();
 const add = (set, value) => { const text = normalize(value); if (text) set.add(text); };
 
 for (const lesson of lessons) {
   for (const verse of lesson.text ?? []) { add(ja, verse.zh); add(ko, verse.ko); }
-  for (const verse of lesson.dialogs?.flatMap((dialog) => dialog.turns.map((turn) => turn.verse)) ?? []) {
-    add(ja, verse.zh); add(ko, verse.ko);
+  for (const dialog of lesson.dialogs ?? []) for (const turn of dialog.turns ?? []) {
+    add(ja, turn.verse.zh); add(ko, turn.verse.ko);
+    if (turn.speaker === 'B') add(jaB, turn.verse.zh);
   }
   for (const word of lesson.vocab ?? []) {
     add(ja, word.zh); add(ko, word.ko); add(ja, word.exZh); add(ko, word.exKo);
@@ -60,22 +63,25 @@ if (existsSync(wordbookPath)) {
 }
 
 const manifests = {
-  ja: { texts: [...ja], voice: 'ja-JP-NanamiNeural', file: 'ja-tts-manifest.json' },
-  ko: { texts: [...ko], voice: 'ko-KR-SunHiNeural', file: 'ko-tts-manifest.json' },
+  ja: { texts: [...ja], voice: 'ja-JP-NanamiNeural', file: 'ja-tts-manifest.json', hashKey: 'ja' },
+  ko: { texts: [...ko], voice: 'ko-KR-SunHiNeural', file: 'ko-tts-manifest.json', hashKey: 'ko' },
+  'ja-b': { texts: [...jaB], voice: 'ja-JP-KeitaNeural', file: 'ja-b-tts-manifest.json', hashKey: 'b:ja-b-1' },
 };
+const selected = bOnly ? ['ja-b'] : Object.keys(manifests);
 let synthesized = 0;
 let failed = 0;
 if (dryRun) {
-  console.log(`dry-run: ja=${ja.size} ko=${ko.size} texts, concurrency=${concurrency}`);
+  console.log(`dry-run: ja=${ja.size} ko=${ko.size} ja-b=${jaB.size} texts, concurrency=${concurrency}`);
   process.exit(0);
 }
 
 async function runLanguage(lang, info) {
   const manifestPath = join(dataDir, info.file);
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
+  const hashKey = info.hashKey ?? lang;
   const todo = [];
   for (const text of info.texts) {
-    const file = `${hash(lang, text)}.mp3`;
+    const file = `${hash(hashKey, text)}.mp3`;
     if (manifest[text] && existsSync(join(ttsDir, file))) continue;
     if (existsSync(join(ttsDir, file))) {
       manifest[text] = file;
@@ -107,17 +113,18 @@ async function runLanguage(lang, info) {
         const text = todo[index];
         try {
           let chunks = [];
-          for (let attempt = 0; attempt < 2 && !chunks.length; attempt += 1) {
+          for (let attempt = 0; attempt < 3 && !chunks.length; attempt += 1) {
+            if (attempt) await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
             const { audioStream } = tts.toStream(text);
             chunks = await new Promise((resolve, reject) => {
               const parts = [];
               audioStream.on('data', (chunk) => parts.push(chunk));
               audioStream.on('error', reject);
               audioStream.on('close', () => resolve(parts));
-            });
+            }).catch(() => []);
           }
           if (!chunks.length) throw new Error('empty audio');
-          const file = `${hash(lang, text)}.mp3`;
+          const file = `${hash(hashKey, text)}.mp3`;
           writeFileSync(join(ttsDir, file), Buffer.concat(chunks));
           manifest[text] = file;
           synthesized += 1;
@@ -140,6 +147,6 @@ async function runLanguage(lang, info) {
   save(true);
 }
 
-await Promise.all(Object.entries(manifests).map(([lang, info]) => runLanguage(lang, info)));
+await Promise.all(selected.map((lang) => runLanguage(lang, manifests[lang])));
 console.log(`synthesized=${synthesized} failed=${failed}`);
 if (failed) process.exit(1);

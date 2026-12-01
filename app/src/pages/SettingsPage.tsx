@@ -245,6 +245,9 @@ export default function SettingsPage() {
               options={[{ v: 'device', l: '기기 음성' }, { v: 'recorded', l: '녹음 음성' }]}
               onChange={(mode) => { stopSpeak(); s.setVoiceMode(mode); showToast(mode === 'device' ? '기기 음성으로 재생해요.' : '녹음 음성으로 재생해요.'); }} />
           </Row>
+          <Row label="A/B 화자 음성" description="녹음 음성에서만 B 대사를 다른 목소리로 재생해요. 기기 음성은 iPhone을 포함해 한 가지 목소리만 사용해요.">
+            <span className="text-sm text-slate-500">{s.voiceMode === 'recorded' ? '사용' : '녹음 음성에서 사용'}</span>
+          </Row>
         </Card>
       </section>
 

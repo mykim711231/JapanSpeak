@@ -11,7 +11,7 @@ import { lessonDialogues } from '../lib/lessonDialogues';
 import { topicGroups } from '../lib/studyMemory';
 import { loadWordbook, type Wordbook } from '../lib/wordbook';
 import { hasRubySource } from '../lib/furigana';
-import { speakAsync, stopSpeak } from '../lib/tts';
+import { speakAsync, speakDialogueB, stopSpeak } from '../lib/tts';
 import type { Lesson } from '../types/lesson';
 import { flashcardIsDue, useFlashcardStore } from '../stores/useFlashcardStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
@@ -34,6 +34,8 @@ type Flashcard = {
   example?: string;
   exampleKo?: string;
 };
+
+const speakCard = (card: Flashcard) => (card.speaker === 'B' ? speakDialogueB(card.ja) : speakAsync(card.ja));
 
 function buildCards(lessons: Lesson[], book: Wordbook | null): Flashcard[] {
   const out: Flashcard[] = [];
@@ -137,7 +139,7 @@ export default function FlashcardsPage() {
     : '';
   useEffect(() => {
     const shouldSpeak = autoPlay && current && (effectiveDirection !== 'ko-ja' || revealed);
-    const timer = shouldSpeak ? window.setTimeout(() => { if (!document.hidden) void speakAsync(current.ja); }, 250) : undefined;
+    const timer = shouldSpeak ? window.setTimeout(() => { if (!document.hidden) void speakCard(current); }, 250) : undefined;
     const release = onPlaybackExit(() => window.clearTimeout(timer));
     return () => { release(); window.clearTimeout(timer); stopSpeak(); };
   }, [autoPlay, autoPlayKey]);
@@ -163,7 +165,7 @@ export default function FlashcardsPage() {
       <>
         <div className="mt-5 flex items-center justify-center gap-2">
           <HanText zh={current.ja} ruby />
-          <button type="button" aria-label="발음 듣기" onClick={() => void speakAsync(current.ja)} className="text-brand"><Icon name="speaker" size={18} /></button>
+          <button type="button" aria-label="발음 듣기" onClick={() => void speakCard(current)} className="text-brand"><Icon name="speaker" size={18} /></button>
         </div>
         {current.reading && current.reading !== current.ja && !hasRubySource(current.ja) && <p className="mt-2 text-sm text-slate-500">{current.reading}</p>}
         {revealed && (
@@ -181,7 +183,7 @@ export default function FlashcardsPage() {
           <div className="mt-5 border-t border-slate-100 pt-4">
             <div className="flex items-center justify-center gap-2">
               <HanText zh={current.ja} ruby />
-              <button type="button" aria-label="발음 듣기" onClick={() => void speakAsync(current.ja)} className="text-brand"><Icon name="speaker" size={18} /></button>
+              <button type="button" aria-label="발음 듣기" onClick={() => void speakCard(current)} className="text-brand"><Icon name="speaker" size={18} /></button>
             </div>
             {current.reading && current.reading !== current.ja && !hasRubySource(current.ja) && <p className="mt-1 text-sm text-slate-500">{current.reading}</p>}
             {current.example && <p lang="ja" className="mt-2 font-hanzi text-sm text-slate-600">{current.example}</p>}
@@ -194,7 +196,7 @@ export default function FlashcardsPage() {
       <>
         <div className="mt-5 flex items-center justify-center gap-2">
           <HanText zh={current.ja} ruby />
-          <button type="button" aria-label="발음 듣기" onClick={() => void speakAsync(current.ja)} className="text-brand"><Icon name="speaker" size={18} /></button>
+          <button type="button" aria-label="발음 듣기" onClick={() => void speakCard(current)} className="text-brand"><Icon name="speaker" size={18} /></button>
         </div>
         {current.reading && current.reading !== current.ja && !hasRubySource(current.ja) && <p className="mt-2 text-sm text-slate-500">{current.reading}</p>}
         {revealed && <p className="mt-4 text-base text-slate-800">{current.ko}</p>}
@@ -206,7 +208,7 @@ export default function FlashcardsPage() {
           <div className="mt-4">
             <div className="flex items-center justify-center gap-2">
               <HanText zh={current.ja} ruby />
-              <button type="button" aria-label="발음 듣기" onClick={() => void speakAsync(current.ja)} className="text-brand"><Icon name="speaker" size={18} /></button>
+              <button type="button" aria-label="발음 듣기" onClick={() => void speakCard(current)} className="text-brand"><Icon name="speaker" size={18} /></button>
             </div>
             {current.reading && current.reading !== current.ja && !hasRubySource(current.ja) && <p className="mt-1 text-sm text-slate-500">{current.reading}</p>}
           </div>

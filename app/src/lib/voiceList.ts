@@ -93,6 +93,22 @@ export function pickVoice(
   return usable[0] ?? null;
 }
 
+/**
+ * A와 다른 음성을 고른다. A로 선택된 음성이 없으면 목록의 첫 음성을 A로 보고
+ * 그다음 음성을 돌려준다. 다른 음성이 없으면 null.
+ */
+export function pickAlternateVoice(
+  voices: SpeechSynthesisVoice[],
+  locale: string,
+  primaryUri?: string | null,
+): SpeechSynthesisVoice | null {
+  const pool = cleanVoices(voices, locale);
+  const online = typeof navigator === 'undefined' ? true : navigator.onLine;
+  const usable = online ? pool : pool.filter((voice) => voice.localService !== false);
+  const primary = pickVoice(voices, locale, primaryUri);
+  return usable.find((voice) => voice.voiceURI !== primary?.voiceURI) ?? null;
+}
+
 /** Android Chrome first getVoices() can be empty. Poll briefly and listen for changes. */
 export function watchVoices(update: () => void): () => void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return () => undefined;

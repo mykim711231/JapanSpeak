@@ -78,8 +78,10 @@ export default function SettingsPage() {
   const koreanVoices = cleanVoices(deviceVoices, 'ko-KR');
   const savedJaVoice = findVoice(voices, s.ttsVoiceUri);
   const savedKoVoice = findVoice(koreanVoices, s.koreanVoiceUri);
+  const savedBJaVoice = findVoice(voices, s.voiceUriB);
   const savedJaMissing = !!s.ttsVoiceUri && !savedJaVoice;
   const savedKoMissing = !!s.koreanVoiceUri && !savedKoVoice;
+  const savedBJaMissing = !!s.voiceUriB && !savedBJaVoice;
   const refreshVoices = () => setDeviceVoices(window.speechSynthesis.getVoices());
   const externalUrl = openInChromeUrl(window.location.href);
   useEffect(() => {
@@ -245,8 +247,8 @@ export default function SettingsPage() {
               options={[{ v: 'device', l: '기기 음성' }, { v: 'recorded', l: '녹음 음성' }]}
               onChange={(mode) => { stopSpeak(); s.setVoiceMode(mode); showToast(mode === 'device' ? '기기 음성으로 재생해요.' : '녹음 음성으로 재생해요.'); }} />
           </Row>
-          <Row label="A/B 화자 음성" description="녹음 음성에서만 B 대사를 다른 목소리로 재생해요. 기기 음성은 iPhone을 포함해 한 가지 목소리만 사용해요.">
-            <span className="text-sm text-slate-500">{s.voiceMode === 'recorded' ? '사용' : '녹음 음성에서 사용'}</span>
+          <Row label="A/B 화자 음성" description="B 대사를 A와 다른 목소리로 재생해요. 기기 음성은 일본어 음성이 2개 이상이면 다른 음성을 자동 배정하고, 녹음 음성은 준비된 A/B 음원을 사용해요.">
+            <span className="text-sm text-slate-500">{s.voiceMode === 'recorded' ? '녹음 음원' : voices.length > 1 ? '자동 배정' : 'A와 동일'}</span>
           </Row>
         </Card>
       </section>
@@ -278,6 +280,21 @@ export default function SettingsPage() {
               {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{voiceLabel(v)}</option>)}
             </select>
           </Row>
+          {s.voiceMode === 'device' && (voices.length > 1 ? (
+            <Row label="대화 B 화자 음성" stack description="B 화자에게 A와 다른 일본어 기기 음성을 배정해요. 자동은 A와 다른 음성을 고르고, 없으면 A로 재생해요.">
+              <select aria-label="대화 B 화자 음성 선택" value={s.voiceUriB ?? ''}
+                onChange={(e) => { stopSpeak(); s.setVoiceUriB(e.target.value || null); }}
+                className="w-full max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm sm:max-w-64">
+                <option value="">자동(다른 음성)</option>
+                {savedBJaMissing && <option value={s.voiceUriB ?? ''}>선택한 음성(기기에서 감지 안 됨)</option>}
+                {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{voiceLabel(v)}</option>)}
+              </select>
+            </Row>
+          ) : (
+            <Row label="대화 B 화자 음성" description="이 기기에서는 일본어 기기 음성이 1개뿐이라 B도 A와 같은 음성으로 재생해요.">
+              <span className="text-sm text-slate-500">A 음성으로 재생</span>
+            </Row>
+          ))}
         </Card>
         <div className="mt-2"><VoiceSetupCard voices={voices} locale="ja-JP" languageLabel="일본어" externalUrl={externalUrl} onRefresh={refreshVoices} /></div>
       </section>

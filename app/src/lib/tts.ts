@@ -152,14 +152,15 @@ export async function speakAsync(
 }
 
 /**
- * B 화자 대사 재생. deviceAB가 꺼져 있으면 녹음·기기 모드 모두 A 음성으로 재생한다.
- * 녹음 모드에서는 B 전용 음원을 먼저 쓰고, 없으면 기존 기본 음원·기기 음성으로 넘어간다.
+ * B 화자 대사 재생. 기기 음성 모드에서 deviceAB가 꺼져 있으면 A 음성으로 재생한다.
+ * 녹음 모드에서는 deviceAB와 관계없이 항상 B 전용 음원을 먼저 쓰고,
+ * 없으면 기존 기본 음원·기기 음성으로 넘어간다.
  * 기기 음성 모드에서는 voiceUriB를 쓰고, 없으면 A와 다른 일본어 음성을 자동 선택하며,
  * 불가하면 A로 재생한다.
  */
 export async function speakDialogueB(text: string, rate?: number): Promise<void> {
-  if (!useSettingsStore.getState().deviceAB) return speakAsync(text, rate);
-  const { voiceMode, ttsVoiceUri, voiceUriB } = useSettingsStore.getState();
+  const { voiceMode, deviceAB, ttsVoiceUri, voiceUriB } = useSettingsStore.getState();
+  if (voiceMode === 'device' && !deviceAB) return speakAsync(text, rate);
   if (voiceMode === 'device') {
     const voices = ttsSupported() ? window.speechSynthesis.getVoices() : [];
     const bUri = findVoice(cleanVoices(voices, 'ja-JP'), voiceUriB)?.voiceURI
@@ -194,12 +195,12 @@ export async function playPassive(text: string, rate: number | undefined, lang: 
   const request = ++passiveRequest;
   const settings = useSettingsStore.getState();
   if (settings.voiceMode === 'device') {
-    await speakAsync(text, rate, lang);
+    await (speaker === 'B' && lang !== 'ko' ? speakDialogueB(text, rate) : speakAsync(text, rate, lang));
     return !useOfflineStore.getState().playbackError;
   }
   let url: string | null;
   if (lang === 'ko') url = await koMp3Url(text);
-  else if (speaker === 'B' && settings.deviceAB) url = (await bMp3Url(text)) ?? (await mp3Url(text));
+  else if (speaker === 'B') url = (await bMp3Url(text)) ?? (await mp3Url(text));
   else url = await mp3Url(text);
   if (request !== passiveRequest || document.hidden || !url) return false;
   const a = getPassiveAudio();

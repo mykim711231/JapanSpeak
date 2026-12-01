@@ -27,6 +27,49 @@ const normalize = (lang: string) => lang.toLowerCase().replace('_', '-');
 
 const baseName = (name: string) => name.replace(/\s*\([^)]*\)\s*$/, '').trim();
 
+const FEMALE_VOICES = new Set([
+  'huihui', 'yaoyao', 'xiaoxiao', 'xiaoyi', 'ayumi', 'haruka', 'nanami', 'mayumi',
+  'tingting', 'meijia', 'kyoko', 'o-ren', 'samantha', 'karen', 'ava', 'allison',
+  'susan', 'victoria', 'fiona', 'tessa', 'moira', 'serena', 'yuna', 'sunhi',
+  'heami', 'seohyeon', 'jimin', 'zira', 'hazel', 'aria', 'jenny', 'emma',
+  'michelle', 'ana', 'ashley', 'cora', 'elizabeth', 'monica', 'sara', 'nancy',
+  'amber', 'luna', 'olivia', 'irene', 'us english', '日本語', '普通话',
+]);
+
+const MALE_VOICES = new Set([
+  'kangkang', 'yunxi', 'yunjian', 'yunyang', 'yunze', 'yunhao', 'zhiwei', 'keita',
+  'daichi', 'naoki', 'ichiro', 'takumi', 'kenji', 'alex', 'daniel', 'fred',
+  'aaron', 'arthur', 'gordon', 'lee', 'oliver', 'thomas', 'david', 'mark',
+  'guy', 'eric', 'christopher', 'andrew', 'brian', 'roger', 'steffan', 'ryan',
+  'tony', 'jason', 'brandon', 'jacob', 'william', 'liam', 'connor', 'injoon',
+  'gookmin', 'bongjin', 'hyunwoo',
+]);
+
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const voiceCore = (name: string) =>
+  name
+    .replace(/microsoft|google|samsung|apple/gi, '')
+    .split(' - ')[0]
+    .replace(/[（(][^）)]*[）)]/g, '')
+    .trim()
+    .toLowerCase();
+
+const hasVoiceName = (core: string, name: string) => {
+  if (/[^\x00-\x7F]/.test(name)) return core.includes(name);
+  return new RegExp(`(^|[^a-z])${escapeRegExp(name)}($|[^a-z])`).test(core);
+};
+
+/** 음성 이름에서 성별을 추정한다. 확실하지 않으면 null을 돌려준다. */
+export function voiceGender(voice: SpeechSynthesisVoice): 'male' | 'female' | null {
+  const core = voiceCore(voice.name);
+  if (hasVoiceName(core, 'female')) return 'female';
+  if (/\bmale\b/.test(core)) return 'male';
+  for (const name of FEMALE_VOICES) if (hasVoiceName(core, name)) return 'female';
+  for (const name of MALE_VOICES) if (hasVoiceName(core, name)) return 'male';
+  return null;
+}
+
 /** 같은 로캘의 음성을 모두 남긴다. 중국어는 북경어, 영어는 미국 영어만. */
 export function cleanVoices(voices: SpeechSynthesisVoice[], locale: string): SpeechSynthesisVoice[] {
   const prefix = normalize(locale).slice(0, 2);
@@ -53,10 +96,12 @@ export function cleanVoices(voices: SpeechSynthesisVoice[], locale: string): Spe
     });
 }
 
-/** select 옵션 라벨. 음질 점수 없이 이름·언어·온라인 여부만 보여 준다. */
+/** select 옵션 라벨. 음질 점수 없이 이름·언어·성별·온라인 여부만 보여 준다. */
 export function voiceLabel(voice: SpeechSynthesisVoice): string {
+  const gender = voiceGender(voice);
+  const genderLabel = gender === 'female' ? ' · 여성' : gender === 'male' ? ' · 남성' : '';
   const service = voice.localService === false ? ' · 온라인' : ' · 오프라인';
-  return `${voice.name} · ${voice.lang}${service}`;
+  return `${voice.name} · ${voice.lang}${genderLabel}${service}`;
 }
 
 /**

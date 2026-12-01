@@ -252,7 +252,7 @@ export default function SettingsPage() {
               <span className="text-sm text-slate-500">녹음 음원</span>
             </Row>
           ) : voices.length > 1 ? (
-            <Row label="화자 분리" description="B 대사를 A와 다른 목소리로 재생해요. 단일 음성을 고르면 B도 A 음성으로 재생해요." stack>
+            <Row label="A/B 화자 음성" description="B 대사를 A와 다른 목소리로 재생해요. 단일 음성을 고르면 B도 A 음성으로 재생해요." stack>
               <Segmented<'split' | 'single'>
                 value={s.deviceAB ? 'split' : 'single'}
                 options={[{ v: 'split', l: '화자 분리(권장)' }, { v: 'single', l: '단일 음성' }]}
@@ -260,7 +260,7 @@ export default function SettingsPage() {
               />
             </Row>
           ) : (
-            <Row label="화자 분리" description="이 기기에서는 일본어 기기 음성이 1개뿐이라 B도 A와 같은 음성으로 재생해요.">
+            <Row label="A/B 화자 음성" description="이 기기에서는 일본어 기기 음성이 1개뿐이라 B도 A와 같은 음성으로 재생해요.">
               <span className="text-sm text-slate-500">A 음성으로 재생</span>
             </Row>
           )}

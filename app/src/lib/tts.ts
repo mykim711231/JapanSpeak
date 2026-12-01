@@ -10,11 +10,24 @@ const normalize = (s: string) => s.replace(/\s+/g, ' ').trim();
 export const zhSpeech = (s: string) => s.replace(/[一二三四五六七八九零〇]{7,}/g, (m) => m.replace(/一/g, '幺'));
 
 type Manifest = Record<string, string>;
+const MANIFEST_VERSION = '2026-12-02-1';
+async function fetchManifest(file: string): Promise<Manifest> {
+  try {
+    const r = await fetch(`${B}data/${file}?v=${MANIFEST_VERSION}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('manifest');
+    return (await r.json()) as Manifest;
+  } catch {
+    try {
+      const r = await fetch(`${B}data/${file}`);
+      return r.ok ? ((await r.json()) as Manifest) : {};
+    } catch {
+      return {};
+    }
+  }
+}
 let manifestP: Promise<Manifest> | null = null;
 const loadManifest = (): Promise<Manifest> =>
-  (manifestP ??= fetch(`${B}data/ja-tts-manifest.json`)
-    .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : ({} as Manifest)))
-    .catch(() => ({} as Manifest)));
+  (manifestP ??= fetchManifest('ja-tts-manifest.json'));
 
 export const mp3Url = async (text: string): Promise<string | null> => {
   const f = (await loadManifest())[normalize(text)];
@@ -24,9 +37,7 @@ export const mp3Url = async (text: string): Promise<string | null> => {
 // ── B 화자 대사 전용 녹음 음성: A(나레이션)·예문은 기존 기본 음성을 그대로 쓴다 ──
 let bManifestP: Promise<Manifest> | null = null;
 const loadBManifest = (): Promise<Manifest> =>
-  (bManifestP ??= fetch(`${B}data/ja-b-tts-manifest.json`)
-    .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : ({} as Manifest)))
-    .catch(() => ({} as Manifest)));
+  (bManifestP ??= fetchManifest('ja-b-tts-manifest.json'));
 export const bMp3Url = async (text: string): Promise<string | null> => {
   const f = (await loadBManifest())[normalize(text)];
   return f ? `${B}tts/${f}` : null;
@@ -37,9 +48,7 @@ export const bMp3Url = async (text: string): Promise<string | null> => {
 export const koSpeech = (s: string) => normalize(s.replace(/\([^)]*\)/g, ''));
 let koManifestP: Promise<Manifest> | null = null;
 const loadKoManifest = (): Promise<Manifest> =>
-  (koManifestP ??= fetch(`${B}data/ko-tts-manifest.json`)
-    .then((r) => (r.ok ? (r.json() as Promise<Manifest>) : ({} as Manifest)))
-    .catch(() => ({} as Manifest)));
+  (koManifestP ??= fetchManifest('ko-tts-manifest.json'));
 export const koMp3Url = async (text: string): Promise<string | null> => {
   const f = (await loadKoManifest())[koSpeech(text)];
   return f ? `${B}tts/${f}` : null;

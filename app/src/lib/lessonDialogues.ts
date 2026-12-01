@@ -6,9 +6,16 @@ type Extra = { verse: Verse; key: string };
 const sentence = (text: string) => text.normalize('NFKC').replace(/[\p{P}\p{Z}\s]/gu, '');
 
 export function lessonDialogues(lesson: Lesson) {
-  const primary = lesson.dialogs.find((dialog) => dialog.title.includes('기본 대화')) ?? lesson.dialogs[0];
-  const basic: DialogSection[] = primary ? [primary] : [];
-  const applied = lesson.dialogs.filter((dialog) => dialog !== primary && dialog.title.includes('응용 대화'));
+  let basic: DialogSection[];
+  let applied: DialogSection[];
+  if (lesson.dialogs.some((dialog) => dialog.group)) {
+    basic = lesson.dialogs.filter((dialog) => dialog.group === 'basic');
+    applied = lesson.dialogs.filter((dialog) => dialog.group === 'applied');
+  } else {
+    const primary = lesson.dialogs.find((dialog) => dialog.title.includes('기본 대화')) ?? lesson.dialogs[0];
+    basic = primary ? [primary] : [];
+    applied = lesson.dialogs.filter((dialog) => dialog !== primary && dialog.title.includes('응용 대화'));
+  }
   const dialogueLines = [
     ...basic.flatMap((dialog) => dialog.turns).map(({ verse }, index) => ({ verse, tab: 'basic' as const, key: `basic-${index}` })),
     ...applied.flatMap((dialog) => dialog.turns).map(({ verse }, index) => ({ verse, tab: 'applied' as const, key: `applied-${index}` })),

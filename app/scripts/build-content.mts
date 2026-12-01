@@ -38,6 +38,22 @@ function parseTurns(block, id) {
   return turns;
 }
 
+function parseDialogues(block, id, fallbackTitle, group) {
+  const parts = block.split(/^### /m);
+  if (parts.length <= 1) {
+    const turns = parseTurns(block, id);
+    return turns.length ? [{ title: fallbackTitle, group, turns }] : [];
+  }
+  const dialogues = [];
+  for (const part of parts.slice(1)) {
+    const lines = part.split(/\r?\n/);
+    const title = (lines.shift() ?? '').trim();
+    const turns = parseTurns(lines.join('\n'), `${id}${dialogues.length + 1}`);
+    if (turns.length) dialogues.push({ title: title || fallbackTitle, group, turns });
+  }
+  return dialogues;
+}
+
 function parseVocab(block, id) {
   const rows = [];
   const parts = block.split(/^### /m).slice(1);
@@ -146,8 +162,8 @@ function parseLesson(file, vol, no) {
   const id = `v${vol}-${String(no).padStart(2, '0')}`;
   const basicBlock = section(text, '기본 대화');
   const appliedBlock = section(text, '응용 대화');
-  const basic = parseTurns(basicBlock, `${id}_b`);
-  const applied = parseTurns(appliedBlock, `${id}_a`);
+  const basicDialogs = parseDialogues(basicBlock, `${id}_b`, '기본 대화', 'basic');
+  const appliedDialogs = parseDialogues(appliedBlock, `${id}_a`, '응용 대화', 'applied');
   const goals = section(text, '학습 목표').split(/\r?\n/).filter((line) => /^-/.test(line) && !line.includes('과 ID') && !line.includes('제목 읽기'));
   const situation = goals.map((line) => line.replace(/^-\s*/, '').trim()).filter(Boolean);
   const vocab = parseVocab(section(text, '주요 단어와 표현'), id);
@@ -160,7 +176,7 @@ function parseLesson(file, vol, no) {
     id, vol, no, level: Math.ceil(vol / 2),
     titleZh: titleJa, titlePinyin: titleKana, titleKo,
     situation,
-    text: basic,
+    text: basicDialogs[0]?.turns ?? [],
     vocab,
     related: [],
     topicWords,
@@ -170,8 +186,8 @@ function parseLesson(file, vol, no) {
     traps: [],
     grammar: [],
     dialogs: [
-      ...(basic.length ? [{ title: '기본 대화', turns: basic }] : []),
-      ...(applied.length ? [{ title: '응용 대화', turns: applied }] : []),
+      ...basicDialogs,
+      ...appliedDialogs,
     ],
   };
 }
@@ -222,7 +238,7 @@ const expressionIndex = lessons.map((lesson) => ({
   goal: lesson.situation.join(' '),
   expressions: [
     ...(lesson.dialogs ?? []).flatMap((dialog) => dialog.turns.map((turn, index) => ({
-      kind: dialog.title.includes('응용') ? 'applied' : 'basic',
+      kind: dialog.group === 'applied' || dialog.title.includes('응용') ? 'applied' : 'basic',
       index,
       zh: turn.verse.zh,
       reading: turn.verse.pinyin,

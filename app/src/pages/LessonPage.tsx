@@ -44,14 +44,13 @@ export default function LessonPage() {
   const setLast = useProgressStore((state) => state.setLast);
   const basic = isBasicMode();
   const dialogs = tab === 'basic' || tab === 'applied' ? dialogue?.[tab] ?? [] : [];
-  const extras = tab === 'basic' ? dialogue?.extra ?? [] : [];
   const dialogVerses = dialogs.flatMap((section) => section.turns.map(({ verse }) => verse));
   const groups = topic?.id === id ? topicGroups(topic) : [];
   const topicWordOrder = groups.flatMap((group) => group.words);
   const vocabularyTab = tab === 'vocab' || tab === 'memory';
   const playableVerses = tab === 'vocab' ? (lesson?.vocab ?? []).map(vocabularyVerse)
     : tab === 'memory' ? topicWordOrder.map((word) => vocabularyVerse({ zh: word.term, pinyin: word.reading, ko: word.ko }))
-    : [...dialogVerses, ...extras.map(({ verse }) => verse)];
+    : dialogVerses;
   const passList = vocabularyTab ? VOCAB_PASSES : DIALOG_PASSES;
   const playback = useLessonPlayback(playableVerses, `${id}:${tab}`, passList);
   const { playing, step, pass, display, passLabel, completed, finished, play, stop: stopAll } = playback;
@@ -268,39 +267,7 @@ export default function LessonPage() {
       {!vocabularyTab && (
         dialogs.length ? dialogs.map((section, index) => (
           <div key={index}>{renderDialog(section, dialogs.slice(0, index).reduce((sum, dialog) => sum + dialog.turns.length, 0), tab === 'basic' && index === 0)}</div>
-        )) : !extras.length && <p className="text-sm text-slate-500">대화가 아직 없어요.</p>
-      )}
-
-      {extras.length > 0 && (
-        <section>
-          <h2 className="font-bold text-sm text-brand mb-2">기본 대화 추가 표현</h2>
-          {extras.map(({ key, verse }, index) => {
-            const line = dialogVerses.length + index;
-            return (
-              <div key={key} {...location(key)} data-playback-line={line} aria-current={line === playing ? 'true' : undefined}
-                className={line === playing ? 'ring-2 ring-brand rounded-xl' : ''}>
-                <ChunkCard verse={verse} display={display} onBeforeSpeak={stopAll} />
-              </div>
-            );
-          })}
-        </section>
-      )}
-
-      {!vocabularyTab && tab === 'applied' && (lesson?.practice?.listening?.length ?? 0) > 0 && (
-        <section className="space-y-2">
-          <h2 className="font-bold text-sm text-brand mb-2">미니 역할극 · 듣고 답하기</h2>
-          {(lesson?.practice?.listening ?? []).map((p, i) => (
-            <details key={i} className="card text-sm">
-              <summary className="cursor-pointer font-semibold text-brand">{p.title}</summary>
-              <div className="mt-2 space-y-1 text-slate-700">
-                <p><b>상대</b> · {p.prompt}</p>
-                <p><b>힌트</b> · {p.hint}</p>
-                <p><b>예시 답변</b> · {p.example}</p>
-                <p className="text-xs text-slate-500"><b>확인</b> · {p.check}</p>
-              </div>
-            </details>
-          ))}
-        </section>
+        )) : <p className="text-sm text-slate-500">대화가 아직 없어요.</p>
       )}
 
       {tab === 'vocab' && lesson.vocab.length > 0 && (

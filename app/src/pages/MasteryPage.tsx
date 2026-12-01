@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onPlaybackExit } from '../lib/playbackLifecycle';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { loadLesson, loadMeta } from '../lib/contentLoader';
-import { speakAsync, speakKoIfOn, stopSpeak } from '../lib/tts';
+import { speakAsync, stopSpeak } from '../lib/tts';
 import { recommendLesson } from "../lib/recommend";
 import { getMasteryResult, isUnlocked, useProgressStore } from '../stores/useProgressStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
@@ -39,26 +39,12 @@ function usePlayAll(lines: StudyLine[]) {
   const play = useCallback(async () => {
     if (!lines.length) return;
     const my = ++token.current;
-    const { koVoice, koOrder } = useSettingsStore.getState();
     for (let i = 0; i < lines.length; i++) {
       if (token.current !== my) return;
       setPlaying(i);
-      const doKo = koVoice && !!lines[i].verse.ko;
-      if (doKo && koOrder === 'before') {
-        await speakKoIfOn(lines[i].verse.ko);
-        if (token.current !== my) return;
-        await new Promise((r) => setTimeout(r, 300));
-        if (token.current !== my) return;
-      }
       await speakAsync(lines[i].verse.zh);
       if (token.current !== my) return;
       if (useOfflineStore.getState().playbackError) { setPlaying(-1); return; }
-      if (doKo && koOrder === 'after') {
-        await new Promise((r) => setTimeout(r, 300));
-        if (token.current !== my) return;
-        await speakKoIfOn(lines[i].verse.ko);
-        if (token.current !== my) return;
-      }
       await new Promise((r) => setTimeout(r, 400));
     }
     if (token.current === my) setPlaying(-1);

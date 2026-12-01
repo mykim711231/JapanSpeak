@@ -56,12 +56,21 @@ export default defineConfig({
       },
       workbox: {
         // 전권 교재·사전·음원 목록은 설치와 버전 업데이트에 포함한다.
-        globPatterns: ['**/*.{js,css,html,svg,webmanifest}', 'data/*.json'],
+        globPatterns: ['**/*.{js,css,html,svg,webmanifest}', 'data/lessons-meta.json'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
         runtimeCaching: [
+          {
+            // 사전·후리가나·검색 인덱스·교재 본문은 설치 때 받지 않고, 처음 열 때 캐시한다.
+            urlPattern: /\/data\/[^/]+\.json$/,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'japanspeak-data',
+              expiration: { maxEntries: 100 },
+            },
+          },
           {
             // 재생한 mp3는 캐시 → 다음부터 오프라인 재생 (precache 제외, §10)
             urlPattern: /\/tts\/[0-9a-f]+\.mp3$/,

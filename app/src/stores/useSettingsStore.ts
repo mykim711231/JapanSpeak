@@ -28,9 +28,12 @@ type S = {
   ttsVoiceUri: string | null;
   /** 기기 음성 모드에서 B 화자에게 쓸 일본어 음성. null이면 A와 다른 음성을 자동 선택한다. */
   voiceUriB: string | null;
+  /** 기기 음성 모드에서 A/B 화자를 분리한다. false면 B도 A 음성으로 재생한다. */
+  deviceAB: boolean;
   setVoiceMode: (mode: 'device' | 'recorded') => void;
   setTtsVoiceUri: (uri: string | null) => void;
   setVoiceUriB: (uri: string | null) => void;
+  setDeviceAB: (v: boolean) => void;
   resetSettings: () => void;
   level: Level;
   onboarded: boolean;
@@ -86,9 +89,11 @@ export const useSettingsStore = create<S>()(
       voiceMode: 'device',
       ttsVoiceUri: null,
       voiceUriB: null,
+      deviceAB: true,
       setVoiceMode: (voiceMode) => set({ voiceMode }),
       setTtsVoiceUri: (ttsVoiceUri) => set({ ttsVoiceUri }),
       setVoiceUriB: (voiceUriB) => set({ voiceUriB }),
+      setDeviceAB: (deviceAB) => set({ deviceAB }),
       resetSettings: () => set((state) => ({
         showZh: true,
         showPinyin: true,
@@ -104,6 +109,7 @@ export const useSettingsStore = create<S>()(
         voiceMode: 'device',
         ttsVoiceUri: null,
         voiceUriB: null,
+        deviceAB: true,
         level: 1,
         studySource: 'combined',
         autoDownload: true,
@@ -149,7 +155,7 @@ export const useSettingsStore = create<S>()(
     }),
     {
       name: 'japanspeak-settings',
-      version: 8,
+      version: 9,
       // 이전 단어/구/절 선택은 표시 여부만 유지한다. 나머지 사용자 설정은 보존한다.
       migrate: (old) => {
         const o = (old ?? {}) as Record<string, unknown>;
@@ -159,6 +165,7 @@ export const useSettingsStore = create<S>()(
           ...rest,
           studySource: source,
           voiceUriB: typeof rest.voiceUriB === 'string' ? rest.voiceUriB : null,
+          deviceAB: typeof rest.deviceAB === 'boolean' ? rest.deviceAB : true,
           fontSize: rest.fontSize ?? (large ? 'lg' : 'md'),
           showMeaningUnits: typeof rest.showMeaningUnits === 'boolean' ? rest.showMeaningUnits
             : typeof breakLevel === 'number' ? breakLevel > 0 : typeof showBreaks === 'boolean' ? showBreaks : false,

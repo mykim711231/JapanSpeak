@@ -153,11 +153,13 @@ export async function speakAsync(
 
 /**
  * B 화자 대사 재생. 녹음 모드에서는 B 전용 음원을 먼저 쓰고, 없으면 기존 기본 음원·기기 음성으로 넘어간다.
- * 기기 음성 모드에서는 voiceUriB를 쓰고, 없으면 A와 다른 일본어 음성을 자동 선택하며, 불가하면 A로 재생한다.
+ * 기기 음성 모드에서는 deviceAB가 켜져 있을 때 voiceUriB를 쓰고, 없으면 A와 다른 일본어 음성을 자동 선택하며,
+ * 불가하면 A로 재생한다. deviceAB가 꺼져 있으면 B도 A 음성으로 재생한다.
  */
 export async function speakDialogueB(text: string, rate?: number): Promise<void> {
-  const { voiceMode, ttsVoiceUri, voiceUriB } = useSettingsStore.getState();
+  const { voiceMode, ttsVoiceUri, voiceUriB, deviceAB } = useSettingsStore.getState();
   if (voiceMode === 'device') {
+    if (!deviceAB) return speakAsync(text, rate, 'zh', false, ttsVoiceUri);
     const voices = ttsSupported() ? window.speechSynthesis.getVoices() : [];
     const bUri = findVoice(cleanVoices(voices, 'ja-JP'), voiceUriB)?.voiceURI
       ?? pickAlternateVoice(voices, 'ja-JP', ttsVoiceUri)?.voiceURI

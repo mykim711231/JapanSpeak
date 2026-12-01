@@ -247,9 +247,23 @@ export default function SettingsPage() {
               options={[{ v: 'device', l: '기기 음성' }, { v: 'recorded', l: '녹음 음성' }]}
               onChange={(mode) => { stopSpeak(); s.setVoiceMode(mode); showToast(mode === 'device' ? '기기 음성으로 재생해요.' : '녹음 음성으로 재생해요.'); }} />
           </Row>
-          <Row label="A/B 화자 음성" description="B 대사를 A와 다른 목소리로 재생해요. 기기 음성은 일본어 음성이 2개 이상이면 다른 음성을 자동 배정하고, 녹음 음성은 준비된 A/B 음원을 사용해요.">
-            <span className="text-sm text-slate-500">{s.voiceMode === 'recorded' ? '녹음 음원' : voices.length > 1 ? '자동 배정' : 'A와 동일'}</span>
-          </Row>
+          {s.voiceMode === 'recorded' ? (
+            <Row label="A/B 화자 음성" description="녹음 음성은 준비된 A/B 음원을 사용해요.">
+              <span className="text-sm text-slate-500">녹음 음원</span>
+            </Row>
+          ) : voices.length > 1 ? (
+            <Row label="화자 분리" description="B 대사를 A와 다른 목소리로 재생해요. 단일 음성을 고르면 B도 A 음성으로 재생해요." stack>
+              <Segmented<'split' | 'single'>
+                value={s.deviceAB ? 'split' : 'single'}
+                options={[{ v: 'split', l: '화자 분리(권장)' }, { v: 'single', l: '단일 음성' }]}
+                onChange={(v) => { stopSpeak(); s.setDeviceAB(v === 'split'); showToast(v === 'split' ? 'B 대사도 다른 음성으로 재생해요.' : 'B 대사도 A와 같은 음성으로 재생해요.'); }}
+              />
+            </Row>
+          ) : (
+            <Row label="화자 분리" description="이 기기에서는 일본어 기기 음성이 1개뿐이라 B도 A와 같은 음성으로 재생해요.">
+              <span className="text-sm text-slate-500">A 음성으로 재생</span>
+            </Row>
+          )}
         </Card>
       </section>
 
@@ -280,7 +294,11 @@ export default function SettingsPage() {
               {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{voiceLabel(v)}</option>)}
             </select>
           </Row>
-          {s.voiceMode === 'device' && (voices.length > 1 ? (
+          {s.voiceMode === 'device' && (!s.deviceAB ? (
+            <Row label="대화 B 화자 음성" description="단일 음성 모드라 B 대사도 A와 같은 일본어 음성으로 재생해요.">
+              <span className="text-sm text-slate-500">A 음성으로 재생</span>
+            </Row>
+          ) : voices.length > 1 ? (
             <Row label="대화 B 화자 음성" stack description="B 화자에게 A와 다른 일본어 기기 음성을 배정해요. 자동은 A와 다른 음성을 고르고, 없으면 A로 재생해요.">
               <select aria-label="대화 B 화자 음성 선택" value={s.voiceUriB ?? ''}
                 onChange={(e) => { stopSpeak(); s.setVoiceUriB(e.target.value || null); }}

@@ -1,30 +1,33 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import BottomNav from './components/BottomNav';
-import StudyPage from './pages/StudyPage';
-import KanaPage from './pages/KanaPage';
-import PronunciationPage from './pages/PronunciationPage';
-import DictionaryPage from './pages/DictionaryPage';
-import SearchPage from './pages/SearchPage';
-import FlashcardsPage from './pages/FlashcardsPage';
 import JapaneseTokenSheet from './components/JapaneseTokenSheet';
 import TopBar from './components/TopBar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
-import PathPage from './pages/PathPage';
-import LessonPage from './pages/LessonPage';
-import MasteryPage from './pages/MasteryPage';
-import ReviewPage from './pages/ReviewPage';
-import DailyPage from './pages/DailyPage';
-import PassivePage from './pages/PassivePage';
-import SettingsPage from './pages/SettingsPage';
-import AboutPage from './pages/AboutPage';
-import HelpPage from './pages/HelpPage';
 import { useSettingsStore } from './stores/useSettingsStore';
 import InstallModal from './components/InstallModal';
 import OfflineStatus from './components/OfflineStatus';
 import { isBasicMode } from './lib/compatibility';
 import { BasicModeNotice, BasicModeUnavailable } from './components/BasicMode';
+
+const StudyPage = lazy(() => import('./pages/StudyPage'));
+const KanaPage = lazy(() => import('./pages/KanaPage'));
+const PronunciationPage = lazy(() => import('./pages/PronunciationPage'));
+const DictionaryPage = lazy(() => import('./pages/DictionaryPage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const FlashcardsPage = lazy(() => import('./pages/FlashcardsPage'));
+const PathPage = lazy(() => import('./pages/PathPage'));
+const LessonPage = lazy(() => import('./pages/LessonPage'));
+const MasteryPage = lazy(() => import('./pages/MasteryPage'));
+const ReviewPage = lazy(() => import('./pages/ReviewPage'));
+const DailyPage = lazy(() => import('./pages/DailyPage'));
+const PassivePage = lazy(() => import('./pages/PassivePage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const HelpPage = lazy(() => import('./pages/HelpPage'));
+
+const routeFallback = <div className="p-6 text-sm text-slate-500">불러오는 중…</div>;
 
 function PracticeRedirect() {
   const { id } = useParams();
@@ -77,27 +80,29 @@ export default function App() {
       <TopBar />
       <OfflineStatus compact />
       {basic && <BasicModeNotice />}
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/onboarding" element={<Navigate to="/" replace />} />
-        <Route path="/path" element={<PathPage />} />
-        <Route path="/lesson/:id" element={<LessonPage />} />
-        <Route path="/lesson/:id/mastery" element={basic ? <BasicModeUnavailable feature="심화 학습" /> : <MasteryPage />} />
-        <Route path="/lesson/:id/practice" element={<PracticeRedirect />} />
-        <Route path="/review" element={basic ? <BasicModeUnavailable feature="심화 학습 복습" /> : <ReviewPage />} />
-        <Route path="/study" element={<StudyPage />} />
-        <Route path="/search" element={<SearchPage />} />
-        <Route path="/flashcards" element={<FlashcardsPage />} />
-        <Route path="/kana" element={<KanaPage />} />
-        <Route path="/pronunciation" element={<PronunciationPage />} />
-        <Route path="/dictionary" element={<DictionaryPage />} />
-        <Route path="/daily" element={basic ? <BasicModeUnavailable feature="10분 데일리" /> : <DailyPage />} />
-        <Route path="/passive" element={<PassivePage />} />
-        <Route path="/help" element={<HelpPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/settings/about" element={<AboutPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={routeFallback}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/onboarding" element={<Navigate to="/" replace />} />
+          <Route path="/path" element={<PathPage />} />
+          <Route path="/lesson/:id" element={<LessonPage />} />
+          <Route path="/lesson/:id/mastery" element={basic ? <BasicModeUnavailable feature="회화 학습" /> : <MasteryPage />} />
+          <Route path="/lesson/:id/practice" element={<PracticeRedirect />} />
+          <Route path="/review" element={basic ? <BasicModeUnavailable feature="회화 학습 복습" /> : <ReviewPage />} />
+          <Route path="/study" element={<StudyPage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/flashcards" element={<FlashcardsPage />} />
+          <Route path="/kana" element={<KanaPage />} />
+          <Route path="/pronunciation" element={<PronunciationPage />} />
+          <Route path="/dictionary" element={<DictionaryPage />} />
+          <Route path="/daily" element={basic ? <BasicModeUnavailable feature="10분 데일리" /> : <DailyPage />} />
+          <Route path="/passive" element={<PassivePage />} />
+          <Route path="/help" element={<HelpPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/settings/about" element={<AboutPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
       <Footer />
       <BottomNav />
       <JapaneseTokenSheet />

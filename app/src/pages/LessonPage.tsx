@@ -286,6 +286,23 @@ export default function LessonPage() {
         </section>
       )}
 
+      {!vocabularyTab && tab === 'applied' && (lesson?.practice?.listening?.length ?? 0) > 0 && (
+        <section className="space-y-2">
+          <h2 className="font-bold text-sm text-brand mb-2">미니 역할극 · 듣고 답하기</h2>
+          {(lesson?.practice?.listening ?? []).map((p, i) => (
+            <details key={i} className="card text-sm">
+              <summary className="cursor-pointer font-semibold text-brand">{p.title}</summary>
+              <div className="mt-2 space-y-1 text-slate-700">
+                <p><b>상대</b> · {p.prompt}</p>
+                <p><b>힌트</b> · {p.hint}</p>
+                <p><b>예시 답변</b> · {p.example}</p>
+                <p className="text-xs text-slate-500"><b>확인</b> · {p.check}</p>
+              </div>
+            </details>
+          ))}
+        </section>
+      )}
+
       {tab === 'vocab' && lesson.vocab.length > 0 && (
         <section>
           <h2 className="font-bold text-sm text-brand mb-2">主要単語 · 주요 단어</h2>

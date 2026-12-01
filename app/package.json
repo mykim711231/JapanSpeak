@@ -12,7 +12,7 @@
     "build:tts": "tsx scripts/build-tts.mts",
     "verify:tts": "tsx scripts/verify-tts.mts",
     "build:md": "tsx scripts/build-md-words.mts",
-    "build": "npm run build:content && npm run build:furigana && npm run build:md && tsc --noEmit && vite build",
+    "verify:dict": "node scripts/verify-dict.mjs", "build": "npm run build:content && npm run build:furigana && npm run build:md && node scripts/verify-dict.mjs --strict && tsc --noEmit && vite build",
     "preview": "vite preview",
     "build:furigana": "tsx scripts/build-furigana.mts"
   },

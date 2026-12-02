@@ -1,16 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon';
-import { loadWordbook, type Wordbook, type WordbookTopic, type WordbookWord } from '../lib/wordbook';
+import { loadWordbook, type Wordbook, type WordbookTopic } from '../lib/wordbook';
 import AudioButton from './AudioButton';
 import WordEntryDetails from './WordEntryDetails';
 
-function TopicWordGroup({ title, words }: { title: string; words: WordbookWord[] }) {
-  if (!words.length) return null;
+const groupKindLabel: Record<string, string> = {
+  meaning: '의미', nuance: '뉘앙스', synonym: '유의어', antonym: '반의어',
+  related: '연관어', confusable: '혼동어', situation: '상황',
+};
+
+type WordbookGroup = NonNullable<WordbookTopic['groups']>[number];
+
+function TopicWordGroup({ group }: { group: WordbookGroup }) {
+  if (!group.words.length) return null;
   return (
     <section className="space-y-1.5">
-      <h3 className="text-xs font-bold text-brand">{title} <span className="font-normal text-slate-400">({words.length})</span></h3>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="text-xs font-bold text-brand">{group.title} <span className="font-normal text-slate-400">({group.words.length})</span></h3>
+        {group.kind && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand">{groupKindLabel[group.kind] ?? group.kind}</span>}
+      </div>
+      {group.description && <p className="text-[11px] text-slate-500">{group.description}</p>}
       <ul className="space-y-2">
-        {words.map((word) => (
+        {group.words.map((word) => (
           <li key={word.term} className="rounded-xl border border-slate-200 bg-white p-3">
             <div className="flex items-center gap-2">
               <AudioButton text={word.term} kind="word" />
@@ -20,6 +31,7 @@ function TopicWordGroup({ title, words }: { title: string; words: WordbookWord[]
                   {word.reading && <span lang="ja" className="text-xs text-slate-500">{word.reading}</span>}
                   {word.pos && <span className="text-[10px] text-slate-400">{word.pos}</span>}
                 </div>
+                {word.nuance && <p className="mt-1 text-[11px] font-medium text-brand">{word.nuance}</p>}
               </div>
             </div>
             <WordEntryDetails word={word} compact />
@@ -90,7 +102,7 @@ function TopicDetail({ topic, onClose }: { topic: WordbookTopic; onClose: () => 
         <h2 className="text-base font-bold">{topic.themeKo || topic.titleKo}</h2>
         <p className="text-xs text-slate-500">{topic.themeKo ? `${topic.titleKo} · ` : ''}<span lang="ja">{topic.titleJa}</span></p>
       </div>
-      {groups.map((group) => <TopicWordGroup key={group.title} title={group.title} words={group.words} />)}
+      {groups.map((group) => <TopicWordGroup key={group.title} group={group} />)}
       <button type="button" className="w-full rounded-xl bg-brand px-4 py-3 font-semibold text-white" onClick={() => setFlash(true)}>
         플래시카드로 묶음 암기 ({topic.words.length}단어)
       </button>

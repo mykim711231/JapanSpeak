@@ -314,17 +314,33 @@ const topicGroupsPath = join(repo, 'Doc', 'Dictionary', 'topic-groups.json');
 const topicGroups = existsSync(topicGroupsPath) ? JSON.parse(readFileSync(topicGroupsPath, 'utf8')) : {};
 const topicThemesPath = join(repo, 'Doc', 'Dictionary', 'topic-themes.json');
 const topicThemes = existsSync(topicThemesPath) ? JSON.parse(readFileSync(topicThemesPath, 'utf8')) : {};
+const groupKindOf = (group) => {
+  if (group.kind) return group.kind;
+  const title = String(group.title ?? '');
+  if (/뉘앙스|차이/.test(title)) return 'nuance';
+  if (/유의/.test(title)) return 'synonym';
+  if (/반의/.test(title)) return 'antonym';
+  if (/연관|파생|어족/.test(title)) return 'related';
+  if (/혼동/.test(title)) return 'confusable';
+  if (/시간|날짜|장소|음식|감정/.test(title)) return 'meaning';
+  return 'situation';
+};
 for (const topic of topics) {
   topic.themeKo = topicThemes[topic.id] ?? '';
   const byTerm = new Map(topic.words.map((word) => [word.term, word]));
   const groups = (topicGroups[topic.id] ?? []).map((group) => ({
     title: group.title ?? '함께 외울 확장 단어',
-    words: (group.terms ?? []).map((term) => byTerm.get(term)).filter((word) => word?.source === 'related'),
+    kind: groupKindOf(group),
+    description: group.description ?? `${group.title ?? '이 주제'}에서 함께 익히는 단어`,
+    sourceSubSituationId: group.sourceSubSituationId,
+    scope: group.scope === 'series' ? 'series' : 'lesson',
+    words: (group.terms ?? []).map((term) => byTerm.get(term)).filter((word) => word?.source === 'related')
+      .map((word) => group.nuances?.[word.term] ? { ...word, nuance: group.nuances[word.term] } : word),
   })).filter((group) => group.words.length > 0);
   const grouped = new Set(groups.flatMap((group) => group.words.map((word) => word.term)));
   const missing = topic.words.filter((word) => word.source === 'related' && !grouped.has(word.term));
-  if (missing.length) groups.push({ title: '추가 표현', words: missing });
-  topic.groups = groups.length ? groups : [{ title: '함께 외울 확장 단어', words: topic.words.filter((word) => word.source === 'related') }];
+  if (missing.length) groups.push({ title: '추가 표현', kind: 'related', description: '묶음에 들지 않은 확장 단어', scope: 'lesson', words: missing });
+  topic.groups = groups.length ? groups : [{ title: '함께 외울 확장 단어', kind: 'situation', description: '이 주제에서 함께 익히는 단어', scope: 'lesson', words: topic.words.filter((word) => word.source === 'related') }];
 }
 const wordMap = new Map();
 for (const topic of topics) for (const word of topic.words) {

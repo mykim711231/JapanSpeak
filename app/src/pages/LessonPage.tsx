@@ -19,6 +19,10 @@ import { isBasicMode } from '../lib/compatibility';
 import type { DialogSection, Lesson, LessonMeta } from '../types/lesson';
 
 type Tab = LessonTab;
+const groupKindLabel: Record<string, string> = {
+  meaning: '의미', nuance: '뉘앙스', synonym: '유의어', antonym: '반의어',
+  related: '연관어', confusable: '혼동어', situation: '상황',
+};
 
 const chip = (on: boolean) =>
   `px-3 py-1 rounded-full text-sm border ${
@@ -144,6 +148,7 @@ export default function LessonPage() {
                   {showPos && <span className="text-xs text-slate-500">{word.pos}</span>}
                 </div>
                 {caption.showKo && <p className="truncate text-xs text-slate-600">{word.ko}</p>}
+                {word.nuance && <p className="text-[11px] font-medium text-brand">{word.nuance}</p>}
               </div>
             </div>
           </li>
@@ -336,7 +341,11 @@ export default function LessonPage() {
             <div className="space-y-3">
               {groups.map((group) => (
                 <div key={group.title}>
-                  <h3 className="mb-1 text-xs font-bold text-brand">{group.title} ({group.words.length})</h3>
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <h3 className="text-xs font-bold text-brand">{group.title} ({group.words.length})</h3>
+                    {group.kind && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand">{groupKindLabel[group.kind] ?? group.kind}</span>}
+                  </div>
+                  {group.description && <p className="mb-1 text-[11px] text-slate-500">{group.description}</p>}
                   {renderTopicWords(group.words)}
                 </div>
               ))}

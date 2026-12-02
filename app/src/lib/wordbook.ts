@@ -13,6 +13,7 @@ export type WordbookRelated = {
   note?: string;
 };
 export type WordbookEtymology = string | { summary?: string; kind?: string; source?: string };
+export type MemoryGroupKind = 'meaning' | 'nuance' | 'synonym' | 'antonym' | 'related' | 'confusable' | 'situation';
 export type WordbookWord = {
   term: string;
   reading: string;
@@ -33,6 +34,8 @@ export type WordbookWord = {
   etymology?: WordbookEtymology;
   examples?: WordbookExample[];
   related?: WordbookRelated[];
+  nuance?: string;
+  relation?: string;
 };
 export type WordbookTopic = {
   id: string;
@@ -42,7 +45,14 @@ export type WordbookTopic = {
   titleKo: string;
   themeKo?: string;
   words: WordbookWord[];
-  groups?: { title: string; words: WordbookWord[] }[];
+  groups?: {
+    title: string;
+    words: WordbookWord[];
+    kind?: MemoryGroupKind;
+    description?: string;
+    sourceSubSituationId?: string;
+    scope?: 'lesson' | 'series';
+  }[];
 };
 export type Wordbook = { total: number; unique: number; major: WordbookWord[]; topics: WordbookTopic[] };
 

@@ -9,14 +9,12 @@ export const THEMES = ['light', 'sepia', 'dark', 'system'] as const;
 export type Theme = typeof THEMES[number];
 export const VOICE_RATE_RANGE = { min: 0.6, max: 1.4, step: 0.05 };
 type Level = 1 | 2 | 3 | 4;
-type ToggleKey = 'showZh' | 'showPinyin' | 'showKo' | 'showMeaningUnits';
+type ToggleKey = 'showZh' | 'showPinyin' | 'showKo';
 
 type S = {
   showZh: boolean;
   showPinyin: boolean;
   showKo: boolean;
-  /** 교재의 의미 단위 경계를 화면에 표시한다. 음성 재생과 무관하다. */
-  showMeaningUnits: boolean;
   fontSize: FontSize;
   theme: Theme;
   keepAwake: boolean;
@@ -78,7 +76,6 @@ export const useSettingsStore = create<S>()(
       showZh: true,
       showPinyin: true,
       showKo: true,
-      showMeaningUnits: false,
       fontSize: 'md',
       theme: 'light',
       keepAwake: false,
@@ -98,7 +95,6 @@ export const useSettingsStore = create<S>()(
         showZh: true,
         showPinyin: true,
         showKo: true,
-        showMeaningUnits: false,
         fontSize: 'md',
         theme: 'light',
         keepAwake: false,
@@ -155,11 +151,11 @@ export const useSettingsStore = create<S>()(
     }),
     {
       name: 'japanspeak-settings',
-      version: 9,
+      version: 10,
       // 이전 단어/구/절 선택은 표시 여부만 유지한다. 나머지 사용자 설정은 보존한다.
       migrate: (old) => {
         const o = (old ?? {}) as Record<string, unknown>;
-        const { large, showBreaks, breakLevel, ...rest } = o;
+        const { large, showBreaks, breakLevel, showMeaningUnits, ...rest } = o;
         const source = parseStudySource(typeof rest.studySource === 'string' ? rest.studySource : null);
         return {
           ...rest,
@@ -167,8 +163,6 @@ export const useSettingsStore = create<S>()(
           voiceUriB: typeof rest.voiceUriB === 'string' ? rest.voiceUriB : null,
           deviceAB: typeof rest.deviceAB === 'boolean' ? rest.deviceAB : true,
           fontSize: rest.fontSize ?? (large ? 'lg' : 'md'),
-          showMeaningUnits: typeof rest.showMeaningUnits === 'boolean' ? rest.showMeaningUnits
-            : typeof breakLevel === 'number' ? breakLevel > 0 : typeof showBreaks === 'boolean' ? showBreaks : false,
         } as unknown as S;
       },
     },

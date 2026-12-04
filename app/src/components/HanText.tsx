@@ -4,7 +4,7 @@ import { useJapaneseTokenSheet } from '../stores/useJapaneseTokenSheet';
 
 /** 일본어 본문. 빌드 시 만든 형태소·읽기 데이터로 요미가나와 단어 조회를 붙인다. */
 export default function HanText({ zh, ruby, interactive = true, className }: {
-  zh: string; pinyin?: string; ruby?: boolean; phrases?: number[]; showMeaningUnits?: boolean; className?: string; interactive?: boolean;
+  zh: string; pinyin?: string; ruby?: boolean; className?: string; interactive?: boolean;
 }) {
   const [tokens, setTokens] = useState<JapaneseToken[] | null>(null);
   const open = useJapaneseTokenSheet((state) => state.open);

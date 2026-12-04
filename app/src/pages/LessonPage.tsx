@@ -44,7 +44,7 @@ export default function LessonPage() {
   const [tab, setTab] = useState<Tab>(initialTab);
   const [topic, setTopic] = useState<WordbookTopic | null>(null);
   const settings = useSettingsStore();
-  const { showZh, showPinyin, showKo, showMeaningUnits, toggle } = settings;
+  const { showZh, showPinyin, showKo, toggle } = settings;
   const setLast = useProgressStore((state) => state.setLast);
   const basic = isBasicMode();
   const dialogs = tab === 'basic' || tab === 'applied' ? dialogue?.[tab] ?? [] : [];
@@ -266,9 +266,6 @@ export default function LessonPage() {
         <button type="button" disabled={learning} aria-pressed={caption.showZh} className={chip(caption.showZh)} onClick={() => toggle('showZh')}>일본어</button>
         <button type="button" disabled={learning} aria-pressed={caption.showPinyin} className={chip(caption.showPinyin)} onClick={() => toggle('showPinyin')}>요미가나</button>
         <button type="button" disabled={learning} aria-pressed={caption.showKo} className={chip(caption.showKo)} onClick={() => toggle('showKo')}>한글</button>
-        {tab !== 'vocab' && tab !== 'memory' && (
-          <button type="button" aria-pressed={showMeaningUnits} className={chip(showMeaningUnits)} onClick={() => toggle('showMeaningUnits')}>의미단위</button>
-        )}
       </div>
 
       {!vocabularyTab && (

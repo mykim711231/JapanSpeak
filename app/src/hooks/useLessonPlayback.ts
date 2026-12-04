@@ -70,18 +70,11 @@ export function useLessonPlayback(verses: Verse[], scope: string, passes: Listen
           if (lead) { await playbackDelay(lead, signal); if (signal.aborted) return; }
           // 한글 해설: 음원이 없으면 한국어 기기 음성으로 읽는다. 괄호 보충설명은 읽지 않는다.
           const doKo = opts.withKo && mode === 'once' && useSettingsStore.getState().lessonKoVoice && !!verses[index].ko;
-          const koOrder = useSettingsStore.getState().koOrder;
-          if (doKo && koOrder === 'before') {
-            await speakAsync(verses[index].ko, undefined, 'ko');
-            if (signal.aborted || useOfflineStore.getState().playbackError) return;
-            await playbackDelay(300, signal);
-            if (signal.aborted) return;
-          }
           const startedAt = Date.now();
           await (speakers?.[index] === 'B' ? speakDialogueB(verses[index].zh) : speakAsync(verses[index].zh));
           const spent = Date.now() - startedAt;
           if (signal.aborted || useOfflineStore.getState().playbackError) return;
-          if (doKo && koOrder === 'after') {
+          if (doKo) {
             await playbackDelay(300, signal);
             if (signal.aborted) return;
             await speakAsync(verses[index].ko, undefined, 'ko');

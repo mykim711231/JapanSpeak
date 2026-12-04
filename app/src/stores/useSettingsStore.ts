@@ -47,11 +47,9 @@ type S = {
   koreanRate: number;
   koreanVoiceUri: string | null;
   /** 원문과 한국어 뜻을 읽는 순서: 원문 → 한국어(after) 또는 한국어 → 원문(before) */
-  koOrder: 'after' | 'before';
   setLessonKoVoice: (v: boolean) => void;
   setKoreanRate: (v: number) => void;
   setKoreanVoiceUri: (v: string | null) => void;
-  setKoOrder: (v: 'after' | 'before') => void;
   /** 플래시카드 카드가 바뀔 때 일본어 음성을 자동 재생한다. */
   flashcardAutoPlay: boolean;
   setFlashcardAutoPlay: (v: boolean) => void;
@@ -113,7 +111,6 @@ export const useSettingsStore = create<S>()(
         lessonKoVoice: true,
         koreanRate: 1,
         koreanVoiceUri: null,
-        koOrder: 'after',
         flashcardAutoPlay: true,
         onboarded: state.onboarded,
         installDismissedAt: state.installDismissedAt,
@@ -129,11 +126,9 @@ export const useSettingsStore = create<S>()(
       lessonKoVoice: true,
       koreanRate: 1,
       koreanVoiceUri: null,
-      koOrder: 'after',
       setLessonKoVoice: (lessonKoVoice) => set({ lessonKoVoice }),
       setKoreanRate: (koreanRate) => set({ koreanRate }),
       setKoreanVoiceUri: (koreanVoiceUri) => set({ koreanVoiceUri }),
-      setKoOrder: (koOrder) => set({ koOrder }),
       flashcardAutoPlay: true,
       setFlashcardAutoPlay: (flashcardAutoPlay) => set({ flashcardAutoPlay }),
       installDismissedAt: 0,
@@ -151,11 +146,11 @@ export const useSettingsStore = create<S>()(
     }),
     {
       name: 'japanspeak-settings',
-      version: 10,
+      version: 11,
       // 이전 단어/구/절 선택은 표시 여부만 유지한다. 나머지 사용자 설정은 보존한다.
       migrate: (old) => {
         const o = (old ?? {}) as Record<string, unknown>;
-        const { large, showBreaks, breakLevel, showMeaningUnits, ...rest } = o;
+        const { large, showBreaks, breakLevel, showMeaningUnits, koOrder, ...rest } = o;
         const source = parseStudySource(typeof rest.studySource === 'string' ? rest.studySource : null);
         return {
           ...rest,

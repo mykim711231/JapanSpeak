@@ -101,19 +101,12 @@ export default function DailyPage() {
         setVIdx(i);
         const { verse, speaker } = lines[i];
         const readKo = stepRef.current !== 4 && useSettingsStore.getState().koVoice;
-        const koFirst = readKo && useSettingsStore.getState().koOrder === 'before';
-        if (koFirst) {
-          await speakKoIfOn(verse.ko);
-          if (signal.aborted) break;
-          await playbackDelay(250, signal);
-          if (signal.aborted) break;
-        }
         const startedAt = Date.now();
         await (speaker === 'B' ? speakDialogueB(verse.zh) : speakAsync(verse.zh));
         const spent = Date.now() - startedAt; // 재생에 걸린 시간 = 문장 길이·재생 속도 반영
         if (signal.aborted) break;
         if (useOfflineStore.getState().playbackError) { setState('paused'); break; }
-        if (readKo && !koFirst) { await playbackDelay(250, signal); if (!signal.aborted) await speakKoIfOn(verse.ko); }
+        if (readKo) { await playbackDelay(250, signal); if (!signal.aborted) await speakKoIfOn(verse.ko); }
         if (signal.aborted) break;
         await playbackDelay(stepRef.current === 4 ? Math.min(8000, Math.max(1500, spent + 500)) / Math.min(speed, 4) : 600, signal); // 쉐도잉: 방금 들은 만큼 쉬며 따라 말하기
         if (signal.aborted) break;

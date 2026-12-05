@@ -251,10 +251,18 @@ export function startOfflineFeatures(): void {
   });
   void registerWorker();
   useSettingsStore.subscribe((next, previous) => {
-    if (next.autoDownload === previous.autoDownload && next.voiceMode === previous.voiceMode) return;
+    if (next.autoDownload === previous.autoDownload && next.voiceMode === previous.voiceMode && next.wifiOnlyDownloads === previous.wifiOnlyDownloads) return;
     if (shouldDownloadAudio()) void resumeOfflineDownload();
     else void pauseOfflineDownload();
   });
+  // Wi-Fi ↔ 모바일 데이터 전환 감지
+  const connection = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection;
+  if (connection) {
+    connection.addEventListener('change', () => {
+      if (shouldDownloadAudio()) void resumeOfflineDownload();
+      else void pauseOfflineDownload();
+    });
+  }
   const resume = () => {
     void checkForUpdate();
     if (registration?.active) {

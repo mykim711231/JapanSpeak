@@ -5,12 +5,11 @@ import { loadLesson } from '../lib/contentLoader';
 import { playPassive, stopPassive } from '../lib/tts';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { useOfflineStore } from '../stores/useOfflineStore';
+import { useProgressStore } from '../stores/useProgressStore';
 import Icon from '../components/Icon';
 import LessonRange from '../components/LessonRange';
 import { useLessonRange } from '../hooks/useLessonRange';
-import { studyLines, studySourceLabel, studyTargetText } from '../lib/studyContent';
-import { useStudySource } from '../hooks/useStudySource';
-import StudySourceSelector from '../components/StudySourceSelector';
+import { studyLines, studySourceLabel } from '../lib/studyContent';
 import { isBasicMode } from '../lib/compatibility';
 
 type Mode = 'one' | 'all' | 'shuffle';
@@ -23,11 +22,12 @@ const btnBrand = 'inline-flex items-center gap-1.5 rounded-full bg-brand text-wh
 
 export default function PassivePage() {
   const basic = isBasicMode();
-  const { source, setSource } = useStudySource();
+  const source = 'combined' as const;
   const [params] = useSearchParams();
   const requestedId = params.get('id');
   const range = useLessonRange(requestedId, 'all');
   const rate = useSettingsStore((s) => s.ttsRate);
+  const { setPassiveLast } = useProgressStore();
   const [mode, setMode] = useState<Mode>('all');
   const [cur, setCur] = useState<string | null>(requestedId);
   const currentId = cur && range.selected.has(cur) ? cur : range.scope[0]?.id ?? '';
@@ -93,6 +93,7 @@ export default function PassivePage() {
       const lesson = await loadLesson(id);
       if (!lesson || !m || signal.aborted) break;
       setCur(id);
+      setPassiveLast(id);
       if (!basic && 'mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({ title: `${lesson.no}. ${lesson.titleZh} · ${studySourceLabel(source)}`, artist: 'JapanSpeak', album: `Vol.${lesson.vol}` });
         navigator.mediaSession.playbackState = 'playing';
@@ -161,9 +162,7 @@ export default function PassivePage() {
   return (
     <main className="p-4 pb-28 space-y-4">
       <h1 className="text-xl font-bold inline-flex items-center gap-2"><Icon name="headphones" size={22} className="text-brand" /> 편하게 듣기</h1>
-      <StudySourceSelector value={source} onChange={(value) => { resetPlayback(); setSource(value); }} />
-      <p className="text-sm text-brand">재생 대상: {studyTargetText(source)}</p>
-      <p className="text-sm text-slate-600">고른 과에서 선택한 대화를 들을 수 있어요. 화면을 켜 둔 상태에서 사용해 주세요.</p>
+      <p className="text-sm text-slate-600">고른 과에서 기본·응용 대화를 들을 수 있어요. 화면을 켜 둔 상태에서 사용해 주세요.</p>
 
       {range.loading && <p role="status" className="text-sm text-slate-500">교재 목록을 불러오는 중이에요.</p>}
       {range.failed && <p role="status" className="text-sm text-slate-600">교재 목록을 불러오지 못했어요.</p>}

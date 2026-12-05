@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onPlaybackExit } from '../lib/playbackLifecycle';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { loadLesson, loadMeta } from '../lib/contentLoader';
+import { loadLesson } from '../lib/contentLoader';
 import { speakAsync, speakDialogueB, stopSpeak } from '../lib/tts';
-import { recommendLesson } from "../lib/recommend";
-import { getMasteryResult, isUnlocked, useProgressStore } from '../stores/useProgressStore';
+import { getMasteryResult, useProgressStore } from '../stores/useProgressStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { useOfflineStore } from '../stores/useOfflineStore';
 import Icon from '../components/Icon';
-import LessonSelect from '../components/LessonSelect';
-import type { Lesson, LessonMeta, MasterySource, Verse } from '../types/lesson';
-import { studyLines, studySourceLabel, studyTargetText, type StudyLine } from '../lib/studyContent';
+import type { Lesson, MasterySource, Verse } from '../types/lesson';
+import { studyLines, studySourceLabel, type StudyLine } from '../lib/studyContent';
 import HanText from '../components/HanText';
 import { alignChars } from '../lib/pinyin';
 import { hasRubySource } from '../lib/furigana';
@@ -21,8 +19,6 @@ import { pendingKey, useReviewStore } from '../stores/useReviewStore';
 import { useHighlightStore } from '../stores/useHighlightStore';
 import { useShadowing, type ShadowingController } from '../hooks/useShadowing';
 import { usePlaybackFollow } from '../hooks/usePlaybackFollow';
-import { useStudySource } from '../hooks/useStudySource';
-import StudySourceSelector from '../components/StudySourceSelector';
 
 const STAGES = ['듣고 이해', '보고 떠올리기', '따라 말하기'] as const;
 type Face = 'ko' | 'zh';
@@ -56,11 +52,11 @@ function usePlayAll(lines: StudyLine[]) {
 /** 심화 학습은 대화와 패턴을 함께 다룬다. */
 export default function MasteryPage() {
   const { id = '' } = useParams();
-  const { source, setSource } = useStudySource();
-  return <MasteryContent key={`${id}:${source}`} id={id} source={source} onSourceChange={setSource} />;
+  const source: MasterySource = 'combined';
+  return <MasteryContent key={id} id={id} source={source} />;
 }
 
-function MasteryContent({ id, source, onSourceChange }: { id: string; source: MasterySource; onSourceChange: (source: MasterySource) => void }) {
+function MasteryContent({ id, source }: { id: string; source: MasterySource }) {
   const [lesson, setLesson] = useState<Lesson | null | undefined>(undefined);
   const [stage, setStage] = useState(0);
   const kKey = pendingKey(id, source, 'ko');
@@ -85,14 +81,11 @@ function MasteryContent({ id, source, onSourceChange }: { id: string; source: Ma
   const [deckKey, setDeckKey] = useState({ ko: 0, zh: 0 });
   const prog = useProgressStore();
   const { markMastered, setLast } = prog;
-  const level = useSettingsStore((s) => s.level);
   const lines = useMemo(() => lesson ? studyLines(lesson, source) : [], [lesson, source]);
   const all = usePlayAll(lines);
   const shadow = useShadowing(lines, all.stop);
   const follow = usePlaybackFollow(stage === 2 ? all.playing : -1, `${lesson?.id ?? ''}:${source}:${stage}`);
   const nav = useNavigate();
-  const [metas, setMetas] = useState<LessonMeta[]>([]);
-  useEffect(() => { void loadMeta().then(setMetas); }, []);
 
   useEffect(() => {
     let active = true;
@@ -128,16 +121,8 @@ function MasteryContent({ id, source, onSourceChange }: { id: string; source: Ma
         {finished && <span className="text-xs rounded-full bg-green-100 text-green-800 px-2 py-0.5">{sourceLabel} 완료 · {finished.score}점{finished.score >= 80 ? ' · 마스터' : ''}</span>}
       </div>
 
-      <LessonSelect label="과 선택" metas={metas} value={lesson.id} recId={recommendLesson(metas, prog, level)?.id} isDone={(id) => isUnlocked(prog, id)} onChange={(v) => { all.stop(); nav(`/lesson/${v}/mastery?source=${source}`); }} />
-
-      <StudySourceSelector value={source} lesson={lesson} onChange={(next) => {
-        if (next === source) return;
-        all.stop(); shadow.stopPlayback(); shadow.stopRecording();
-        onSourceChange(next);
-      }} />
-
-      <p className="text-xs text-slate-500">{studyTargetText(source, lines.length)} · 3단계(듣고 이해 → 보고 떠올리기(한글/일본어) → 따라 말하기)로 진행해요.</p>
-      {!lines.length && <p role="status" className="text-sm text-slate-500">등록된 {sourceLabel} 내용이 없어요. 다른 학습 내용을 선택해 주세요.</p>}
+      <p className="text-xs text-slate-500">3단계(듣고 이해 → 보고 떠올리기(한글/일본어) → 따라 말하기)로 진행해요.</p>
+      {!lines.length && <p role="status" className="text-sm text-slate-500">등록된 {sourceLabel} 내용이 없어요. 다른 과를 선택해 주세요.</p>}
 
       <ol className="grid grid-cols-3 gap-1" aria-label="진행 단계">
         {STAGES.map((s, i) => (

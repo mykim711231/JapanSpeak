@@ -9,10 +9,8 @@ import { useHighlightStore } from '../stores/useHighlightStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { useOfflineStore } from '../stores/useOfflineStore';
 import Icon from '../components/Icon';
-import type { Lesson, LessonMeta, StudySource, Verse } from '../types/lesson';
-import { studyLines, studyTargetText } from '../lib/studyContent';
-import { useStudySource } from '../hooks/useStudySource';
-import StudySourceSelector from '../components/StudySourceSelector';
+import type { Lesson, LessonMeta, Verse } from '../types/lesson';
+import { studyLines } from '../lib/studyContent';
 import HanText from '../components/HanText';
 import { alignChars } from '../lib/pinyin';
 import { hasRubySource } from '../lib/furigana';
@@ -31,8 +29,8 @@ const btnBrand = 'inline-flex items-center gap-1.5 rounded-full bg-brand text-wh
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.max(0, Math.ceil(s)) % 60).padStart(2, '0')}`;
 
 export default function DailyPage() {
-  const [params, setParams] = useSearchParams();
-  const { source, setSource } = useStudySource();
+  const [params] = useSearchParams();
+  const source = 'combined' as const;
   const speed = Math.max(1, Number(params.get('speed')) || 1);
   const [meta, setMeta] = useState<LessonMeta[]>([]);
   const [id, setId] = useState<string | null>(params.get('id'));
@@ -131,12 +129,6 @@ export default function DailyPage() {
     setId(lesson.id); prog.setLast(lesson.id);
     cursor.current = 0; setStep(0); setLeft(STEPS[0].sec); setVIdx(0); setState('running');
   };
-  const changeSource = (next: StudySource) => {
-    stopSpeak();
-    cursor.current = 0;
-    setState('idle'); setStep(0); setLeft(STEPS[0].sec); setVIdx(0);
-    setSource(next);
-  };
   const skip = () => setLeft(0);
   const total = STEPS.reduce((a, s) => a + s.sec, 0);
   const remaining = STEPS.slice(step + 1).reduce((a, s) => a + s.sec, 0) + Math.max(0, left);
@@ -152,30 +144,11 @@ export default function DailyPage() {
         <h1 className="text-xl font-bold inline-flex items-center gap-2"><Icon name="timer" size={22} className="text-brand" /> 10분 데일리</h1>
         {state !== 'idle' && state !== 'done' && <span className="font-mono text-lg" aria-label="남은 시간">{mmss(remaining)}</span>}
       </div>
-      <StudySourceSelector value={source} lesson={lesson} onChange={changeSource} />
-      <p className="text-xs text-slate-500">{studyTargetText(source, lines.length)}{state === 'running' || state === 'paused' ? ' · 대상을 바꾸면 처음부터 시작해요.' : ''}</p>
-      {lesson && !lines.length && <p role="status" className="text-sm text-slate-500">선택한 대상의 문장이 없어요. 다른 대상을 선택해 주세요.</p>}
 
       {state === 'idle' && (
         <section className="space-y-3">
           <p className="text-sm text-slate-600">출퇴근·자투리 시간 10분, 소리에 매일 노출되는 습관을 만들어요. 6단계가 타이머로 자동 전환됩니다.</p>
-          <label className="block text-sm font-semibold">
-            오늘의 음원
-            <select
-              value={curId ?? ''} onChange={(e) => {
-                setId(e.target.value);
-                cursor.current = 0; setVIdx(0);
-                const query = new URLSearchParams(params); query.set('id', e.target.value); setParams(query, { replace: true });
-              }}
-              className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-normal"
-            >
-              {meta.map((m) => (
-                <option key={m.id} value={m.id}>
-                  Vol.{m.vol} · {m.no}과 · {m.titleZh} {m.titleKo}{m.id === rec?.id ? ' (추천)' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
+          {lesson && <p className="text-sm text-slate-600">과: <b>{lesson.vol}권 {lesson.no}과 · {lesson.titleZh} · {lesson.titleKo}</b>. 다른 과는 <Link to="/path" className="text-brand underline">교재 목차</Link>에서 고르세요.</p>}
           <ol className="text-sm space-y-1 rounded-xl border border-slate-200 bg-white p-3">
             {STEPS.map((s, i) => (
               <li key={s.name} className="flex gap-2"><span className="w-12 flex-none text-slate-500">{s.sec / 60}분</span><span><b>{i + 1}. {s.name}</b> — {s.desc}</span></li>
@@ -246,8 +219,8 @@ export default function DailyPage() {
           <p className="text-sm">연속 학습 <b>{streak}일</b> · <b>{lesson.no}. {lesson.titleZh}</b> 학습을 마쳤어요.</p>
           <div className="flex flex-wrap justify-center gap-2">
             <button type="button" className={btn} onClick={start}><Icon name="repeat" size={14} /> 다시 시작</button>
-            <Link to={`/passive?source=${source}`} className={btn}><Icon name="headphones" size={14} /> 편하게 듣기</Link>
-            <Link to={`/lesson/${lesson.id}/mastery?source=${source}`} className={btn}><Icon name="target" size={14} /> 심화 학습으로 이어가기</Link>
+            <Link to="/passive" className={btn}><Icon name="headphones" size={14} /> 편하게 듣기</Link>
+            <Link to={`/lesson/${lesson.id}/mastery`} className={btn}><Icon name="target" size={14} /> 심화 학습으로 이어가기</Link>
           </div>
         </section>
       )}

@@ -26,6 +26,7 @@ const PassivePage = lazy(() => import('./pages/PassivePage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const HelpPage = lazy(() => import('./pages/HelpPage'));
+const SeriesPage = lazy(() => import('./pages/SeriesPage'));
 
 const routeFallback = <div className="p-6 text-sm text-slate-500">불러오는 중…</div>;
 
@@ -78,6 +79,7 @@ export default function App() {
           <Route path="/daily" element={basic ? <BasicModeUnavailable feature="10분 데일리" /> : <DailyPage />} />
           <Route path="/passive" element={<PassivePage />} />
           <Route path="/help" element={<HelpPage />} />
+          <Route path="/series" element={<SeriesPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/settings/about" element={<AboutPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -59,6 +59,12 @@ let settle: (() => void) | null = null; // 진행 중인 speakAsync 를 끝낸�
 let speechRequest = 0;
 export const ttsSupported = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
+/** 학습 언어의 기기 음성이 있는지. 없으면 기기 음성 설정이어도 녹음 음성으로 대신 재생한다. */
+function hasDeviceVoice(voiceUri: string | null | undefined = null): boolean {
+  if (!ttsSupported()) return false;
+  return pickVoice(window.speechSynthesis.getVoices(), 'ja-JP', voiceUri ?? null) !== null;
+}
+
 export function stopSpeak() {
   speechRequest++;
   if (audio) { audio.pause(); audio = null; }
@@ -108,7 +114,7 @@ async function speakResolved(
   stopSpeak();
   useOfflineStore.setState({ playbackError: null });
   const request = speechRequest;
-  const device = forceDevice || settings.voiceMode === 'device';
+  const device = forceDevice || (settings.voiceMode === 'device' && (lang === 'ko' || hasDeviceVoice(voiceUri ?? settings.ttsVoiceUri)));
   const url = device ? null : await resolveUrl();
   // 음원을 조회하는 동안 중단하거나 다른 재생을 시작했으면 이전 요청은 재생하지 않는다.
   if (request !== speechRequest) return;
@@ -160,8 +166,9 @@ export async function speakAsync(
  */
 export async function speakDialogueB(text: string, rate?: number): Promise<void> {
   const { voiceMode, deviceAB, ttsVoiceUri, voiceUriB } = useSettingsStore.getState();
-  if (voiceMode === 'device' && !deviceAB) return speakAsync(text, rate);
-  if (voiceMode === 'device') {
+  const deviceUsable = voiceMode === 'device' && hasDeviceVoice(ttsVoiceUri);
+  if (deviceUsable && !deviceAB) return speakAsync(text, rate);
+  if (deviceUsable) {
     const voices = ttsSupported() ? window.speechSynthesis.getVoices() : [];
     const bUri = findVoice(cleanVoices(voices, 'ja-JP'), voiceUriB)?.voiceURI
       ?? pickAlternateVoice(voices, 'ja-JP', ttsVoiceUri)?.voiceURI
@@ -194,7 +201,7 @@ export async function playPassive(text: string, rate: number | undefined, lang: 
   if (document.hidden) return false;
   const request = ++passiveRequest;
   const settings = useSettingsStore.getState();
-  if (settings.voiceMode === 'device') {
+  if (settings.voiceMode === 'device' && (lang === 'ko' || hasDeviceVoice(settings.ttsVoiceUri))) {
     await (speaker === 'B' && lang !== 'ko' ? speakDialogueB(text, rate) : speakAsync(text, rate, lang));
     return !useOfflineStore.getState().playbackError;
   }

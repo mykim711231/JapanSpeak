@@ -51,6 +51,7 @@ export type WordbookTopic = {
     kind?: MemoryGroupKind;
     description?: string;
     sourceSubSituationId?: string;
+    showExamples?: boolean;
     scope?: 'lesson' | 'series';
   }[];
 };

@@ -127,7 +127,7 @@ export default function LessonPage() {
   const topicIndex = new Map(topicWordOrder.map((word, index) => [word, index]));
   const location = (key: string) => ({ id: 'lesson-entry-' + key, tabIndex: key === focus ? -1 : undefined });
 
-  const renderTopicWords = (words: WordbookWord[]) => (
+  const renderTopicWords = (words: WordbookWord[], showExamples?: boolean) => (
     <ul className="space-y-2">
       {words.map((word) => {
         const index = topicIndex.get(word) ?? -1;
@@ -147,6 +147,19 @@ export default function LessonPage() {
                 </div>
                 {caption.showKo && <p className="truncate text-xs text-slate-600">{word.ko}</p>}
                 {word.nuance && <p className="text-[11px] font-medium text-brand">{word.nuance}</p>}
+                {showExamples && word.example && (caption.showZh || caption.showPinyin || caption.showKo) && (
+                  <div className="mt-2 rounded-lg bg-brand-50 px-2 py-2">
+                    <button type="button" aria-label="예문 듣기" className="float-right text-brand"
+                      onClick={() => { if (learning) stopAll(); void speak(word.example); }}>
+                      <Icon name="speaker" size={14} />
+                    </button>
+                    {caption.showZh && <HanText zh={word.example} ruby={caption.showPinyin} />}
+                    {caption.showPinyin && (!caption.showZh || !hasRubySource(word.example)) && (
+                      <p lang="ja" className="reading-pinyin text-xs">{word.exampleReading}</p>
+                    )}
+                    {caption.showKo && <p className="text-xs text-slate-600">{word.exampleKo}</p>}
+                  </div>
+                )}
               </div>
             </div>
           </li>
@@ -330,7 +343,7 @@ export default function LessonPage() {
                     {group.kind && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand">{groupKindLabel[group.kind] ?? group.kind}</span>}
                   </div>
                   {group.description && <p className="mb-1 text-[11px] text-slate-500">{group.description}</p>}
-                  {renderTopicWords(group.words)}
+                  {renderTopicWords(group.words, group.showExamples)}
                 </div>
               ))}
             </div>

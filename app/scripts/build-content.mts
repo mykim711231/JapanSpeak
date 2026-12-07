@@ -334,8 +334,14 @@ for (const topic of topics) {
     description: group.description ?? `${group.title ?? '이 주제'}에서 함께 익히는 단어`,
     sourceSubSituationId: group.sourceSubSituationId,
     scope: group.scope === 'series' ? 'series' : 'lesson',
-    words: (group.terms ?? []).map((term) => byTerm.get(term)).filter((word) => word?.source === 'related')
-      .map((word) => group.nuances?.[word.term] ? { ...word, nuance: group.nuances[word.term] } : word),
+    ...(group.examples && { showExamples: true }),
+    words: (group.terms ?? []).map((term) => byTerm.get(term))
+      .filter((word) => word && (word.source === 'related' || group.includeLessonWords))
+      .map((word) => {
+        const example = group.examples?.[word.term];
+        const nuance = group.nuances?.[word.term];
+        return example || nuance ? { ...word, ...example, ...(nuance && { nuance }) } : word;
+      }),
   })).filter((group) => group.words.length > 0);
   const grouped = new Set(groups.flatMap((group) => group.words.map((word) => word.term)));
   const missing = topic.words.filter((word) => word.source === 'related' && !grouped.has(word.term));

@@ -20,7 +20,7 @@ export default function AboutPage() {
         예정입니다.
       </p>
       <p className="mt-2">
-        <b>단어장 사전(word-dict.json)</b>: 추가 시 CC-CEDICT(CC BY-SA 4.0)를 바탕으로 한국어 뜻풀이를 재작성하며, 해당
+        <b>단어장 사전(wordbook.json)</b>: 추가 시 CC-CEDICT(CC BY-SA 4.0)를 바탕으로 한국어 뜻풀이를 재작성하며, 해당
         파일만 CC BY-SA 4.0으로 공개합니다(수정됨).
       </p>
       <h2 className="font-semibold mt-4">개인정보</h2>
